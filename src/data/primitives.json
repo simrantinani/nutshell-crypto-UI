@@ -1,0 +1,17 @@
+[
+  {
+    "name": "RSA-KEM",
+    "type": "KEM",
+    "primitive": "RSA",
+    "assumption": "RSA Problem",
+    "securityModel": "IND-CCA",
+    "metadata": {
+      "Key Generation Method": "Generate large primes, compute n = pq",
+      "Public Key Size": "512–4096 bits",
+      "Private Key Size": "same as modulus size",
+      "Ciphertext Size": "same as modulus size",
+      "Security (classical)": "Depends on modulus size and padding",
+      "Security Status": "Legacy — use modern KEMs if possible"
+    }
+  }
+]
