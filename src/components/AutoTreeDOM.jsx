@@ -10,8 +10,8 @@ function TreeNode({ node, containerRef }) {
       <div className="flex flex-col items-center relative">
         <button
           onClick={() => hasChildren && setExpanded((prev) => !prev)}
-          className={`px-4 py-2 mb-0 text-center rounded-xl shadow text-base font-medium transition-all duration-150 ease-in-out z-10
-            ${expanded ? "bg-blue-600 text-white" : "bg-white border border-blue-400 text-blue-700 hover:bg-blue-50 hover:scale-105"}
+          className={`px-6 py-3 mb-2 text-center rounded-full shadow-md text-lg font-semibold transition-all duration-200 ease-in-out z-10
+            ${expanded ? "bg-gradient-to-r from-teal-500 to-blue-600 text-white" : "bg-white border-2 border-gray-400 text-gray-700 hover:bg-gray-100 hover:scale-105 hover:shadow-lg"}
           `}
         >
           {node.name} {hasChildren && (expanded ? "▼" : "▶")}
@@ -19,7 +19,7 @@ function TreeNode({ node, containerRef }) {
 
         {/* Vertical Line to Children */}
         {hasChildren && expanded && (
-          <div className="w-0.5 bg-blue-300" style={{ height: '1.25rem' }} />
+          <div className="w-0.5 bg-gradient-to-b from-blue-300 to-blue-500" style={{ height: '1.5rem' }} />
         )}
       </div>
 
@@ -27,18 +27,18 @@ function TreeNode({ node, containerRef }) {
       {expanded && hasChildren && (
         <div className="flex flex-col items-center relative">
           {/* Vertical Line from parent node */}
-          <div className="w-0.5 bg-blue-300" style={{ height: '1.25rem' }} />
+          <div className="w-0.5 bg-gradient-to-b from-blue-300 to-blue-500" style={{ height: '1.5rem' }} />
 
           {/* Wrapper to shrink horizontal line to fit children */}
           <div className="inline-flex flex-col items-center relative mt-[-1px]">
             {/* Horizontal line spans only children */}
-            <div className="absolute top-0 left-0 right-0 h-0.5 bg-blue-300" />
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-300 to-blue-500 rounded-full" />
 
             {/* Child nodes in shrink-wrapped flex row */}
             <div className="inline-flex gap-12 items-start">
               {node.nodes.map((child, i) => (
                 <div key={i} className="flex flex-col items-center relative">
-                  <div className="w-0.5 bg-blue-300" style={{ height: "1rem" }} />
+                  <div className="w-0.5 bg-gradient-to-b from-blue-300 to-blue-500" style={{ height: "1rem" }} />
                   <TreeNode node={child} containerRef={containerRef} />
                 </div>
               ))}
@@ -56,7 +56,7 @@ export default function AutoTreeDOM({ raw }) {
   return (
     <div
       ref={containerRef}
-className="w-full overflow-x-auto relative flex justify-center py-10"
+      className="w-full overflow-x-auto relative flex justify-center py-12 bg-gradient-to-b from-white to-blue-50"
     >
       <TreeNode node={raw} containerRef={containerRef} />
     </div>
