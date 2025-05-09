@@ -1,42 +1,49 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
-// Recursive TreeNode component for mind map layout
-function TreeNode({ node }) {
+function TreeNode({ node, containerRef }) {
   const [expanded, setExpanded] = useState(false);
   const hasChildren = node.nodes && node.nodes.length > 0;
 
   return (
     <div className="flex flex-col items-center relative">
-      {/* Node Button */}
-      <div className="relative flex flex-col items-center">
+      {/* Node + Line to Children */}
+      <div className="flex flex-col items-center relative">
         <button
           onClick={() => hasChildren && setExpanded((prev) => !prev)}
-          className={`px-4 py-2 mb-4 text-center rounded-xl shadow text-base font-medium transition-all duration-150 ease-in-out z-10
+          className={`px-4 py-2 mb-0 text-center rounded-xl shadow text-base font-medium transition-all duration-150 ease-in-out z-10
             ${expanded ? "bg-blue-600 text-white" : "bg-white border border-blue-400 text-blue-700 hover:bg-blue-50 hover:scale-105"}
           `}
         >
           {node.name} {hasChildren && (expanded ? "▼" : "▶")}
         </button>
 
-        {/* Vertical line to children */}
+        {/* Vertical Line to Children */}
         {hasChildren && expanded && (
-          <div className="absolute top-full h-6 w-0.5 bg-blue-300"></div>
+          <div className="w-0.5 bg-blue-300" style={{ height: '1.25rem' }} />
         )}
       </div>
 
-      {/* Children horizontally aligned if expanded */}
+      {/* Children */}
       {expanded && hasChildren && (
-        <div className="flex gap-12 mt-6 relative">
-          {/* Horizontal connector line across children */}
-          <div className="absolute top-[-1.25rem] left-0 right-0 h-0.5 bg-blue-300" />
+        <div className="flex flex-col items-center relative">
+          {/* Vertical Line from parent node */}
+          <div className="w-0.5 bg-blue-300" style={{ height: '1.25rem' }} />
 
-          {node.nodes.map((child, i) => (
-            <div key={i} className="flex flex-col items-center relative">
-              {/* Line from horizontal to each child */}
-              <div className="absolute top-[-1.25rem] h-6 w-0.5 bg-blue-300"></div>
-              <TreeNode node={child} />
+          {/* Wrapper to shrink horizontal line to fit children */}
+          <div className="inline-flex flex-col items-center relative mt-[-1px]">
+            {/* Horizontal line spans only children */}
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-blue-300" />
+
+            {/* Child nodes in shrink-wrapped flex row */}
+            <div className="inline-flex gap-12 items-start">
+              {node.nodes.map((child, i) => (
+                <div key={i} className="flex flex-col items-center relative">
+                  <div className="w-0.5 bg-blue-300" style={{ height: "1rem" }} />
+                  <TreeNode node={child} containerRef={containerRef} />
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       )}
     </div>
@@ -44,9 +51,14 @@ function TreeNode({ node }) {
 }
 
 export default function AutoTreeDOM({ raw }) {
+  const containerRef = useRef(null);
+
   return (
-<div className="w-full overflow-x-auto flex justify-center">
-      <TreeNode node={raw} />
+    <div
+      ref={containerRef}
+className="w-full overflow-x-auto relative flex justify-center py-10"
+    >
+      <TreeNode node={raw} containerRef={containerRef} />
     </div>
   );
 }

@@ -103,16 +103,16 @@ const mindMapTwo = {
 
 function App() {
   return (
-    <div className="min-h-screen bg-gray-100 px-6 py-10">
+    <div className="min-h-screen bg-gray-100 px-6">
       <h1 className="text-2xl font-bold text-center mb-10">Multiple Mind Maps</h1>
 
       {/* Mind Map 1 */}
-      <div style={{ marginBottom: "10px" }}>
+      <div style={{ marginBottom: "0px" }}>
         <AutoTreeDOM raw={mindMapOne} />
       </div>
 
       {/* Mind Map 2 */}
-      <div style={{ marginTop: "10px" }}>
+      <div style={{ marginTop: "0px" }}>
         <AutoTreeDOM raw={mindMapTwo} />
       </div>
     </div>
