@@ -1,0 +1,34 @@
+// Create a new file called DisableDrag.css with this content:
+
+.rd3t-svg {
+  pointer-events: none !important;
+}
+
+.rd3t-node {
+  pointer-events: all !important;
+}
+
+.rd3t-node button {
+  pointer-events: all !important;
+}
+
+/* Make sure no dragging is possible */
+.rd3t-tree-container {
+  cursor: default !important;
+  pointer-events: none !important;
+}
+
+/* Only allow clicks on nodes */
+.rd3t-node foreignObject {
+  pointer-events: all !important;
+}
+
+/* Prevent any D3 drag behavior */
+.rd3t-link {
+  pointer-events: none !important;
+}
+
+/* Force overflow visible for the container */
+.tree-container {
+  overflow: visible !important;
+}
