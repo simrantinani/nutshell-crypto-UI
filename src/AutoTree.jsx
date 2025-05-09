@@ -1,8 +1,8 @@
 import React, { useRef, useEffect, useState } from "react";
 import Tree from "react-d3-tree";
-import * as d3 from "d3"; // You'll need this installed
+import * as d3 from "d3";
 
-// Utility: flatten node and assign IDs
+// Flatten tree and assign ID hierarchy
 function flattenTree(node, id = "0") {
   return {
     id,
@@ -13,7 +13,7 @@ function flattenTree(node, id = "0") {
   };
 }
 
-// Utility: build visible tree with only expanded children
+// Rebuild only the expanded part of the tree
 function buildVisibleTree(flat, expanded) {
   return {
     id: flat.id,
@@ -44,24 +44,25 @@ export default function AutoTree({ raw, index }) {
 
   const visible = buildVisibleTree(flat, expanded);
 
+  // Auto-center tree on render/update
   useEffect(() => {
     const bounds = containerRef.current?.getBoundingClientRect();
     if (bounds) {
-      setTranslate({ x: bounds.width / 2, y: 50 });
+      setTranslate({ x: bounds.width / 2, y: 80 });
     }
   }, [expanded]);
 
-  // 💥 This disables the internal D3 zoom & drag
+  // Disable zoom & drag
   useEffect(() => {
     if (treeRef.current) {
       const svg = d3.select(treeRef.current).select("svg");
-      svg.on(".zoom", null); // remove D3 zoom handler
+      svg.on(".zoom", null);
     }
   }, [visible]);
 
   return (
-    <div ref={containerRef} className="w-full h-[500px] mb-16 relative">
-      <div ref={treeRef} style={{ width: "100%", height: "100%" }}>
+    <div ref={containerRef} className="w-full h-[500px] relative">
+      <div ref={treeRef} className="w-full h-full">
         <Tree
           data={visible}
           orientation="vertical"
@@ -70,20 +71,20 @@ export default function AutoTree({ raw, index }) {
           zoomable={false}
           panOnDrag={false}
           translate={translate}
-          nodeSize={{ x: 200, y: 100 }}
-          separation={{ siblings: 1.5, nonSiblings: 2 }}
+          nodeSize={{ x: 180, y: 100 }}
+          separation={{ siblings: 1.4, nonSiblings: 2 }}
           renderCustomNodeElement={({ nodeDatum }) => {
             const isSelected = nodeDatum.id === selected;
             return (
               <g pointerEvents="auto">
-                <foreignObject width={140} height={60} x={-70} y={-30}>
+                <foreignObject width={150} height={60} x={-75} y={-30}>
                   <button
                     onClick={() => toggle(nodeDatum)}
-                    className={`w-full h-full px-4 py-2 rounded-xl shadow text-lg transition ${
-                      isSelected
-                        ? "bg-blue-500 text-white"
-                        : "bg-white border border-blue-500 text-blue-700 hover:bg-blue-100"
-                    }`}
+                    className={`w-full h-full px-3 py-2 rounded-xl shadow-md text-base font-medium transition-all duration-150 ease-in-out
+                      ${isSelected
+                        ? "bg-blue-600 text-white"
+                        : "bg-white border border-blue-400 text-blue-700 hover:bg-blue-50 hover:scale-105 hover:shadow-lg"}
+                    `}
                   >
                     {nodeDatum.name}
                   </button>
