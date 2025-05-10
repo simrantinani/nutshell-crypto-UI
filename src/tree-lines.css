@@ -1,0 +1,93 @@
+/* -----------------------------------------------
+   Generic tree connector styling
+   ----------------------------------------------- */
+
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul > li {
+  list-style: none;
+}
+
+/* Root: remove the very first top connector */
+ul > li::before,
+ul > li::after,
+ul::before {
+  content: none;
+}
+
+/* ───────────────────────────────────────────────
+   Lines ABOVE every group of children
+   (drawn on the parent UL that wraps them)
+   ─────────────────────────────────────────────── */
+ul ul {                      /* any UL that isn’t the root */
+  position: relative;
+  padding-top: 1.5rem;       /* room for the vertical stub */
+}
+ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;                  /* makes the line shrink-wrap */
+  height: 2px;
+  background: linear-gradient(to right, #60a5fa, #3b82f6);
+  margin: 0 auto;            /* centers the line */
+}
+
+/* ───────────────────────────────────────────────
+   Vertical stubs that drop from that line to each child
+   (attached to each child LI)
+   ─────────────────────────────────────────────── */
+ul ul > li {                 /* each child in a non-root UL */
+  position: relative;
+  padding-top: 1.5rem;       /* push node button below stub */
+}
+
+/* left half-line (to the parent’s centre) */
+ul ul > li::before,
+ul ul > li::after {
+  content: "";
+  position: absolute;
+  top: -1.5rem;              /* align with parent’s line */
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(to right, #60a5fa, #3b82f6);
+}
+/* before  → draws the left branch, after → draws the right */
+ul ul > li::before {
+  right: 50%;
+}
+ul ul > li::after {
+  left: 50%;
+}
+
+/* vertical connector straight down to the node */
+ul ul > li::after {
+  height: 1.5rem;            /* reuse ::after for vertical */
+  width: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, #60a5fa, #3b82f6);
+}
+
+/* ───────────────────────────────────────────────
+   Tidy up edges: no horizontal tails for first/last
+   ─────────────────────────────────────────────── */
+ul ul > li:first-child::before,
+ul ul > li:last-child::after {
+  display: none;             /* trims the outer tails */
+}
+
+/* single-child groups: remove horizontal line entirely */
+ul ul:has(> li:only-child)::before {
+  display: none;
+}
+ul ul > li:only-child::before,
+ul ul > li:only-child::after {
+  display: none;
+}
+
+/* ----------------------------------------------- */
