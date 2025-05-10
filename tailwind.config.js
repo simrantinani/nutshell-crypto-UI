@@ -4,9 +4,13 @@ export default {
     './index.html',
     './src/**/*.{js,ts,jsx,tsx}',
   ],
-  darkMode: 'class', // ← this line enables dark mode via class="dark"
+  darkMode: 'class', // enables dark mode via class="dark"
   theme: {
     extend: {
+      fontFamily: {
+        heading: ['Inter', 'sans-serif'],
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-in-out',
       },
@@ -19,4 +23,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

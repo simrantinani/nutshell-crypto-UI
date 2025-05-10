@@ -2,3 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
+
+@import "@fontsource/space-grotesk/latin.css";
+@import "@fontsource/inter/latin.css";
