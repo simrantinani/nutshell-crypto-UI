@@ -1,0 +1,13 @@
+
+      {/* Expand All Button */}
+      {!isFullyExpanded && (
+        <div className="absolute top-2 right-2 z-10">
+         <UiButton
+  onClick={triggerExpand}
+  className="w-3 h-3 flex items-center justify-center absolute top-2 right-0 z-10 !p-0"
+  title="Expand All"
+>
+  <Expand className="w-6 h-6" />
+</UiButton>
+        </div>
+      )}

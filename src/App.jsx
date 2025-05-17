@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
+import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 
 // Sidebar component
@@ -41,102 +41,8 @@ function Sidebar({ maps, collapsed, toggle }) {
   );
 }
 
-// Tree 1
-const mindMapOne = {
-  name: "Mind Map One",
-  nodes: [
-    {
-      name: "Alpha",
-      nodes: [
-        {
-          name: "A1",
-          nodes: [
-            { name: "A1.1", nodes: [] },
-            { name: "A1.2", nodes: [] },
-          ],
-        },
-        {
-          name: "A2",
-          nodes: [
-            {
-              name: "A2.1",
-              nodes: [
-                { name: "A2.1.1", nodes: [] },
-                { name: "A2.1.2", nodes: [] },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      name: "Beta",
-      nodes: [
-        {
-          name: "B1",
-          nodes: [
-            { name: "B1.1", nodes: [] },
-            { name: "B1.2", nodes: [] },
-          ],
-        },
-        { name: "B2", nodes: [] },
-      ],
-    },
-  ],
-};
+import { primitives, mindMapOne, mindMapTwo, mindMapThree} from "./mindMaps";
 
-// Tree 2
-const mindMapTwo = {
-  name: "Mind Map Two",
-  nodes: [
-    {
-      name: "Gamma",
-      nodes: [
-        {
-          name: "G1",
-          nodes: [
-            {
-              name: "G1.1",
-              nodes: [
-                { name: "G1.1.1", nodes: [] },
-                { name: "G1.1.2", nodes: [] },
-              ],
-            },
-            { name: "G1.2", nodes: [] },
-          ],
-        },
-        { name: "G2", nodes: [] },
-        { name: "G3", nodes: [] },
-      ],
-    },
-    {
-      name: "Delta",
-      nodes: [
-        {
-          name: "D1",
-          nodes: [
-            {
-              name: "D1.1",
-              nodes: [
-                {
-                  name: "D1.1.1",
-                  nodes: [{ name: "D1.1.1.1", nodes: [] }],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      name: "Epsilon",
-      nodes: [
-        { name: "E1", nodes: [] },
-        { name: "E2", nodes: [] },
-      ],
-    },
-  ],
-};
 
 function App() {
   const [darkMode, setDarkMode] = useState(false);
@@ -146,7 +52,7 @@ function App() {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const maps = [mindMapOne, mindMapTwo];
+  const maps = [primitives, mindMapOne, mindMapTwo, mindMapThree];
 
   return (
     <div className="flex min-h-screen font-sans bg-gradient-to-br from-rose-50 via-white to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-500 text-gray-900 dark:text-gray-100">

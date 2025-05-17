@@ -1,5 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import UiButton from "./UiButton"; // Assuming you have a UiButton component
+import { Expand, Minimize2 } from "lucide-react";
 
 // ────────────────────────────────────────────────────────────
 // Ripple Button
@@ -50,7 +52,7 @@ const containerVariants = {
     scale: 1,
     transition: {
       when: "beforeChildren",
-      staggerChildren: 0.08,
+      staggerChildren: 0.008,
     },
   },
   collapsed: {
@@ -66,55 +68,80 @@ const childVariants = {
 };
 
 // ────────────────────────────────────────────────────────────
-// Tree Node
+// Tree Node with global expanded state
 // ────────────────────────────────────────────────────────────
-function TreeNode({ node, containerRef, forceExpandAll, forceCollapseAll, onNodeClick, onLeafClick }) {
-  const [expanded, setExpanded] = useState(false);
+function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = false, parentId = null,  level = 0  }) {
+  const nodeStyle = getNodeStyle(level); // Now style based on level!
   const hasChildren = Array.isArray(node.nodes) && node.nodes.length > 0;
   const isLeaf = !hasChildren;
-
-  useEffect(() => {
-    if (forceExpandAll) setExpanded(true);
-  }, [forceExpandAll]);
-
-useEffect(() => {
-  if (forceExpandAll && hasChildren) {
-    setExpanded(true);
-  }
-}, [forceExpandAll]); // ← react to changes to forceExpandAll
-
-
-  useEffect(() => {
-    if (forceCollapseAll && hasChildren) setExpanded(false);
-  }, [forceCollapseAll, hasChildren]);
-
+  const expanded = expandedSet.has(node.id);
+  // At the top of TreeNode
+  const childCount = node.nodes?.length || 0;
+  
   let rippleColor = "rgba(251, 207, 232, 0.5)";
   if (expanded) rippleColor = "rgba(236, 72, 153, 0.4)";
   else if (!isLeaf) rippleColor = "rgba(192, 132, 252, 0.4)";
 
-  const handleNodeClick = () => {
-    if (isLeaf) {
-      onLeafClick?.(node);
-      return;
+const handleNodeClick = () => {
+  if (isLeaf) {
+    openCheatSheet(node);
+    return;
+  }
+  setExpandedSet((prev) => {
+    const newSet = new Set(prev);
+
+    if (parentId) {
+      // At every level, only one sibling expanded at a time.
+      const siblings = node._siblings || [];
+      siblings.forEach((siblingId) => {
+        if (siblingId !== node.id) {
+          newSet.delete(siblingId);
+        }
+      });
     }
-    setExpanded((prev) => !prev);
-    onNodeClick?.();
-  };
+
+    if (newSet.has(node.id)) {
+      // If already expanded, collapse
+      if (isRoot) {
+        return new Set();
+      }
+      newSet.delete(node.id);
+    } else {
+      newSet.add(node.id);
+    }
+    return newSet;
+  });
+};
+
 
   return (
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out">
-      <RippleButton
-        onClick={handleNodeClick}
-        rippleColor={rippleColor}
-        className={`px-6 py-3 rounded-full backdrop-blur-sm shadow-xl text-base font-semibold border transition-transform duration-50 ease-in-out text-center
-          ${expanded
-            ? "bg-gradient-to-br from-pink-500 to-purple-600 text-white scale-[1.04] border-transparent"
-            : isLeaf
-            ? "bg-white/70 dark:bg-gray-700 dark:text-white border-gray-200 dark:border-gray-600 text-gray-900 hover:bg-rose-50 dark:hover:bg-pink-600 hover:scale-[1.02] hover:shadow"
-            : "bg-white/70 dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600 text-gray-900 hover:bg-rose-50 dark:hover:bg-pink-600 hover:scale-[1.04] hover:shadow-md"}`}
-      >
-        {node.name}
-      </RippleButton>
+<RippleButton
+  onClick={handleNodeClick}
+  rippleColor={rippleColor}
+  style={{ fontSize: nodeStyle.fontSize, padding: nodeStyle.padding }}
+  className={`
+    relative rounded-2xl px-3 py-2 
+    font-inter font-medium text-base tracking-tight
+    bg-gradient-to-br from-white/85 via-fuchsia-100 to-pink-400
+    shadow-[0_8px_36px_0_rgba(236,72,153,0.09)]
+    shadow-[0_1.5px_0px_#fff,0_2px_10px_rgba(236,72,153,0.17)]
+    border border-white/40
+    text-fuchsia-700
+    backdrop-blur-[4px]
+    transition-all duration-200
+    hover:scale-105 hover:shadow-[0_12px_48px_rgba(236,72,153,0.15)]
+    active:scale-98
+    focus:ring-4 focus:ring-pink-300/40
+    after:absolute after:left-2 after:right-2 after:bottom-1 after:h-0.5 after:bg-white/40 after:rounded-full after:blur-[1.5px] after:opacity-60
+  `}
+>
+  {node.name}
+</RippleButton>
+
+<div className="absolute inset-0 bg-white/30 dark:bg-fuchsia-900/30 backdrop-blur-[2.5px] rounded-2xl -z-10 pointer-events-none"></div>
+
+
 
       <AnimatePresence initial={false}>
         {expanded && hasChildren && (
@@ -128,26 +155,36 @@ useEffect(() => {
             <motion.div className="w-0.5 bg-gradient-to-b from-pink-400 to-purple-500" style={{ height: "1rem" }} />
             <motion.div className="w-full flex flex-col items-center">
               <motion.div className="w-full h-0.5 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full" />
-              <div className="flex justify-center gap-16 mt-1.5">
-                {node.nodes.map((child) => (
-                  <motion.div
-                    key={child.name}
-                    variants={childVariants}
-                    transition={{ duration: 0.0015, ease: "easeOut" }}
-                    className="flex flex-col items-center"
-                  >
-                    <div className="w-0.5 h-4 bg-gradient-to-b from-pink-400 to-purple-500" />
-                    <TreeNode
-                      node={child}
-                      containerRef={containerRef}
-                      forceExpandAll={forceExpandAll}
-                      forceCollapseAll={forceCollapseAll}
-                      onNodeClick={onNodeClick}
-                      onLeafClick={onLeafClick}
-                    />
-                  </motion.div>
-                ))}
-              </div>
+<div
+  className="flex mt-1.5 w-full"
+  style={{
+    gap: nodeStyle.gap,
+    flexWrap: nodeStyle.flexWrap,
+    justifyContent: nodeStyle.justifyContent || "center",
+    minWidth: 0,
+    maxWidth: "100%",
+  }}
+>
+  {node.nodes.map((child) => (
+    <motion.div
+      key={child.id}
+      variants={childVariants}
+      transition={{ duration: 0.0015, ease: "easeOut" }}
+      className="flex flex-col items-center min-w-0"
+    >
+      <div className="w-0.5 h-4 bg-gradient-to-b from-pink-400 to-purple-500" />
+      <TreeNode
+        node={{ ...child, _siblings: node.nodes.map(n => n.id) }} // ADD THIS LINE
+        expandedSet={expandedSet}
+        setExpandedSet={setExpandedSet}
+        openCheatSheet={openCheatSheet}
+        isRoot={true}
+        parentId={node.id}         // <-- pass parent id here!
+        level={level + 1}
+      />
+    </motion.div>
+  ))}
+</div>
             </motion.div>
           </motion.div>
         )}
@@ -157,32 +194,72 @@ useEffect(() => {
 }
 
 // ────────────────────────────────────────────────────────────
+// Helper: Recursively collect all IDs in the tree
+// ────────────────────────────────────────────────────────────
+function getAllIds(node) {
+  let ids = [node.id];
+  if (node.nodes) node.nodes.forEach(child => { ids = ids.concat(getAllIds(child)); });
+  return ids;
+}
+
+function getNodeStyle(level = 0) {
+  if (level === 0) { // Root
+    return {
+      gap: "4rem",
+      fontSize: "1.1rem",
+      padding: "0.75rem 1.5rem",
+      flexWrap: "nowrap",
+    };
+  }
+  if (level === 1) { // Children of root
+    return {
+      gap: "1rem",
+      fontSize: "1rem",
+      padding: "0.68rem 1.1rem",
+      flexWrap: "nowrap",
+    };
+  }
+
+  // Further levels
+  return {
+    gap: "0.9rem",
+    fontSize: "0.95rem",
+    padding: "0.32rem 0.4rem",
+    flexWrap: "wrap",
+  };
+}
+
+// ────────────────────────────────────────────────────────────
 // Main Component
 // ────────────────────────────────────────────────────────────
 export default function AutoTreeDOM({ raw }) {
   const containerRef = useRef(null);
-  const [forceExpandAll, setForceExpandAll] = useState(0);
-  const [forceCollapseAll, setForceCollapseAll] = useState(0);
-  const [controlsVisible, setControlsVisible] = useState(false);
+  const [expandedSet, setExpandedSet] = useState(new Set());
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
-  const [isTreeExpanded, setIsTreeExpanded] = useState(false); // NEW
+  const [recentlyCollapsed, setRecentlyCollapsed] = useState(false);
+
+  useEffect(() => {
+    setExpandedSet(new Set());
+    setCheatSheetNode(null);
+  }, [raw]);
 
   const triggerExpand = () => {
-    setForceExpandAll(Date.now());
-    setIsTreeExpanded(true); // mark expanded
-    
+    setExpandedSet(new Set(getAllIds(raw)));
   };
 
   const triggerCollapse = () => {
-    setForceCollapseAll(Date.now());
-    setIsTreeExpanded(false); // mark collapsed
-    setControlsVisible(false); // 👈 hide the buttons again
-
+    setExpandedSet(new Set());
+    setRecentlyCollapsed(true);
+    setTimeout(() => setRecentlyCollapsed(false), 150);
   };
 
-  const showControls = () => setControlsVisible(true);
   const openCheatSheet = (node) => setCheatSheetNode(node);
   const closeCheatSheet = () => setCheatSheetNode(null);
+
+  const allIds = getAllIds(raw);
+  const expandedIds = Array.from(expandedSet);
+  const isAnyExpanded = expandedIds.length > 0;
+  const isFullyExpanded = expandedIds.length === allIds.length;
 
   if (cheatSheetNode) {
     return (
@@ -205,7 +282,6 @@ export default function AutoTreeDOM({ raw }) {
             <p>
               Here’s a concise, one-page cheat sheet covering the most important points about <strong>{cheatSheetNode.name}</strong>.
             </p>
-
             <div>
               <h2 className="font-semibold text-lg mb-2">Key Concepts</h2>
               <ul className="list-disc list-inside space-y-1">
@@ -214,7 +290,6 @@ export default function AutoTreeDOM({ raw }) {
                 <li>Concept 3</li>
               </ul>
             </div>
-
             <div>
               <h2 className="font-semibold text-lg mb-2">Tips & Tricks</h2>
               <ul className="list-disc list-inside space-y-1">
@@ -223,7 +298,6 @@ export default function AutoTreeDOM({ raw }) {
                 <li>Tip C</li>
               </ul>
             </div>
-
             <div>
               <h2 className="font-semibold text-lg mb-2">Common Pitfalls</h2>
               <ul className="list-disc list-inside space-y-1">
@@ -232,7 +306,6 @@ export default function AutoTreeDOM({ raw }) {
                 <li>Pitfall 3</li>
               </ul>
             </div>
-
             <p className="text-sm italic text-gray-500 dark:text-gray-400">
               *Replace the placeholder text with actual content by adding a <code>content</code> property to the node data.*
             </p>
@@ -243,7 +316,7 @@ export default function AutoTreeDOM({ raw }) {
   }
 
   return (
-    <div className="w-full overflow-x-auto relative flex flex-col items-center py-10 px-4 bg-gradient-to-b from-white via-rose-50 to-fuchsia-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 rounded-xl shadow-sm transition-all duration-300">
+    <div className="w-full overflow-x-auto relative flex flex-col items-center py-6 px-1 bg-gradient-to-b from-white via-rose-50 to-fuchsia-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 rounded-xl shadow-sm transition-all duration-300">
       <style>{`
         .ripple {
           position: absolute;
@@ -256,40 +329,29 @@ export default function AutoTreeDOM({ raw }) {
         @keyframes ripple { to { transform: scale(4); opacity: 0; } }
       `}</style>
 
-      {!isTreeExpanded && controlsVisible && (
-  <div className="absolute top-2 right-2 z-10">
-    <button
-      onClick={triggerExpand}
-      className="w-6 h-6 flex items-center justify-center text-base rounded-full bg-white/60 dark:bg-gray-700 border border-pink-200 dark:border-pink-400 text-pink-600 shadow hover:bg-pink-100 dark:hover:bg-pink-700 backdrop-blur-sm transition"
-      title="Expand All"
-    >
-      ⤢
-    </button>
-  </div>
-)}
 
-
-      {/* Collapse button at bottom-right, only if expanded */}
-      {isTreeExpanded && controlsVisible && (
+      {/* Collapse All Button */}
+      {isAnyExpanded && !recentlyCollapsed && (
         <div className="absolute bottom-2 right-2 z-10">
-          <button
-            onClick={triggerCollapse}
-            className="w-6 h-6 flex items-center justify-center text-base rounded-full bg-white/60 dark:bg-gray-700 border border-purple-200 dark:border-purple-400 text-purple-600 shadow hover:bg-purple-100 dark:hover:bg-purple-700 backdrop-blur-sm transition"
-            title="Collapse All"
-          >
-            ⤡
-          </button>
+<UiButton
+  onClick={triggerCollapse}
+  className="w-3 h-3 flex items-center justify-center absolute bottom-2 right-0 z-10 !p-0"
+  title="Collapse All"
+>
+  <Minimize2 className="w-6 h-6" />
+</UiButton>
+
         </div>
       )}
 
       <div ref={containerRef} className="flex justify-center w-full">
         <TreeNode
           node={raw}
-          containerRef={containerRef}
-          forceExpandAll={forceExpandAll}
-          forceCollapseAll={forceCollapseAll}
-          onNodeClick={showControls}
-          onLeafClick={openCheatSheet}
+          expandedSet={expandedSet}
+          setExpandedSet={setExpandedSet}
+          openCheatSheet={openCheatSheet}
+          isRoot={true}
+          level={0} // Root starts at 0
         />
       </div>
     </div>
