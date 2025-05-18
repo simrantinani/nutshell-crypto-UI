@@ -2,46 +2,8 @@ import React, { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton"; // Assuming you have a UiButton component
 import { Expand, Minimize2 } from "lucide-react";
-
-// ────────────────────────────────────────────────────────────
-// Ripple Button
-// ────────────────────────────────────────────────────────────
-function RippleButton({ children, onClick, className, rippleColor = "rgba(255, 255, 255, 0.7)", ...rest }) {
-  const buttonRef = useRef(null);
-
-  const createRipple = (event) => {
-    const button = buttonRef.current;
-    const diameter = Math.max(button.clientWidth, button.clientHeight);
-    const radius = diameter / 2;
-    const rect = button.getBoundingClientRect();
-
-    const circle = document.createElement("span");
-    circle.style.width = circle.style.height = `${diameter}px`;
-    circle.style.left = `${event.clientX - rect.left - radius}px`;
-    circle.style.top = `${event.clientY - rect.top - radius}px`;
-    circle.style.backgroundColor = rippleColor;
-    circle.className = "ripple";
-
-    button.querySelector(".ripple")?.remove();
-    button.appendChild(circle);
-  };
-
-  const handleClick = (e) => {
-    createRipple(e);
-    onClick?.(e);
-  };
-
-  return (
-    <button
-      ref={buttonRef}
-      onClick={handleClick}
-      className={`relative overflow-hidden ${className}`}
-      {...rest}
-    >
-      {children}
-    </button>
-  );
-}
+import RippleButton from "./RippleButton"; 
+import CheatSheet from "./CheatSheet";
 
 // ────────────────────────────────────────────────────────────
 // Animation variants
@@ -112,8 +74,6 @@ const handleNodeClick = () => {
     return newSet;
   });
 };
-
-
   return (
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out">
 <RippleButton
@@ -140,9 +100,6 @@ const handleNodeClick = () => {
 </RippleButton>
 
 <div className="absolute inset-0 bg-white/30 dark:bg-fuchsia-900/30 backdrop-blur-[2.5px] rounded-2xl -z-10 pointer-events-none"></div>
-
-
-
       <AnimatePresence initial={false}>
         {expanded && hasChildren && (
           <motion.div
@@ -178,7 +135,6 @@ const handleNodeClick = () => {
         expandedSet={expandedSet}
         setExpandedSet={setExpandedSet}
         openCheatSheet={openCheatSheet}
-        isRoot={true}
         parentId={node.id}         // <-- pass parent id here!
         level={level + 1}
       />
@@ -263,56 +219,8 @@ export default function AutoTreeDOM({ raw }) {
 
   if (cheatSheetNode) {
     return (
-      <div className="w-screen px-8 py-4 bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
-        <button
-          onClick={closeCheatSheet}
-          className="mb-6 flex items-center gap-2 px-4 py-0 rounded-full bg-gray-200/70 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600 transition backdrop-blur-sm"
-        >
-          ← Back to Mind Map
-        </button>
-
-        <h1 className="mb-4 text-2xl font-bold text-pink-600 dark:text-pink-400">
-          {cheatSheetNode.name} Cheat Sheet
-        </h1>
-
-        {cheatSheetNode.content ? (
-          <div dangerouslySetInnerHTML={{ __html: cheatSheetNode.content }} />
-        ) : (
-          <div className="space-y-6 leading-relaxed">
-            <p>
-              Here’s a concise, one-page cheat sheet covering the most important points about <strong>{cheatSheetNode.name}</strong>.
-            </p>
-            <div>
-              <h2 className="font-semibold text-lg mb-2">Key Concepts</h2>
-              <ul className="list-disc list-inside space-y-1">
-                <li>Concept 1</li>
-                <li>Concept 2</li>
-                <li>Concept 3</li>
-              </ul>
-            </div>
-            <div>
-              <h2 className="font-semibold text-lg mb-2">Tips & Tricks</h2>
-              <ul className="list-disc list-inside space-y-1">
-                <li>Tip A</li>
-                <li>Tip B</li>
-                <li>Tip C</li>
-              </ul>
-            </div>
-            <div>
-              <h2 className="font-semibold text-lg mb-2">Common Pitfalls</h2>
-              <ul className="list-disc list-inside space-y-1">
-                <li>Pitfall 1</li>
-                <li>Pitfall 2</li>
-                <li>Pitfall 3</li>
-              </ul>
-            </div>
-            <p className="text-sm italic text-gray-500 dark:text-gray-400">
-              *Replace the placeholder text with actual content by adding a <code>content</code> property to the node data.*
-            </p>
-          </div>
-        )}
-      </div>
-    );
+    <CheatSheet node={cheatSheetNode} onBack={closeCheatSheet} />
+    ); 
   }
 
   return (
