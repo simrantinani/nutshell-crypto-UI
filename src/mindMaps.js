@@ -35,7 +35,7 @@ export const primitives = {
         },
         {
           id: "mac",
-          name: "Message Authentication Codes (MACs)",
+          name: "MACs",
           nodes: [
             { id: "hmac", name: "HMAC", nodes: [] },
             { id: "cmac", name: "CMAC", nodes: [] },
@@ -51,7 +51,7 @@ export const primitives = {
         },
         {
           id: "drbg",
-          name: "Deterministic Random Bit Generators (DRBGs)",
+          name: "DRBGs",
           nodes: [
             { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
             { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
@@ -72,14 +72,15 @@ export const primitives = {
           id: "sha-family",
           name: "SHA family",
           nodes: [
+            { id: "sha1", name: "SHA-1", nodes: [] },
+            { id: "sha3", name: "SHA-3 (Keccak)", nodes: [] },
             { id: "sha224", name: "SHA-224", nodes: [] },
             { id: "sha256", name: "SHA-256", nodes: [] },
             { id: "sha384", name: "SHA-384", nodes: [] },
             { id: "sha512", name: "SHA-512", nodes: [] },
           ],
         },
-        { id: "sha1", name: "SHA-1", nodes: [] },
-        { id: "sha3", name: "SHA-3 (Keccak)", nodes: [] },
+
         { id: "blake2", name: "BLAKE2", nodes: [] },
         { id: "ripemd160", name: "RIPEMD-160", nodes: [] },
         { id: "whirlpool", name: "Whirlpool", nodes: [] },
@@ -87,7 +88,7 @@ export const primitives = {
     },
     {
       id: "kdf",
-      name: "Key Derivation Functions (KDFs)",
+      name: "KDFs",
       nodes: [
         { id: "pbkdf2", name: "PBKDF2", nodes: [] },
         { id: "scrypt", name: "scrypt", nodes: [] },
@@ -180,54 +181,116 @@ export const primitives = {
 
 
 export const mindMapOne = {
-  id: "mindMapOne",
-  name: "Mind Map One",
+  id: "asymenc",
+  name: "Asymmetric Algorithms",
   nodes: [
     {
-      id: "alpha",
-      name: "Alpha",
+      id: "rsa",
+      name: "RSA-based",
       nodes: [
         {
-          id: "a1",
-          name: "A1",
+          id: "rsa-variants",
+          name: "Variants",
           nodes: [
-            { id: "a1.1", name: "A1.1", nodes: [] },
-            { id: "a1.2", name: "A1.2", nodes: [] },
-          ],
-        },
-        {
-          id: "a2",
-          name: "A2",
-          nodes: [
-            {
-              id: "a2.1",
-              name: "A2.1",
-              nodes: [
-                { id: "a2.1.1", name: "A2.1.1", nodes: [] },
-                { id: "a2.1.2", name: "A2.1.2", nodes: [] },
-              ],
-            },
+            { id: "plain", name: "Plain RSA (no padding)", nodes: [] },
+            { id: "oaep", name: "RSA-OAEP", nodes: [] },
+            { id: "pkcs1", name: "RSAES-PKCS#1 v1.5", nodes: [] },
+            { id: "kem", name: "RSA-KEM", nodes: [] },
+            { id: "rabin", name: "Rabin Encryption", nodes: [] },
           ],
         },
       ],
     },
     {
-      id: "beta",
-      name: "Beta",
+      id: "ecc",
+      name: "Elliptic Curve-based",
       nodes: [
         {
-          id: "b1",
-          name: "B1",
+          id: "ecies-group",
+          name: "ECIES Variants",
           nodes: [
-            { id: "b1.1", name: "B1.1", nodes: [] },
-            { id: "b1.2", name: "B1.2", nodes: [] },
+            { id: "ecies", name: "ECIES", nodes: [] },
+            { id: "curve25519", name: "ECIES (Curve25519 variant)", nodes: [] },
           ],
         },
-        { id: "b2", name: "B2", nodes: [] },
+        {
+          id: "elgamal-group",
+          name: "ElGamal Variants",
+          nodes: [
+            { id: "elgamal", name: "ElGamal", nodes: [] },
+            { id: "ecelgamal", name: "EC-ElGamal", nodes: [] },
+          ],
+        },
       ],
     },
+    {
+      id: "lattice",
+      name: "Lattice-based",
+      nodes: [
+        {
+          id: "kyber",
+          name: "Kyber Family",
+          nodes: [
+            { id: "kyber512", name: "Kyber-512", nodes: [] },
+            { id: "kyber768", name: "Kyber-768", nodes: [] },
+            { id: "kyber1024", name: "Kyber-1024", nodes: [] },
+          ],
+        },
+        {
+          id: "lattice-others",
+          name: "Other Lattice-based",
+          nodes: [
+            { id: "mlkem", name: "ML-KEM", nodes: [] },
+            { id: "lwepke", name: "LWE PKE", nodes: [] },
+            { id: "newhope", name: "New Hope", nodes: [] },
+            { id: "ntru", name: "NTRUEncrypt", nodes: [] },
+            { id: "ntruprime", name: "NTRU Prime", nodes: [] },
+            { id: "saber", name: "Saber", nodes: [] },
+            { id: "frodo", name: "FrodoKEM", nodes: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "codebased",
+      name: "Code-based",
+      nodes: [
+        { id: "hqc", name: "HQC", nodes: [] },
+        { id: "mceliece", name: "McEliece", nodes: [] },
+        { id: "bike", name: "BIKE", nodes: [] },
+      ],
+    },
+    {
+      id: "isogeny",
+      name: "Isogeny-based",
+      nodes: [
+        { id: "sike", name: "SIKE", nodes: [] },
+        { id: "csidh", name: "CSIDH", nodes: [] },
+      ],
+    },
+    {
+      id: "multivariate",
+      name: "Multivariate-based",
+      nodes: [
+        { id: "hfe", name: "HFE", nodes: [] },
+        { id: "hfev", name: "HFEv-", nodes: [] },
+        { id: "quartz", name: "Quartz", nodes: [] },
+      ],
+    },
+    {
+  id: "legacy",
+  name: "Other / Legacy",
+  nodes: [
+    { id: "mh", name: "Merkle–Hellman", nodes: [] },
+    { id: "knapsack", name: "Knapsack-based", nodes: [] },
+    { id: "ffs", name: "Feige–Fiat–Shamir", nodes: [] },
+    { id: "gm", name: "Goldwasser–Micali", nodes: [] },
+    { id: "bg", name: "Blum–Goldwasser", nodes: [] },
+  ],
+},
   ],
 };
+
 
 export const mindMapTwo = {
   id: "mindMapTwo",

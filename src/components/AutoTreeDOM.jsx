@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton";
 import { Expand, Minimize2 } from "lucide-react";
-import RippleButton from "./RippleButton"; 
+import RippleButton from "./RippleButton";
 import CheatSheet from "./CheatSheet";
 
 // ────────────────────────────────────────────────────────────
@@ -29,30 +29,42 @@ const childVariants = {
   collapsed: { opacity: 0, scale: 0.96 },
 };
 
+// ────────────────────────────────────────────────────────────
+// Center selected child among siblings, preserving order
+// ────────────────────────────────────────────────────────────
 function getCenteredChildren(children, selectedId) {
   if (!selectedId) return children;
   const idx = children.findIndex(child => child.id === selectedId);
   if (idx === -1) return children;
-  const selected = children[idx];
-  const rest = children.filter(child => child.id !== selectedId);
-  const middle = Math.floor(rest.length / 2);
-  return [
-    ...rest.slice(0, middle),
-    selected,
-    ...rest.slice(middle)
-  ];
+
+  if (children.length === 1) return children;
+
+  const reordered = [...children];
+  const [selected] = reordered.splice(idx, 1);
+  const centerIndex = Math.floor(children.length / 2);
+  reordered.splice(centerIndex, 0, selected);
+  return reordered;
 }
 
 // ────────────────────────────────────────────────────────────
-// Tree Node with global expanded state
+// Tree Node with per-level selected state
 // ────────────────────────────────────────────────────────────
-function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = false, parentId = null,  level = 0, selectedNodeId, setSelectedNodeId }) {
+function TreeNode({
+  node,
+  expandedSet,
+  setExpandedSet,
+  openCheatSheet,
+  isRoot = false,
+  parentId = null,
+  level = 0,
+  selectedNodes,
+  setSelectedNodes,
+}) {
   const nodeStyle = getNodeStyle(level);
   const hasChildren = Array.isArray(node.nodes) && node.nodes.length > 0;
   const isLeaf = !hasChildren;
   const expanded = expandedSet.has(node.id);
-  const childCount = node.nodes?.length || 0;
-  
+
   let rippleColor = "rgba(251, 207, 232, 0.5)";
   if (expanded) rippleColor = "rgba(236, 72, 153, 0.4)";
   else if (!isLeaf) rippleColor = "rgba(192, 132, 252, 0.4)";
@@ -62,12 +74,15 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
       openCheatSheet(node);
       return;
     }
-    setSelectedNodeId(node.id)
-    setExpandedSet((prev) => {
+    setSelectedNodes(prev => ({
+      ...prev,
+      [parentId || "__root"]: node.id,
+    }));
+
+    setExpandedSet(prev => {
       const newSet = new Set(prev);
 
       if (parentId) {
-        // At every level, only one sibling expanded at a time.
         const siblings = node._siblings || [];
         siblings.forEach((siblingId) => {
           if (siblingId !== node.id) {
@@ -77,7 +92,6 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
       }
 
       if (newSet.has(node.id)) {
-        // If already expanded, collapse
         if (isRoot) {
           return new Set();
         }
@@ -89,8 +103,11 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
     });
   };
 
+  // The selected child ID for THIS node's children
+  const selectedChildId = selectedNodes[node.id] || null;
+
   return (
-    <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out">
+    <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out  min-w-0">
       <RippleButton
         onClick={handleNodeClick}
         rippleColor={rippleColor}
@@ -114,7 +131,6 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
         {node.name}
       </RippleButton>
 
-      <div className="absolute inset-0 bg-white/30 dark:bg-fuchsia-900/30 backdrop-blur-[2.5px] rounded-2xl -z-10 pointer-events-none"></div>
       <AnimatePresence initial={false}>
         {expanded && hasChildren && (
           <motion.div
@@ -122,29 +138,24 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
             animate="open"
             exit="collapsed"
             variants={containerVariants}
-            className="flex flex-col items-center"
+            className="flex flex-col items-center  min-w-0"
           >
-            <motion.div className="w-0.5 bg-gradient-to-b from-pink-400 to-purple-500" style={{ height: "1rem" }} />
-            <motion.div className="w-full flex flex-col items-center">
+            <motion.div className="w-0.5 bg-gradient-to-b from-pink-400 to-purple-500" style={{ height: "1.5rem" }} />
+            <motion.div className="w-full flex flex-col items-center  min-w-0">
               <motion.div className="w-full h-0.5 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full" />
-<div
-  className={`flex mt-1.5 w-full ${
-    node.nodes.every(child => !child.nodes || child.nodes.length === 0)
-      ? "flex-row"
-      : ""
-  }`}
-  style={{
-    gap: nodeStyle.gap,
-    flexWrap: node.nodes.every(child => !child.nodes || child.nodes.length === 0)
-      ? "nowrap"
-      : nodeStyle.flexWrap,
-    justifyContent: nodeStyle.justifyContent || "center",
-    minWidth: 0,
-    maxWidth: "100%",
-  }}
->
-                {getCenteredChildren(node.nodes, selectedNodeId).map((child) => {
-                  const isSelected = child.id === selectedNodeId;
+              <div
+              className="flex flex-row mt-1.5 inline-flex"
+
+                style={{
+                  gap: nodeStyle.gap,
+                  flexWrap: nodeStyle.flexWrap,
+                  justifyContent: nodeStyle.justifyContent || "center",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                }}
+              >
+                {getCenteredChildren(node.nodes, selectedChildId).map((child) => {
+                  const isSelected = child.id === selectedChildId;
                   return (
                     <motion.div
                       key={child.id}
@@ -163,8 +174,8 @@ function TreeNode({ node, expandedSet, setExpandedSet, openCheatSheet, isRoot = 
                         openCheatSheet={openCheatSheet}
                         parentId={node.id}
                         level={level + 1}
-                        selectedNodeId={selectedNodeId}
-                        setSelectedNodeId={setSelectedNodeId}
+                        selectedNodes={selectedNodes}
+                        setSelectedNodes={setSelectedNodes}
                       />
                     </motion.div>
                   );
@@ -198,7 +209,7 @@ function getNodeStyle(level = 0) {
   }
   if (level === 1) { // Children of root
     return {
-      gap: "1rem",
+      gap: "3rem",
       fontSize: "1rem",
       padding: "0.68rem 1.1rem",
       flexWrap: "nowrap",
@@ -207,9 +218,9 @@ function getNodeStyle(level = 0) {
 
   // Further levels
   return {
-    gap: "1rem",
+    gap: "2rem",
     fontSize: "0.95rem",
-    padding: "0.12rem 0.2rem",
+    padding: "0.32rem 0.3rem",
     flexWrap: "wrap",
   };
 }
@@ -224,11 +235,13 @@ export default function AutoTreeDOM({ raw }) {
   const [expandedSet, setExpandedSet] = useState(new Set());
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
   const [recentlyCollapsed, setRecentlyCollapsed] = useState(false);
-  const [selectedNodeId, setSelectedNodeId] = useState(null);
+  // Per-level selected nodes
+  const [selectedNodes, setSelectedNodes] = useState({});
 
   useEffect(() => {
     setExpandedSet(new Set());
     setCheatSheetNode(null);
+    setSelectedNodes({});
   }, [raw]);
 
   // Auto-scale logic
@@ -244,7 +257,7 @@ export default function AutoTreeDOM({ raw }) {
     fitTree();
     window.addEventListener("resize", fitTree);
     return () => window.removeEventListener("resize", fitTree);
-  }, [raw, expandedSet, selectedNodeId]);
+  }, [raw, expandedSet, selectedNodes]);
 
   const triggerExpand = () => {
     setExpandedSet(new Set(getAllIds(raw)));
@@ -267,13 +280,13 @@ export default function AutoTreeDOM({ raw }) {
   if (cheatSheetNode) {
     return (
       <CheatSheet node={cheatSheetNode} onBack={closeCheatSheet} />
-    ); 
+    );
   }
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="w-full overflow-hidden relative flex flex-col items-center py-6 px-1 ..."
+      className="w-full overflow-x-auto relative flex flex-col items-center py-6 px-1 ..."
     >
       <style>{`
         .ripple {
@@ -303,6 +316,7 @@ export default function AutoTreeDOM({ raw }) {
       <div className="flex justify-center w-full">
         <div
           ref={treeRef}
+          className="mx-auto"
           style={{
             transform: `scale(${scale})`,
             transformOrigin: "top center",
@@ -317,8 +331,8 @@ export default function AutoTreeDOM({ raw }) {
             openCheatSheet={openCheatSheet}
             isRoot={true}
             level={0}
-            selectedNodeId={selectedNodeId}
-            setSelectedNodeId={setSelectedNodeId}
+            selectedNodes={selectedNodes}
+            setSelectedNodes={setSelectedNodes}
           />
         </div>
       </div>
