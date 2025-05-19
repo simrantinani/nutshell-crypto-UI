@@ -323,7 +323,7 @@ const treeWidth   = treeRef.current.getBoundingClientRect().width; // already sc
   return (
     <div
       ref={containerRef}
-className="w-full overflow-x-auto max-content relative flex flex-col py-5 px-0.5"
+  className="w-full min-w-[500px] overflow-x-auto relative flex flex-col py-5 px-0.5"
       style={{ background: "rgb(0,255,0)" }} // light green, adjust as you like
 
     >
