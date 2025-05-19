@@ -65,7 +65,7 @@ function TreeNode({
   const isLeaf = !hasChildren;
   const expanded = expandedSet.has(node.id);
 
-  let rippleColor = "rgba(251, 207, 232, 0.5)";
+  let rippleColor = "rgb(251, 207, 232, 0.5)";
   if (expanded) rippleColor = "rgba(236, 72, 153, 0.4)";
   else if (!isLeaf) rippleColor = "rgba(192, 132, 252, 0.4)";
 
@@ -201,16 +201,16 @@ function getAllIds(node) {
 function getNodeStyle(level = 0) {
   if (level === 0) { // Root
     return {
-      gap: "4rem",
-      fontSize: "1.1rem",
+      gap: "2rem",
+      fontSize: "1.3rem",
       padding: "0.75rem 1.5rem",
       flexWrap: "nowrap",
     };
   }
   if (level === 1) { // Children of root
     return {
-      gap: "3rem",
-      fontSize: "1rem",
+      gap: "1rem",
+      fontSize: "1.2rem",
       padding: "0.68rem 1.1rem",
       flexWrap: "nowrap",
     };
@@ -219,9 +219,9 @@ function getNodeStyle(level = 0) {
   // Further levels
   return {
     gap: "2rem",
-    fontSize: "0.95rem",
+    fontSize: "1rem",
     padding: "0.32rem 0.3rem",
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
   };
 }
 
@@ -245,19 +245,29 @@ export default function AutoTreeDOM({ raw }) {
   }, [raw]);
 
   // Auto-scale logic
-  useEffect(() => {
-    function fitTree() {
-      if (!containerRef.current || !treeRef.current) return;
-      const containerWidth = containerRef.current.offsetWidth;
-      const treeWidth = treeRef.current.scrollWidth;
-      // Only scale down, never scale up
-      const newScale = treeWidth > containerWidth ? containerWidth / treeWidth : 1;
-      setScale(newScale);
+// Only auto-scale if the tree is expanded
+useEffect(() => {
+  function fitTree() {
+    if (!containerRef.current || !treeRef.current) return;
+    const containerWidth = containerRef.current.offsetWidth;
+const treeWidth   = treeRef.current.getBoundingClientRect().width; // already scaled
+
+    const minScale = 0.8;
+    const maxScale = 1.5;
+    // If the tree is only root, don't scale
+    if (expandedSet.size === 0) {
+      setScale(1);
+      return;
     }
-    fitTree();
-    window.addEventListener("resize", fitTree);
-    return () => window.removeEventListener("resize", fitTree);
-  }, [raw, expandedSet, selectedNodes]);
+    const scaleFactor = containerWidth / treeWidth;
+    const newScale = Math.max(minScale, Math.min(maxScale, scaleFactor));
+    setScale(newScale);
+  }
+  fitTree();
+  window.addEventListener("resize", fitTree);
+  return () => window.removeEventListener("resize", fitTree);
+}, [raw, expandedSet, selectedNodes]);
+
 
   const triggerExpand = () => {
     setExpandedSet(new Set(getAllIds(raw)));
@@ -286,9 +296,11 @@ export default function AutoTreeDOM({ raw }) {
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-x-auto relative flex flex-col items-center py-6 px-1 ..."
+className="w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
+      style={{ background: "rgb(0,255,0)" }} // light green, adjust as you like
+
     >
-      <style>{`
+      <style>{`px-0
         .ripple {
           position: absolute;
           border-radius: 50%;
@@ -313,16 +325,15 @@ export default function AutoTreeDOM({ raw }) {
         </div>
       )}
 
-      <div className="flex justify-center w-full">
-        <div
+        <div 
           ref={treeRef}
-          className="mx-auto"
-          style={{
-            transform: `scale(${scale})`,
-            transformOrigin: "top center",
-            transition: "transform 0.3s",
-            width: "fit-content",
-          }}
+          className="min-w-fit  mx-auto"
+
+style={{
+    transform: `scale(${scale})`,
+    transformOrigin: "center left",
+    transition: "transform 0.3s",
+  }}
         >
           <TreeNode
             node={raw}
@@ -335,7 +346,6 @@ export default function AutoTreeDOM({ raw }) {
             setSelectedNodes={setSelectedNodes}
           />
         </div>
-      </div>
     </div>
   );
 }

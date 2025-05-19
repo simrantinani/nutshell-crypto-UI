@@ -77,7 +77,7 @@ function App() {
         </header>
 
         {/* Content */}
-        <main className="py-14 sm:py-1 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14 sm:space-y-0">
+        <main className="py-14 sm:py-1 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14 sm:space-y-4">
           {maps.map((map) => (
    <section key={map.name} id={map.name.replace(/\s+/g, "")} className="">
   <AutoTreeDOM raw={map} />
