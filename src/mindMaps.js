@@ -35,7 +35,7 @@ export const primitives = {
         },
         {
           id: "mac",
-          name: "MACs",
+          name: "Message Authentication Codes (MACs)",
           nodes: [
             { id: "hmac", name: "HMAC", nodes: [] },
             { id: "cmac", name: "CMAC", nodes: [] },

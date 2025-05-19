@@ -59,11 +59,16 @@ function TreeNode({
   level = 0,
   selectedNodes,
   setSelectedNodes,
+  containerRef,
 }) {
   const nodeStyle = getNodeStyle(level);
   const hasChildren = Array.isArray(node.nodes) && node.nodes.length > 0;
   const isLeaf = !hasChildren;
   const expanded = expandedSet.has(node.id);
+const isActive =
+  (parentId && selectedNodes[parentId] === node.id) ||
+  (isRoot && expandedSet.has(node.id));
+const nodeRef = useRef(null);
 
   let rippleColor = "rgb(251, 207, 232, 0.5)";
   if (expanded) rippleColor = "rgba(236, 72, 153, 0.4)";
@@ -106,8 +111,25 @@ function TreeNode({
   // The selected child ID for THIS node's children
   const selectedChildId = selectedNodes[node.id] || null;
 
+useEffect(() => {
+  if (isActive && nodeRef.current && containerRef?.current) {
+    const nodeRect = nodeRef.current.getBoundingClientRect();
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const nodeCenter = nodeRect.left + nodeRect.width / 2;
+    const containerCenter = containerRect.left + containerRect.width / 2;
+    containerRef.current.scrollTo({
+      left: containerRef.current.scrollLeft + (nodeCenter - containerCenter),
+      behavior: 'smooth'
+    });
+  }
+}, [isActive, containerRef]);
+
+
+
   return (
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out  min-w-0">
+      <div ref={nodeRef}>
+
       <RippleButton
         onClick={handleNodeClick}
         rippleColor={rippleColor}
@@ -115,7 +137,6 @@ function TreeNode({
         className={`
           relative rounded-2xl px-3 py-2 
           font-inter font-medium text-base tracking-tight
-          bg-gradient-to-br from-white/85 via-fuchsia-100 to-pink-400
           shadow-[0_8px_36px_0_rgba(236,72,153,0.09)]
           shadow-[0_1.5px_0px_#fff,0_2px_10px_rgba(236,72,153,0.17)]
           border border-white/40
@@ -125,11 +146,15 @@ function TreeNode({
           hover:scale-105 hover:shadow-[0_12px_48px_rgba(236,72,153,0.15)]
           active:scale-98
           focus:ring-4 focus:ring-pink-300/40
+  ${isActive
+    ? "bg-blue-500 text-fuchsia-900 ring-2 ring-pink-500"
+    : "bg-gradient-to-br from-white/85 via-fuchsia-100 to-pink-400"}
           after:absolute after:left-2 after:right-2 after:bottom-1 after:h-0.5 after:bg-white/40 after:rounded-full after:blur-[1.5px] after:opacity-60
         `}
       >
         {node.name}
       </RippleButton>
+</div>
 
       <AnimatePresence initial={false}>
         {expanded && hasChildren && (
@@ -140,7 +165,7 @@ function TreeNode({
             variants={containerVariants}
             className="flex flex-col items-center  min-w-0"
           >
-            <motion.div className="w-0.5 bg-gradient-to-b from-pink-400 to-purple-500" style={{ height: "1.5rem" }} />
+            <motion.div className="w-0.5 bg-gradient-to-b from-pink-400 to-purple-500" style={{ height: "1.8rem" }} />
             <motion.div className="w-full flex flex-col items-center  min-w-0">
               <motion.div className="w-full h-0.5 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full" />
               <div
@@ -176,6 +201,8 @@ function TreeNode({
                         level={level + 1}
                         selectedNodes={selectedNodes}
                         setSelectedNodes={setSelectedNodes}
+                        containerRef={containerRef}
+
                       />
                     </motion.div>
                   );
@@ -203,7 +230,7 @@ function getNodeStyle(level = 0) {
     return {
       gap: "2rem",
       fontSize: "1.3rem",
-      padding: "0.75rem 1.5rem",
+      padding: "0.75rem 0.7",
       flexWrap: "nowrap",
     };
   }
@@ -211,7 +238,7 @@ function getNodeStyle(level = 0) {
     return {
       gap: "1rem",
       fontSize: "1.2rem",
-      padding: "0.68rem 1.1rem",
+      padding: "0.68rem 0.5rem",
       flexWrap: "nowrap",
     };
   }
@@ -220,7 +247,7 @@ function getNodeStyle(level = 0) {
   return {
     gap: "2rem",
     fontSize: "1rem",
-    padding: "0.32rem 0.3rem",
+    padding: "0.4rem 0.4rem",
     flexWrap: "nowrap",
   };
 }
@@ -252,8 +279,8 @@ useEffect(() => {
     const containerWidth = containerRef.current.offsetWidth;
 const treeWidth   = treeRef.current.getBoundingClientRect().width; // already scaled
 
-    const minScale = 0.8;
-    const maxScale = 1.5;
+    const minScale = 1;
+    const maxScale = 1;
     // If the tree is only root, don't scale
     if (expandedSet.size === 0) {
       setScale(1);
@@ -296,7 +323,7 @@ const treeWidth   = treeRef.current.getBoundingClientRect().width; // already sc
   return (
     <div
       ref={containerRef}
-className="w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
+className="w-full overflow-x-auto max-content relative flex flex-col py-5 px-0.5"
       style={{ background: "rgb(0,255,0)" }} // light green, adjust as you like
 
     >
@@ -344,6 +371,8 @@ style={{
             level={0}
             selectedNodes={selectedNodes}
             setSelectedNodes={setSelectedNodes}
+            containerRef={containerRef}
+
           />
         </div>
     </div>
