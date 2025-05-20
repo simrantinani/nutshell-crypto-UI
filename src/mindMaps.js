@@ -649,7 +649,7 @@ export const StreamCiphers = {
 
 export const AEAD = {
   id: "aead_algorithms",
-  name: "AEAD Algorithms (Authenticated Encryption with Associated Data)",
+  name: "AEAD ",
   nodes: [
     {
       id: "block_based_aead",
@@ -697,7 +697,7 @@ export const AEAD = {
 
 export const SymmetricAlgorithms = {
   id: "symmetric_algorithms",
-  name: "Symmetric Encryption Algorithms (Block Cipher + Mode)",
+  name: "Block Ciphers",
   nodes: [
     {
       id: "aes",
@@ -993,7 +993,7 @@ export const Libraries = {
 };
 
 
-export const mindMapEncodingFormats = {
+export const EncodingFormats = {
   id: "encoding_formats",
   name: "Cryptographic Encoding Formats",
   nodes: [

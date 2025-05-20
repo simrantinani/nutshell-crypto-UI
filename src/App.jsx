@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { primitives, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries} from "./mindMaps";
+import { primitives, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
@@ -81,45 +81,80 @@ function App() {
 )}
 
 {!cheatSheetNode && (
-  <main className="py-14 sm:py-5 px-10 sm:px-1 lg:px-6 max-w-7xl mx-auto space-y-25 sm:space-y-10">
-    {/* Intro Section */}
-    <section className="mb-8 text-lg font-semibold text-primary">
-      Welcome! Here are your mind maps:
-    </section>
+<main className="py-14 sm:py-5 px-10 sm:px-1 lg:px-6 max-w-7xl mx-auto space-y-25 sm:space-y-10">
+  {/* Intro */}
+  <section className="mb-10">
+    <h2 className="text-3xl font-bold mb-2">Introduction</h2>
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+      Explore cryptography mind maps below. Click any node for a cheat sheet.
+    </p>
+  </section>
 
-    {/* Custom Section 1 */}
-    <section id="primitives" className="mb-12">
-      <h2 className="text-2xl font-bold mb-4">Symmetric Primitives</h2>
-        <p className="mb-4 text-base text-gray-700 dark:text-gray-300">
-    Symmetric primitives use the same key for encryption and decryption. Examples include block ciphers and stream ciphers.
-  </p>
-      <AutoTreeDOM
-        raw={primitives}
-        openCheatSheet={setCheatSheetNode}
-        cheatSheetNode={cheatSheetNode}
-      />
-    </section>
+  {/* Foundations and Primitives */}
+  <section id="primitives" className="mb-12">
+    <h2 className="text-2xl font-bold mb-2">Foundations and Primitives</h2>
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+      Symmetric key for encryption and decryption. Examples include block ciphers and stream ciphers.
+    </p>
+    <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  // 🔷 1. Mathematical Assumptions / Hard Problems
+// 🔷 2. Group Parameters / Curve Families
+//🔷 3. Sponge / Permutation Functions
+//🔷 4. Mathematical Structures
+// Commitment Schemes	
+  </section>
 
-    <hr className="my-8 border-t border-red-300" />
-    <div className="my-4 text-center text-gray-500">— Asymmetric Section —</div>
+  <hr className="my-8 border-t border-black-300" />
 
-    {/* Custom Section 2 */}
-    <section id="asymmetric" className="mb-12">
-      <h2 className="text-2xl font-bold mb-4">Asymmetric Encryption / KEM</h2>
-      <AutoTreeDOM
-        raw={asymmetric}
-        openCheatSheet={setCheatSheetNode}
-        cheatSheetNode={cheatSheetNode}
-      />
-            <AutoTreeDOM
-        raw={signatures}
-        openCheatSheet={setCheatSheetNode}
-        cheatSheetNode={cheatSheetNode}
-      />
-    </section>
+{/* Modes & Support Mechanisms */}
+  <section id="modesnschemes" className="mb-12">
+    <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+      Symmetric key for encryption and decryption. Examples include block ciphers and stream ciphers.
+    </p>
+    <AutoTreeDOM raw={modes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+//key wrapping
+// Random Number Generators (DRBGs)
+// MACs / Auth Codes
+// Key Derivation Functions (KDFs)
+  </section>
 
-    {/* Add more custom sections as needed */}
-  </main>
+
+
+  <hr className="my-8 border-t border-black-300" />
+
+
+  {/* Cryptographic Algorithms */}
+  <section id="asymmetric" className="mb-12">
+    <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms </h2>
+    <AutoTreeDOM raw={asymmetric} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+      <AutoTreeDOM raw={KeyExchange} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={signatures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={SymmetricAlgorithms} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={StreamCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+  </section>
+
+   <hr className="my-8 border-t border-black-300" />
+
+
+  {/* Protocols */}
+  <section id="protocols" className="mb-12">
+    <h2 className="text-2xl font-bold mb-4">Protocols</h2>
+    <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  </section>
+  <hr className="my-8 border-t border-black-300" />
+
+  {/* Libraries */}
+  <section id="libraries" className="mb-12">
+    <h2 className="text-2xl font-bold mb-4">Libraries</h2>
+    <AutoTreeDOM raw={Libraries} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  </section>
+</main>
 )}
       </div>
     </div>
