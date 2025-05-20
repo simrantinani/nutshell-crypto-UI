@@ -761,7 +761,7 @@ export const SymmetricAlgorithms = {
 
 export const Protocols = {
   id: "crypto_protocols",
-  name: "Cryptographic Protocols",
+  name: "Protocols",
   nodes: [
     {
       id: "secure_comm",
@@ -887,7 +887,7 @@ export const Protocols = {
 
 export const Libraries = {
   id: "crypto_libraries",
-  name: "Cryptographic Libraries & Tools",
+  name: " Libraries & Tools",
   nodes: [
     {
       id: "low_level",
@@ -905,7 +905,7 @@ export const Libraries = {
     },
     {
       id: "high_level",
-      name: "High-Level Crypto Frameworks",
+      name: "High-Level Frameworks",
       nodes: [
         { id: "cryptography", name: "cryptography (Python)", nodes: [] },
         { id: "pyca", name: "PyCA (Python Cryptographic Authority)", nodes: [] },
@@ -920,7 +920,7 @@ export const Libraries = {
     },
     {
       id: "language_specific",
-      name: "Language-Specific Crypto Libraries",
+      name: "Language-Specific Libraries",
       nodes: [
         {
           id: "python",
@@ -995,7 +995,7 @@ export const Libraries = {
 
 export const EncodingFormats = {
   id: "encoding_formats",
-  name: "Cryptographic Encoding Formats",
+  name: " Encoding Formats",
   nodes: [
     {
       id: "binary_encoding",
