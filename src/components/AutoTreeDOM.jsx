@@ -315,7 +315,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet}) {
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-x-auto min-wmax-content relative flex flex-col py-5 px-0.5"
+      className="w-full overflow-x-auto min-wmax-content relative flex flex-col py-3 px-0.5"
       style={{  minWidth: "900px" }} 
     >
       <style>{`

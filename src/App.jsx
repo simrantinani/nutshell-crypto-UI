@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { primitives, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats} from "./mindMaps";
+import { primitives, SecurityAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
@@ -53,7 +53,7 @@ function App() {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const maps = [primitives, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD,PaddingSchemes, Protocols, Libraries];
+  const maps = [primitives, asymmetric, KeyExchange, signatures, SecurityAssumptions, FormalSecurityModels, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD,PaddingSchemes, Protocols, Libraries, MathematicalStructures];
 
   return (
     <div className="flex min-h-screen font-sans bg-surface text-node-text dark:bg-gray-900 dark:text-white">
@@ -86,17 +86,22 @@ function App() {
   <section className="mb-10">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      Explore cryptography mind maps below. Click any node for a cheat sheet.
-    </p>
+Cryptography comprises a layered system of concepts, constructions, and standards. Its design involves components from multiple disciplines, including algebra, complexity theory, information theory, and protocol engineering. These components are not interchangeable; rather, they serve distinct purposes in a secure system. Understanding how these parts relate—what they assume, what they provide, and what depends on them—is essential to applying cryptography correctly.
+The structure presented here organizes cryptographic mechanisms into conceptual layers. Each layer addresses a different stage in the transformation from abstract security goals to concrete, usable tools.    </p>
   </section>
 
   {/* Foundations and Primitives */}
   <section id="primitives" className="mb-12">
     <h2 className="text-2xl font-bold mb-2">Foundations and Primitives</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      Symmetric key for encryption and decryption. Examples include block ciphers and stream ciphers.
-    </p>
+Primitives are the fundamental mathematical functions that serve as the basis for all cryptographic constructions. These often come with formal security reductions or hardness assumptions. 
+These primitives are the fundamental building blocks for cryptographic algorithms. By themselves, they do not contain enough information on their cryptographic use.     </p>
     <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+   <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+      <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+   <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
   // 🔷 1. Mathematical Assumptions / Hard Problems
 // 🔷 2. Group Parameters / Curve Families
 //🔷 3. Sponge / Permutation Functions

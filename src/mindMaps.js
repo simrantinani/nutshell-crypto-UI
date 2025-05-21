@@ -64,7 +64,11 @@ export const primitives = {
         },
       ],
     },
-    {
+    {   
+    id: "dder",
+          name: "Digest and Derivation",
+          nodes: [
+      { 
       id: "hash",
       name: "Hash Functions",
       nodes: [
@@ -80,7 +84,6 @@ export const primitives = {
             { id: "sha512", name: "SHA-512", nodes: [] },
           ],
         },
-
         { id: "blake2", name: "BLAKE2", nodes: [] },
         { id: "ripemd160", name: "RIPEMD-160", nodes: [] },
         { id: "whirlpool", name: "Whirlpool", nodes: [] },
@@ -97,6 +100,8 @@ export const primitives = {
         { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] },
       ],
     },
+  ],
+  },
     {
       id: "asymmetric",
       name: "Asymmetric Primitives",
@@ -1060,6 +1065,237 @@ export const EncodingFormats = {
         { id: "xdr", name: "XDR (External Data Representation)", nodes: [] },
         { id: "bencode", name: "Bencode (BitTorrent)", nodes: [] },
         { id: "capnp", name: "Cap’n Proto (experimental use)", nodes: [] },
+      ],
+    },
+  ],
+};
+
+export const MathematicalStructures = {
+  id: "mathematical_structures",
+  name: "Mathematical Structures",
+  nodes: [
+    {
+      id: "algebraic_structures",
+      name: "Algebraic Structures",
+      nodes: [
+        {
+          id: "finite_fields",
+          name: "Finite Fields (GF(p), GF(2^n))",
+          nodes: [
+            { id: "gf_p256", name: "GF(p) for NIST P-256", nodes: [] },
+            { id: "gf_q25519", name: "GF(p) for Curve25519", nodes: [] },
+            { id: "gf_2n", name: "Binary Fields (GF(2^n))", nodes: [] },
+            { id: "modp_arithmetic", name: "Integers mod p (Finite Field Arithmetic)", nodes: [] },
+          ],
+        },
+        {
+          id: "ring_structures",
+          name: "Rings and Modules",
+          nodes: [
+            { id: "modn_arithmetic", name: "Integers mod n (Ring Arithmetic)", nodes: [] },
+            { id: "poly_ring_mod_fx", name: "Polynomial Rings (mod f(x))", nodes: [] },
+            { id: "module_over_zq", name: "Modules over Z_q[x]/(f(x))", nodes: [] },
+          ],
+        },
+        {
+          id: "groups",
+          name: "Groups (Cyclic / Abelian / Pairings)",
+          nodes: [
+            { id: "z_star_n", name: "Z*_n (Multiplicative Modulo n)", nodes: [] },
+            { id: "ffdhe2048", name: "FFDHE2048", nodes: [] },
+            { id: "ffdhe4096", name: "FFDHE4096", nodes: [] },
+            { id: "bn254", name: "BN254 Pairing Group", nodes: [] },
+            { id: "bls12_381_group", name: "BLS12-381 Pairing Group", nodes: [] },
+            { id: "bilinear_pairings", name: "Bilinear Groups (Elliptic Curve Pairings)", nodes: [] },
+          ],
+        },
+        {
+          id: "elliptic_curves",
+          name: "Elliptic Curves over Finite Fields",
+          nodes: [
+            { id: "secp256k1", name: "secp256k1", nodes: [] },
+            { id: "nistp256", name: "NIST P-256", nodes: [] },
+            { id: "curve25519", name: "Curve25519", nodes: [] },
+            { id: "ed25519", name: "Ed25519", nodes: [] },
+            { id: "curve448", name: "Curve448", nodes: [] },
+            { id: "bls12381", name: "BLS12-381", nodes: [] },
+          ],
+        },
+        {
+          id: "supersingular_isogenies",
+          name: "Supersingular Isogeny Graphs",
+          nodes: [
+            { id: "sidh_graphs", name: "SIDH Parameter Graphs", nodes: [] },
+            { id: "csidh_graphs", name: "CSIDH Parameter Sets", nodes: [] },
+          ],
+        },
+        {
+          id: "group_actions",
+          name: "Group Action-Based Structures",
+          nodes: [
+            { id: "group_actions_functions", name: "Group Action Functions (e.g., CSIDH)", nodes: [] },
+          ],
+        },
+        {
+          id: "number_fields",
+          name: "Number Fields and Ideal Class Groups",
+          nodes: [
+            { id: "ideal_class_groups", name: "Ideal Class Groups", nodes: [] },
+            { id: "ring_of_integers", name: "Rings of Integers in Number Fields", nodes: [] },
+          ],
+        },
+        {
+          id: "lattices",
+          name: "Lattices (Integer / Module)",
+          nodes: [
+            { id: "lwe_lattice", name: "LWE Lattices", nodes: [] },
+            { id: "ring_lwe", name: "Ring-LWE Lattices", nodes: [] },
+            { id: "kyber_lattice", name: "Kyber Parameters", nodes: [] },
+            { id: "dilithium_lattice", name: "Dilithium Parameters", nodes: [] },
+            { id: "saber_lattice", name: "Saber Parameters", nodes: [] },
+            { id: "noise_linear_algebra", name: "Noise-Augmented Linear Algebra", nodes: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "code_based_structures",
+      name: "Code-Based Structures",
+      nodes: [
+        { id: "goppa_codes", name: "Goppa Codes (McEliece)", nodes: [] },
+        { id: "qc_mdpc", name: "QC-MDPC Codes", nodes: [] },
+      ],
+    },
+    {
+      id: "multivariate_structures",
+      name: "Multivariate Systems",
+      nodes: [
+        { id: "mq_systems", name: "Multivariate Quadratic Systems", nodes: [] },
+        { id: "rainbow_mq", name: "Rainbow Parameters", nodes: [] },
+        { id: "gemss", name: "GeMSS Parameters", nodes: [] },
+      ],
+    },
+    {
+      id: "protocol_structures",
+      name: "Interactive Protocol Structures",
+      nodes: [
+        { id: "zero_knowledge_structure", name: "ZK Protocol Structures (e.g., Sigma Protocols)", nodes: [] },
+        { id: "commitment_schemes", name: "Commitment Scheme Models", nodes: [] },
+        { id: "proof_system_models", name: "Proof Systems (e.g., SNARKs, STARKs)", nodes: [] },
+        { id: "coin_flipping", name: "Coin Flipping / Random Beacon Structures", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const FormalSecurityModels = {
+  id: "formal_security_models",
+  name: "Formal Security Models",
+  nodes: [
+    {
+      id: "encryption_models",
+      name: "Encryption Security Models",
+      nodes: [
+        { id: "ind_cpa", name: "IND-CPA (Chosen-Plaintext Attack)", nodes: [] },
+        { id: "ind_cca1", name: "IND-CCA1 (Non-Adaptive Chosen-Ciphertext Attack)", nodes: [] },
+        { id: "ind_cca2", name: "IND-CCA2 (Adaptive Chosen-Ciphertext Attack)", nodes: [] },
+        { id: "nm_cpa", name: "NM-CPA (Non-Malleability under CPA)", nodes: [] },
+        { id: "nm_cca", name: "NM-CCA (Non-Malleability under CCA)", nodes: [] },
+        { id: "ind_cca2_kem", name: "IND-CCA2-KEM (Key Encapsulation Model)", nodes: [] },
+        { id: "priv_oram", name: "PRIV (Privacy for ORAM / PIR)", nodes: [] },
+      ],
+    },
+    {
+      id: "signature_models",
+      name: "Digital Signature Security Models",
+      nodes: [
+        { id: "euf_cma", name: "EUF-CMA (Existential Unforgeability under Chosen Message Attack)", nodes: [] },
+        { id: "suf_cma", name: "SUF-CMA (Strong Unforgeability under CMA)", nodes: [] },
+      ],
+    },
+    {
+      id: "pseudorandom_models",
+      name: "Pseudorandomness & Functional Security Models",
+      nodes: [
+        { id: "prf_security", name: "PRF Security (Pseudorandom Function Indistinguishability)", nodes: [] },
+        { id: "prp_security", name: "PRP Security (Pseudorandom Permutations)", nodes: [] },
+        { id: "indistinguishability", name: "Indistinguishability from Random (General Model)", nodes: [] },
+      ],
+    },
+    {
+      id: "key_exchange_models",
+      name: "Key Exchange & Session Security Models",
+      nodes: [
+        { id: "ake_security", name: "AKE Security (Authenticated Key Exchange)", nodes: [] },
+        { id: "ake_ck_model", name: "Canetti–Krawczyk AKE Model", nodes: [] },
+        { id: "weak_dh_model", name: "Weak DH Security (Known Ephemeral Keys)", nodes: [] },
+      ],
+    },
+    {
+      id: "commitment_zk_models",
+      name: "Commitment and Zero-Knowledge Models",
+      nodes: [
+        { id: "ind_coa", name: "IND-COA (Chosen Opening Attacks - Commitments)", nodes: [] },
+        { id: "zk_simulation", name: "Zero-Knowledge Simulation Soundness", nodes: [] },
+        { id: "zk_arguments", name: "ZK Arguments of Knowledge (AoK)", nodes: [] },
+      ],
+    },
+    {
+      id: "composability_models",
+      name: "Composability and Protocol Frameworks",
+      nodes: [
+        { id: "uc_model", name: "UC Model (Universal Composability)", nodes: [] },
+        { id: "guc_model", name: "GUC Model (Generalized UC)", nodes: [] },
+        { id: "fuc_model", name: "F-UC (UC with Ideal Functionalities)", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+
+export const SecurityAssumptions = {
+  id: "security_frameworks",
+  name: "Security Models, Goals, and Properties",
+  nodes: [
+    {
+      id: "formal_models",
+      name: "Formal Security Models",
+      nodes: [
+        { id: "ind_cpa", name: "IND-CPA (Chosen-Plaintext Security)", nodes: [] },
+        { id: "ind_cca1", name: "IND-CCA1 (Non-Adaptive CCA Security)", nodes: [] },
+        { id: "ind_cca2", name: "IND-CCA2 (Adaptive CCA Security)", nodes: [] },
+        { id: "nm_cpa", name: "NM-CPA (Non-Malleability under CPA)", nodes: [] },
+        { id: "nm_cca", name: "NM-CCA (Non-Malleability under CCA)", nodes: [] },
+        { id: "euf_cma", name: "EUF-CMA (Unforgeability under CMA)", nodes: [] },
+        { id: "suf_cma", name: "SUF-CMA (Strong Unforgeability under CMA)", nodes: [] },
+        { id: "ind_cca2_kem", name: "IND-CCA2-KEM (KEM Confidentiality)", nodes: [] },
+        { id: "ake_model", name: "AKE Security (e.g., Canetti–Krawczyk)", nodes: [] },
+        { id: "priv_model", name: "PRIV (Privacy for ORAM / PIR)", nodes: [] },
+        { id: "uc_model", name: "UC Security (Universal Composability)", nodes: [] },
+        { id: "ind_coa", name: "IND-COA (Commitment Chosen Opening Security)", nodes: [] },
+        { id: "zk_soundness", name: "ZK Soundness & Simulation (Zero-Knowledge)", nodes: [] },
+      ],
+    },
+    {
+      id: "security_goals",
+      name: "Security Goals & Assumptions",
+      nodes: [
+        { id: "forward_secrecy", name: "Forward Secrecy (PFS)", nodes: [] },
+        { id: "weak_dh", name: "Weak DH Security (Ephemeral Key Leakage)", nodes: [] },
+        { id: "prf", name: "PRF Security (Pseudorandom Functions)", nodes: [] },
+        { id: "indist_random", name: "Indistinguishability from Random", nodes: [] },
+      ],
+    },
+    {
+      id: "primitive_properties",
+      name: "Properties of Cryptographic Primitives",
+      nodes: [
+        { id: "collision_resistance", name: "Collision Resistance", nodes: [] },
+        { id: "preimage_resistance", name: "Preimage Resistance", nodes: [] },
+        { id: "second_preimage", name: "Second Preimage Resistance", nodes: [] },
+        { id: "nm_hash", name: "Non-Malleability of Hash Functions", nodes: [] },
       ],
     },
   ],
