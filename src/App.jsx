@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { primitives, SecurityAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats} from "./mindMaps";
+import { AdversarialCapabilities,primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
@@ -53,7 +53,7 @@ function App() {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const maps = [primitives, asymmetric, KeyExchange, signatures, SecurityAssumptions, FormalSecurityModels, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD,PaddingSchemes, Protocols, Libraries, MathematicalStructures];
+  const maps = [primitives,ProofModelsAndTechniques, AdversarialCapabilities,GroupParametersTree, SecurityGoalsAndProperties, asymmetric, KeyExchange, signatures, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD,PaddingSchemes, Protocols, Libraries, MathematicalStructures];
 
   return (
     <div className="flex min-h-screen font-sans bg-surface text-node-text dark:bg-gray-900 dark:text-white">
@@ -65,7 +65,7 @@ function App() {
         {/* Top Bar */}
         <header className="sticky top-0 z-50 w-full bg-surface/90 dark:bg-gray-800/80 backdrop-blur-sm border-b border border-muted dark:border-gray-700 shadow-soft">
           <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
-            <h1 className="text-4xl font-heading font-semibold tracking-tight">Multiple Mind Maps</h1>
+            <h1 className="text-4xl font-heading font-semibold tracking-tight">Cryptography in a Nutshell</h1>
             <button
               onClick={() => setDarkMode(!darkMode)}
               className="p-2 rounded-full bg-muted dark:bg-gray-700 hover:bg-primary/20 dark:hover:bg-primary-dark/20 transition shadow-md"
@@ -94,22 +94,48 @@ The structure presented here organizes cryptographic mechanisms into conceptual 
   <section id="primitives" className="mb-12">
     <h2 className="text-2xl font-bold mb-2">Foundations and Primitives</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-Primitives are the fundamental mathematical functions that serve as the basis for all cryptographic constructions. These often come with formal security reductions or hardness assumptions. 
-These primitives are the fundamental building blocks for cryptographic algorithms. By themselves, they do not contain enough information on their cryptographic use.     </p>
+Modern cryptography is composed of interconnected conceptual components, each contributing to the design, analysis, and implementation of secure systems. Mathematical structures provide the language and context for primitives, which in turn are analyzed through formal models and justified by underlying hardness assumptions. Parameters instantiate these ideas concretely, enabling practical deployment.
+    </p>
+
+       <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+
+At the heart of cryptographic design lie mathematical structures such as finite fields, elliptic curves, lattices, and algebraic groups. These abstractions offer the algebraic environments in which cryptographic operations are defined and analyzed. Their selection dictates security properties and implementation feasibility.
+  </p>
+    
     <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-   <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+
+     Cryptographic primitives are core mathematical objects or constructions that realize basic security functionalities. Though simple in form, their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.
+        </p>
+      
       <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-
-   <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-
-  // 🔷 1. Mathematical Assumptions / Hard Problems
-// 🔷 2. Group Parameters / Curve Families
-//🔷 3. Sponge / Permutation Functions
-//🔷 4. Mathematical Structures
-// Commitment Schemes	
+      <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+ To rigorously assess cryptographic constructions, formal models specify attacker capabilities and define security guarantees, such as indistinguishability or unforgeability. These models serve as a bridge between abstract goals and provable properties, enabling the formal validation of primitives and protocols.
+    </p>
+   <AutoTreeDOM raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
+  
+   <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+Cryptographic constructs must eventually be grounded in specific numeric parameters: curve selections, field sizes, group structures. These parameter sets are chosen to meet security thresholds while enabling efficient, standardized deployment across software and hardware systems.
+  {/* <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />*/}
   </section>
 
   <hr className="my-8 border-t border-black-300" />
+  <section id="primitives" className="mb-12">
+    <h2 className="text-2xl font-bold mb-2">Assumption Modelling</h2>
+
+   <AutoTreeDOM raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+   <AutoTreeDOM raw={SecurityGoalsAndProperties} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+   <AutoTreeDOM raw={AdversarialCapabilities} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+   <AutoTreeDOM raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+  {/* <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />*/}
+  </section>
+
+
+
 
 {/* Modes & Support Mechanisms */}
   <section id="modesnschemes" className="mb-12">
@@ -165,5 +191,6 @@ These primitives are the fundamental building blocks for cryptographic algorithm
     </div>
   );
 }
+
 
 export default App;

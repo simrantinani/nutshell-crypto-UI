@@ -131,7 +131,10 @@ function TreeNode({
                 focus:outline-none focus:ring-2 focus:ring-node-ring/30
               `}
             >
-              {node.name}
+             <span title={node.description || ""}>
+  {node.name}
+</span>
+
             </RippleButton>
           </div>
         ) : (
@@ -150,7 +153,9 @@ function TreeNode({
               ` : ''}
             `}
           >
-            {node.name}
+         <span title={node.description || ""}>
+  {node.name}
+</span>
           </RippleButton>
         )}
       </div>
@@ -315,7 +320,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet}) {
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-x-auto min-wmax-content relative flex flex-col py-3 px-0.5"
+      className="w-full overflow-x-auto min-wmax-content relative flex flex-col py-6 px-0.5"
       style={{  minWidth: "900px" }} 
     >
       <style>{`

@@ -1,6 +1,7 @@
 export const primitives = {
   id: "primitives",
   name: "Primitives",
+  description: "helloooo",
   nodes: [
     {
       id: "symmetric",
@@ -62,15 +63,25 @@ export const primitives = {
             { id: "dual_ec_drbg", name: "Dual_EC_DRBG", nodes: [] },
           ],
         },
+         {
+      id: "kdf",
+      name: "KDFs",
+      nodes: [
+        { id: "pbkdf2", name: "PBKDF2", nodes: [] },
+        { id: "scrypt", name: "scrypt", nodes: [] },
+        { id: "hkdf", name: "HKDF", nodes: [] },
+        { id: "argon2", name: "Argon2", nodes: [] },
+        { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] },
       ],
     },
-    {   
-    id: "dder",
-          name: "Digest and Derivation",
-          nodes: [
+      ],
+      
+    },
+
       { 
       id: "hash",
       name: "Hash Functions",
+      description: "Fixed-length digests from variable input; used in integrity and commitment.",
       nodes: [
         {
           id: "sha-family",
@@ -87,19 +98,7 @@ export const primitives = {
         { id: "blake2", name: "BLAKE2", nodes: [] },
         { id: "ripemd160", name: "RIPEMD-160", nodes: [] },
         { id: "whirlpool", name: "Whirlpool", nodes: [] },
-      ],
-    },
-    {
-      id: "kdf",
-      name: "KDFs",
-      nodes: [
-        { id: "pbkdf2", name: "PBKDF2", nodes: [] },
-        { id: "scrypt", name: "scrypt", nodes: [] },
-        { id: "hkdf", name: "HKDF", nodes: [] },
-        { id: "argon2", name: "Argon2", nodes: [] },
-        { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] },
-      ],
-    },
+     
   ],
   },
     {
@@ -161,8 +160,118 @@ export const primitives = {
         },
       ],
     },
+      {
+  id: "commitments",
+  name: "Commitment Schemes",
+  description: "Lock a value without revealing it, with binding and hiding guarantees.",
+
+  nodes: [
+    {
+      id: "standard_constructions",
+      name: "Standard Constructions",
+      nodes: [
+        { id: "pedersen", name: "Pedersen Commitment", nodes: [] },
+        { id: "hash_based", name: "Hash-based Commitment", nodes: [] },
+        { id: "elgamal", name: "ElGamal-style Commitment", nodes: [] },
+        { id: "rsa_commit", name: "RSA-based Commitment", nodes: [] },
+        { id: "fischlin", name: "Fischlin Commitment", nodes: [] },
+      ],
+    },
+    {
+      id: "polynomial_commitments",
+      name: "Polynomial Commitments",
+      nodes: [
+        { id: "kzg", name: "KZG Commitment", nodes: [] },
+        { id: "fri", name: "FRI (STARK-style)", nodes: [] },
+        { id: "bulletproofs", name: "Bulletproof Commitments", nodes: [] },
+      ],
+    },
+    {
+      id: "by_property",
+      name: "By Security Property",
+      nodes: [
+        { id: "computational_binding", name: "Computationally Binding", nodes: [] },
+        { id: "perfect_hiding", name: "Perfectly Hiding", nodes: [] },
+        { id: "extractable", name: "Extractable Commitment", nodes: [] },
+        { id: "non_malleable", name: "Non-Malleable Commitment", nodes: [] },
+      ],
+    },
+  ],
+},
+{
+  id: "other_primitives",
+  name: "Others",
+  nodes: [
+    {
+      id: "zk_components",
+      name: "Zero-Knowledge Components",
+      nodes: [
+        {
+          id: "zk_proofs",
+          name: "ZK Proofs",
+          nodes: [
+            { id: "zk_snarks", name: "zk-SNARKs", nodes: [] },
+            { id: "zk_starks", name: "zk-STARKs", nodes: [] },
+            { id: "zk_sigma", name: "Sigma Protocols", nodes: [] },
+            { id: "zk_aoek", name: "Arguments of Knowledge", nodes: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "oblivious_transfer",
+      name: "Oblivious Transfer (OT)",
+      nodes: [
+        { id: "ot_base", name: "1-out-of-2 OT", nodes: [] },
+        { id: "ot_ext", name: "OT Extension", nodes: [] },
+        { id: "ot_flexible", name: "Flexible OT Variants", nodes: [] },
+      ],
+    },
+    {
+      id: "secret_sharing",
+      name: "Secret Sharing",
+      nodes: [
+        {
+          id: "threshold_ss",
+          name: "Threshold Secret Sharing",
+          nodes: [
+            { id: "shamir", name: "Shamir's Secret Sharing", nodes: [] },
+          ],
+        },
+        { id: "ramp_schemes", name: "Ramp Schemes", nodes: [] },
+        { id: "vss", name: "Verifiable Secret Sharing (VSS)", nodes: [] },
+      ],
+    },
+    {
+      id: "vdfs",
+      name: "Verifiable Delay Functions (VDFs)",
+      nodes: [
+        {
+          id: "vdf_examples",
+          name: "Examples",
+          nodes: [
+            { id: "vdf_rsa", name: "RSA-based VDF", nodes: [] },
+            { id: "vdf_isogeny", name: "Isogeny-based VDF", nodes: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "random_beacons",
+      name: "Random Beacons",
+      nodes: [
+        { id: "nist_beacon", name: "NIST Randomness Beacon", nodes: [] },
+        { id: "drand", name: "drand (Distributed Randomness)", nodes: [] },
+      ],
+    },
+  ],
+}
+
   ],
 };
+
+
+
 
 
 export const asymmetric = {
@@ -1296,6 +1405,447 @@ export const SecurityAssumptions = {
         { id: "preimage_resistance", name: "Preimage Resistance", nodes: [] },
         { id: "second_preimage", name: "Second Preimage Resistance", nodes: [] },
         { id: "nm_hash", name: "Non-Malleability of Hash Functions", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const HardnessAssumptions = {
+  id: "hardness_assumptions",
+  name: "Hardness Assumptions",
+  nodes: [
+    {
+      id: "number_theoretic",
+      name: "Number-Theoretic Assumptions",
+      nodes: [
+        { id: "rsa", name: "Integer Factorization / RSA Problem 📌", nodes: [] },
+        { id: "dlog", name: "Discrete Logarithm Problem (DLP) 📌", nodes: [] },
+        { id: "ecdlp", name: "Elliptic Curve Discrete Log (ECDLP) 📌", nodes: [] },
+        { id: "cdh", name: "Computational Diffie-Hellman (CDH) 📌", nodes: [] },
+        { id: "ddh", name: "Decisional Diffie-Hellman (DDH) 📌", nodes: [] },
+        { id: "strong_dh", name: "Strong Diffie-Hellman 🧪", nodes: [] },
+        { id: "qr", name: "Quadratic Residuosity 📌", nodes: [] },
+        { id: "dlp_composite", name: "DLP in Composite Moduli 🧪", nodes: [] },
+      ],
+    },
+    {
+      id: "lattice_based",
+      name: "Lattice-Based Assumptions",
+      nodes: [
+        { id: "lwe", name: "Learning With Errors (LWE) 📌⚛️", nodes: [] },
+        { id: "ring_lwe", name: "Ring-LWE 📌⚛️", nodes: [] },
+        { id: "module_lwe", name: "Module-LWE 📌⚛️", nodes: [] },
+        { id: "ideal_lwe", name: "Ideal-LWE 🧪⚛️", nodes: [] },
+        { id: "sis", name: "Short Integer Solution (SIS) 📌", nodes: [] },
+        { id: "msis", name: "Module-SIS 📌", nodes: [] },
+        { id: "svp", name: "Shortest Vector Problem (SVP) 📌", nodes: [] },
+        { id: "approx_svp", name: "Approximate SVP 📌", nodes: [] },
+        { id: "gap_svp", name: "GapSVP 📌", nodes: [] },
+        { id: "ideal_svp", name: "Ideal-SVP 🧪", nodes: [] },
+        { id: "sivp", name: "Shortest Independent Vector Problem 🧪", nodes: [] },
+        { id: "cvp", name: "Closest Vector Problem (CVP)", nodes: [] },
+        { id: "bdd", name: "Bounded Distance Decoding (BDD)", nodes: [] },
+        { id: "lpn", name: "Learning Parity with Noise (LPN) 📌", nodes: [] },
+        { id: "subset_sum", name: "Subset Sum Problem 🏛️", nodes: [] },
+      ],
+    },
+    {
+      id: "code_based",
+      name: "Code-Based Assumptions",
+      nodes: [
+        { id: "syndrome_decoding", name: "Syndrome Decoding Problem 📌", nodes: [] },
+        { id: "goppa_code", name: "Goppa Code Decoding 📌", nodes: [] },
+        { id: "qc_mdpc_decoding", name: "QC-MDPC Code Decoding 📌", nodes: [] },
+        { id: "code_equivalence", name: "Code Equivalence Problem 🧪", nodes: [] },
+      ],
+    },
+    {
+      id: "isogeny_based",
+      name: "Isogeny-Based Assumptions",
+      nodes: [
+        { id: "sidh", name: "Supersingular Isogeny Problem (SIDH) 📌⚛️", nodes: [] },
+        { id: "sscdh", name: "Supersingular CDH (SSCDH) 📌", nodes: [] },
+        { id: "csidh", name: "CSIDH Class Group Action Assumption 📌", nodes: [] },
+        { id: "isogeny_path", name: "Isogeny Path Problem 🧪", nodes: [] },
+      ],
+    },
+    {
+      id: "multivariate",
+      name: "Multivariate Assumptions",
+      nodes: [
+        { id: "mq", name: "MQ Problem (Multivariate Quadratic) 📌", nodes: [] },
+        { id: "hfe", name: "Hidden Field Equations (HFE) 📌", nodes: [] },
+        { id: "ip", name: "Isomorphism of Polynomials 🧪", nodes: [] },
+      ],
+    },
+    {
+      id: "hash_based",
+      name: "Hash-Related Assumptions",
+      nodes: [
+        { id: "preimage", name: "Preimage Resistance Assumption 📌", nodes: [] },
+        { id: "collision", name: "Collision Resistance 📌", nodes: [] },
+        { id: "nm_hash", name: "Non-Malleability of Hashes 🧪", nodes: [] },
+        { id: "aowf", name: "Almost One-Way Function 🧪", nodes: [] },
+        { id: "one_way_hash", name: "One-Wayness of Hash Functions 📌", nodes: [] },
+      ],
+    },
+    {
+      id: "generic_models",
+      name: "Generic & Idealized Models",
+      nodes: [
+        { id: "generic_group", name: "Generic Group Model 📌", nodes: [] },
+        { id: "ideal_cipher", name: "Ideal Cipher Model 📌", nodes: [] },
+        { id: "random_oracle", name: "Random Oracle Model (ROM) 📌", nodes: [] },
+      ],
+    },
+    {
+      id: "other_hardness",
+      name: "Other / Quantum-Relevant Problems",
+      nodes: [
+        { id: "hsp", name: "Hidden Subgroup Problem (HSP) ⚛️", nodes: [] },
+        { id: "gi", name: "Graph Isomorphism Problem (GI) ⚛️🧪", nodes: [] },
+        { id: "zk_soundness", name: "Zero-Knowledge Proof Soundness 📌", nodes: [] },
+        { id: "kzg_opening", name: "Polynomial Commitment Opening (KZG) 🧪", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const GroupParametersTree = {
+  id: "group_parameters",
+  name: "Parameters and Families",
+  nodes: [
+    {
+      id: "finite_field_groups",
+      name: "Finite Field Groups (Z_p^*)",
+      nodes: [
+        { id: "ffdhe2048", name: "FFDHE2048 (RFC 7919)", nodes: [] },
+        { id: "ffdhe4096", name: "FFDHE4096", nodes: [] },
+        { id: "ffdhe8192", name: "FFDHE8192", nodes: [] },
+      ],
+    },
+    {
+      id: "elliptic_curve_families",
+      name: "Elliptic Curve Families",
+      nodes: [
+        {
+          id: "nist_curves",
+          name: "NIST Standard Curves",
+          nodes: [
+            { id: "secp256r1", name: "secp256r1 (P-256)", nodes: [] },
+            { id: "secp384r1", name: "secp384r1 (P-384)", nodes: [] },
+            { id: "secp521r1", name: "secp521r1 (P-521)", nodes: [] },
+          ],
+        },
+        {
+          id: "safe_curves",
+          name: "Safe / Modern Curves",
+          nodes: [
+            { id: "curve25519", name: "Curve25519", nodes: [] },
+            { id: "ed25519", name: "Ed25519", nodes: [] },
+            { id: "curve448", name: "Curve448 (Goldilocks)", nodes: [] },
+            { id: "ed448", name: "Ed448", nodes: [] },
+          ],
+        },
+        {
+          id: "brainpool",
+          name: "Brainpool Curves",
+          nodes: [
+            { id: "brainpoolp256", name: "brainpoolP256r1", nodes: [] },
+            { id: "brainpoolp512", name: "brainpoolP512r1", nodes: [] },
+          ],
+        },
+        {
+          id: "koblitz",
+          name: "Koblitz Curves",
+          nodes: [
+            { id: "secp256k1", name: "secp256k1 (used in Bitcoin)", nodes: [] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "pairing_friendly",
+      name: "Pairing-Friendly Curves",
+      nodes: [
+        { id: "bls12381", name: "BLS12-381", nodes: [] },
+        { id: "bls12377", name: "BLS12-377", nodes: [] },
+        { id: "bn254", name: "BN254 (Barreto–Naehrig)", nodes: [] },
+        { id: "mnt4", name: "MNT4", nodes: [] },
+        { id: "mnt6", name: "MNT6", nodes: [] },
+      ],
+    },
+    {
+      id: "isogeny_curve_sets",
+      name: "Isogeny-Based Curves",
+      nodes: [
+        { id: "sidh_p751", name: "SIDH P751", nodes: [] },
+        { id: "csidh_512", name: "CSIDH-512", nodes: [] },
+      ],
+    },
+    {
+      id: "class_group_action_params",
+      name: "Class Group Action Sets",
+      nodes: [
+        { id: "csidh", name: "CSIDH Parameter Sets", nodes: [] },
+        { id: "ctidh", name: "CTIDH (Compressed Isogeny)", nodes: [] },
+      ],
+    },
+  ],
+};
+
+export const DesignTrustModels = {
+  id: "design_trust_models",
+  name: "Design & Trust Models",
+  nodes: [
+    {
+      id: "adversarial_capabilities",
+      name: "Adversarial Assumptions",
+      nodes: [
+        { id: "honest_but_curious", name: "Honest-but-Curious (Semi-Honest)", nodes: [] },
+        { id: "malicious", name: "Malicious Adversary", nodes: [] },
+        { id: "covert", name: "Covert Adversary", nodes: [] },
+        { id: "adaptive", name: "Adaptive Adversary", nodes: [] },
+        { id: "static", name: "Static Adversary", nodes: [] },
+        { id: "insider", name: "Insider Attacker", nodes: [] },
+        { id: "quantum", name: "Quantum Adversary", nodes: [] },
+      ],
+    },
+    {
+      id: "participant_roles",
+      name: "Trust in Participants",
+      nodes: [
+        { id: "trusted_setup", name: "Trusted Setup Assumption", nodes: [] },
+        { id: "no_trusted_setup", name: "Transparent Setup (No Trusted Setup)", nodes: [] },
+        { id: "semi_trusted_authority", name: "Semi-Trusted Authorities (e.g., KDC, CA)", nodes: [] },
+        { id: "multi_party_computation", name: "Threshold / MPC Trust Model", nodes: [] },
+      ],
+    },
+    {
+      id: "infrastructure_assumptions",
+      name: "Infrastructure Trust Assumptions",
+      nodes: [
+        { id: "secure_channels", name: "Secure Channels (e.g., TLS)", nodes: [] },
+        { id: "authenticated_channels", name: "Authenticated Channels", nodes: [] },
+        { id: "global_clock", name: "Global Time / Clock Assumption", nodes: [] },
+        { id: "randomness_model", name: "Randomness Generation Assumption", nodes: [] },
+        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
+      ],
+    },
+    {
+      id: "failure_models",
+      name: "Failure & Recovery Models",
+      nodes: [
+        { id: "fail_secure", name: "Fail-Secure", nodes: [] },
+        { id: "fail_open", name: "Fail-Open", nodes: [] },
+        { id: "leakage_resilience", name: "Leakage Resilience", nodes: [] },
+        { id: "robustness", name: "Robustness to Faults or Corruption", nodes: [] },
+      ],
+    },
+  ],
+};
+
+export const SecurityGoalsAndProperties = {
+  id: "security_goals",
+  name: "Security Goals and Properties",
+  nodes: [
+    {
+      id: "confidentiality",
+      name: "Confidentiality",
+      nodes: [
+        { id: "indistinguishability", name: "Indistinguishability (IND-CPA / IND-CCA)", nodes: [] },
+        { id: "semantic_security", name: "Semantic Security", nodes: [] },
+        { id: "forward_secrecy", name: "Forward Secrecy (PFS)", nodes: [] },
+        { id: "post_compromise_security", name: "Post-Compromise Security (PCS)", nodes: [] },
+      ],
+    },
+    {
+      id: "integrity",
+      name: "Integrity",
+      nodes: [
+        { id: "unforgeability", name: "Unforgeability (EUF-CMA)", nodes: [] },
+        { id: "strong_unforgeability", name: "Strong Unforgeability (SUF-CMA)", nodes: [] },
+        { id: "authenticity", name: "Authenticity / Message Authentication", nodes: [] },
+        { id: "tamper_detection", name: "Tamper Detection", nodes: [] },
+      ],
+    },
+    {
+      id: "non_malleability",
+      name: "Non-Malleability",
+      nodes: [
+        { id: "nm_cpa", name: "Non-Malleability under CPA (NM-CPA)", nodes: [] },
+        { id: "nm_cca", name: "Non-Malleability under CCA (NM-CCA)", nodes: [] },
+        { id: "non_malleable_commitments", name: "Non-Malleable Commitments", nodes: [] },
+        { id: "nm_hash", name: "Non-Malleability of Hashes", nodes: [] },
+      ],
+    },
+    {
+      id: "privacy_and_anonymity",
+      name: "Privacy & Anonymity",
+      nodes: [
+        { id: "unlinkability", name: "Unlinkability", nodes: [] },
+        { id: "sender_anonymity", name: "Sender Anonymity", nodes: [] },
+        { id: "receiver_anonymity", name: "Receiver Anonymity", nodes: [] },
+        { id: "metadata_privacy", name: "Metadata Privacy", nodes: [] },
+        { id: "deniability", name: "Deniability", nodes: [] },
+      ],
+    },
+    {
+      id: "auth_and_key_agreement",
+      name: "Authentication & Key Agreement",
+      nodes: [
+        { id: "ake", name: "Authenticated Key Exchange (AKE Security)", nodes: [] },
+        { id: "mutual_auth", name: "Mutual Authentication", nodes: [] },
+        { id: "kci_resistance", name: "Key Compromise Impersonation (KCI) Resistance", nodes: [] },
+        { id: "identity_protection", name: "Identity Protection in Key Exchange", nodes: [] },
+      ],
+    },
+    {
+      id: "commitment_properties",
+      name: "Commitment Properties",
+      nodes: [
+        { id: "binding", name: "Binding", nodes: [] },
+        { id: "hiding", name: "Hiding", nodes: [] },
+        { id: "extractability", name: "Extractability", nodes: [] },
+        { id: "equivocability", name: "Equivocability", nodes: [] },
+      ],
+    },
+    {
+      id: "zero_knowledge_properties",
+      name: "Zero-Knowledge and Proof Goals",
+      nodes: [
+        { id: "zk", name: "Zero-Knowledge", nodes: [] },
+        { id: "soundness", name: "Soundness", nodes: [] },
+        { id: "knowledge_extraction", name: "Knowledge Extraction", nodes: [] },
+        { id: "simulation_extraction", name: "Simulation Soundness", nodes: [] },
+      ],
+    },
+    {
+      id: "availability_and_robustness",
+      name: "Availability & Robustness",
+      nodes: [
+        { id: "robustness", name: "Robustness (MPC / AEAD context)", nodes: [] },
+        { id: "resilience", name: "Resilience to Corruptions", nodes: [] },
+        { id: "availability", name: "Availability Guarantees", nodes: [] },
+        { id: "fallback", name: "Graceful Degradation / Fallback Security", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const AdversarialCapabilities = {
+  id: "adversarial_capabilities",
+  name: "Adversarial Capabilities and Threat Models",
+  nodes: [
+    {
+      id: "access_level",
+      name: "Access Level",
+      nodes: [
+        { id: "passive", name: "Passive (Eavesdropping Only)", nodes: [] },
+        { id: "active", name: "Active (Tampering with Communication)", nodes: [] },
+        { id: "adaptive", name: "Adaptive (Real-time Control / Oracle Access)", nodes: [] },
+        { id: "static", name: "Static (Fixed Targets at Setup)", nodes: [] },
+        { id: "chosen_message", name: "Chosen Message Attacker (Signatures)", nodes: [] },
+        { id: "chosen_ciphertext", name: "Chosen Ciphertext Attacker (Encryption)", nodes: [] },
+      ],
+    },
+    {
+      id: "identity_and_role",
+      name: "Position & Role",
+      nodes: [
+        { id: "outsider", name: "Outsider (Network-level Attacker)", nodes: [] },
+        { id: "insider", name: "Insider (Has Valid Keys / Is a Participant)", nodes: [] },
+        { id: "malicious_participant", name: "Malicious Participant", nodes: [] },
+        { id: "coercer", name: "Coercer (e.g. in voting)", nodes: [] },
+      ],
+    },
+    {
+      id: "power_and_resources",
+      name: "Computational & Resource Capabilities",
+      nodes: [
+        { id: "bounded_computation", name: "Polynomial-time Adversary (Standard)", nodes: [] },
+        { id: "unbounded", name: "Unbounded Adversary (Information-Theoretic Models)", nodes: [] },
+        { id: "quantum", name: "Quantum Adversary (Shor/Grover Capable)", nodes: [] },
+        { id: "side_channel", name: "Side-Channel Adversary", nodes: [] },
+        { id: "leakage", name: "Leakage-Adaptive Adversary", nodes: [] },
+        { id: "network_adversary", name: "Traffic Analysis / Delay Injection", nodes: [] },
+      ],
+    },
+    {
+      id: "control_over_protocol",
+      name: "Protocol Control & Capabilities",
+      nodes: [
+        { id: "man_in_the_middle", name: "Man-in-the-Middle (MitM)", nodes: [] },
+        { id: "replay", name: "Replay Attacker", nodes: [] },
+        { id: "downgrade", name: "Downgrade Attacker (Version/Algorithm Negotiation)", nodes: [] },
+        { id: "oracle_attacker", name: "Oracle Attacker (CCA, CMA, etc.)", nodes: [] },
+        { id: "state_recovery", name: "State-Recovering Attacker", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const ProofModelsAndTechniques = {
+  id: "proof_models",
+  name: "Proof Models and Techniques",
+  nodes: [
+    {
+      id: "reduction_styles",
+      name: "Reduction Styles",
+      nodes: [
+        { id: "tight_reduction", name: "Tight Reduction", nodes: [] },
+        { id: "loose_reduction", name: "Loose Reduction", nodes: [] },
+        { id: "black_box", name: "Black-Box Reduction", nodes: [] },
+        { id: "non_black_box", name: "Non-Black-Box Techniques", nodes: [] },
+        { id: "reduction_to_hardness", name: "Reduction to Assumption (e.g. LWE)", nodes: [] },
+        { id: "reduction_to_model", name: "Reduction to Idealized Model (e.g. ROM)", nodes: [] },
+      ],
+    },
+    {
+      id: "idealized_models",
+      name: "Idealized Models",
+      nodes: [
+        { id: "random_oracle", name: "Random Oracle Model (ROM)", nodes: [] },
+        { id: "generic_group", name: "Generic Group Model", nodes: [] },
+        { id: "ideal_cipher_model", name: "Ideal Cipher Model", nodes: [] },
+        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
+        { id: "algebraic_group_model", name: "Algebraic Group Model", nodes: [] },
+      ],
+    },
+    {
+      id: "simulation_frameworks",
+      name: "Simulation-Based Proofs",
+      nodes: [
+        { id: "simulation_soundness", name: "Simulation Soundness", nodes: [] },
+        { id: "zero_knowledge_simulation", name: "Zero-Knowledge Simulation", nodes: [] },
+        { id: "simulatability", name: "Simulatability in UC Framework", nodes: [] },
+        { id: "straight_line_extractor", name: "Straight-Line Extractor", nodes: [] },
+        { id: "rewinding", name: "Rewinding Techniques", nodes: [] },
+      ],
+    },
+    {
+      id: "composability_models",
+      name: "Composability Models",
+      nodes: [
+        { id: "uc_model", name: "Universal Composability (UC)", nodes: [] },
+        { id: "guc_model", name: "Generalized UC (GUC)", nodes: [] },
+        { id: "juc_model", name: "Joint UC (JUC)", nodes: [] },
+        { id: "bn_model", name: "BN Model (Ben-Or–Nissim)", nodes: [] },
+      ],
+    },
+    {
+      id: "proof_techniques",
+      name: "Common Proof Techniques",
+      nodes: [
+        { id: "hybrid_arguments", name: "Hybrid Argument", nodes: [] },
+        { id: "sequence_of_games", name: "Sequence of Games", nodes: [] },
+        { id: "forking_lemma", name: "Forking Lemma", nodes: [] },
+        { id: "rewinding_extractor", name: "Rewinding Extractor", nodes: [] },
+        { id: "algebraic_manipulation_detection", name: "Algebraic Manipulation Detection (AMD)", nodes: [] },
       ],
     },
   ],
