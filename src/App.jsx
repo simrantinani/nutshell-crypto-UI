@@ -98,7 +98,7 @@ Cryptography in a Nutshell</h1>
   <img
     src="/data/img4.png"
     alt="Cryptography Hero Banner"
-    className="w-full h-[250px] object-cover object-center select-none pointer-events-none"
+    className="w-full h-[220px] object-cover object-center select-none pointer-events-none"
     loading="eager"
   />
 </div>

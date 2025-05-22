@@ -67,6 +67,28 @@ function TreeNode({
     (parentId && selectedNodes[parentId] === node.id) ||
     (isRoot && expandedSet.has(node.id));
   const nodeRef = useRef(null);
+useEffect(() => {
+  if (!isActive || !nodeRef.current || !containerRef.current) return;
+
+  const node = nodeRef.current;
+  const container = containerRef.current;
+
+  setTimeout(() => {
+    const nodeRect = node.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const nodeCenter = nodeRect.left + nodeRect.width / 2;
+    const containerCenter = containerRect.left + containerRect.width / 2;
+
+    const scrollLeft = container.scrollLeft + (nodeCenter - containerCenter);
+
+    container.scrollTo({
+      left: scrollLeft,
+      behavior: "smooth",
+    });
+  }, 20); // Adjust as needed
+}, [isActive]);
+
+
 
   // You can use a theme color for ripple if you want, but keeping your logic here.
   let rippleColor = "rgb(251, 207, 232, 0.5)";
@@ -126,9 +148,10 @@ function TreeNode({
               className={`
                 rounded-theme px-4 py-2.5
                 text-base font-semibold text-node-text
-                bg-node-bg shadow-none border border-node-border
-                hover:bg-node-hover hover:text-primary
-                focus:outline-none focus:ring-2 focus:ring-node-ring/30
+                 bg-tech-green text-tech-green-text
+    border border-tech-green-border
+    hover:bg-tech-green-hover hover:border-emerald-400
+    focus:outline-none focus:ring-2 focus:ring-emerald-400/40
               `}
             >
              <span title={node.description || ""}>
@@ -294,14 +317,30 @@ export default function AutoTreeDOM({ raw, openCheatSheet}) {
     return () => window.removeEventListener("resize", fitTree);
   }, [raw, expandedSet, selectedNodes]);
 
-  useEffect(() => {
-    if (containerRef.current && treeRef.current) {
-      const container = containerRef.current;
-      const tree = treeRef.current;
-      const scrollTo = tree.offsetLeft + tree.offsetWidth / 2 - container.offsetWidth / 2;
-      container.scrollLeft = Math.max(0, scrollTo);
-    }
-  }, [scale, expandedSet, raw]);
+useEffect(() => {
+  if (!containerRef.current || !treeRef.current) return;
+
+  const container = containerRef.current;
+  const tree = treeRef.current;
+
+  const treeRect = tree.getBoundingClientRect();
+  const containerRect = container.getBoundingClientRect();
+
+  // Correct for scaling
+  const scaledWidth = tree.offsetWidth * scale;
+
+  // Compute center point
+  const scrollLeftTarget =
+    tree.offsetLeft + scaledWidth / 2 - container.offsetWidth / 2;
+
+  // Animate scroll (optional)
+  container.scrollTo({
+    left: Math.max(0, scrollLeftTarget),
+    behavior: "smooth", // or "auto"
+  });
+
+}, []);
+
 
   const triggerExpand = () => {
     setExpandedSet(new Set(getAllIds(raw)));

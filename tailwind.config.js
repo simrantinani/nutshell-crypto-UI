@@ -19,11 +19,16 @@ export default {
         surface: '#f4f6fa',         // Very light gray-blue
         'surface-alt': '#fff',      // White for inner cards
         // Node backgrounds and accents
-        'node-bg': '#fff',
+        'node-bg': '#cbd5e1', // Tailwind slate-300 – strong contrast but still elegant
         'node-border': '#e1e5eb',   // Soft neutral border
         'node-ring': '#4f5d75',     // Desaturated blue-gray for rings/focus
         'node-text': '#23272f',     // Very dark gray, not pure black
         'node-hover': '#f1f3f7',    // Subtle gray-blue for hover
+      'tech-green': '#a8d5bf',
+'tech-green-hover': '#96cbb2',
+'tech-green-border': '#7fbda0',
+'tech-green-text': '#1f3f31',
+
         // Brand/accents: deep blue & teal, technical, less playful
         primary: '#1e293b',         // Slate-800 (deep tech blue)
         'primary-dark': '#0f172a',  // Slate-900
