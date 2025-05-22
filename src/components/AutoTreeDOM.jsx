@@ -5,6 +5,25 @@ import { Minimize2 } from "lucide-react";
 import RippleButton from "./RippleButton";
 import CheatSheet from "./CheatSheet";
 
+const securityStatusMap = {
+  sha1: "red",
+  rc4: "red",
+  "3des": "yellow",
+  blowfish: "yellow",
+  pbkdf2: "yellow",
+  dual_ec_drbg: "red",
+  des: "red",
+  // Good
+  sha256: "green",
+  chacha20: "green",
+  aes: "green",
+  hkdf: "green",
+  ed25519: "green",
+  x25519: "green",
+  // Add more as needed...
+};
+
+
 // ────────────────────────────────────────────────────────────
 // Animation variants
 // ────────────────────────────────────────────────────────────
@@ -43,6 +62,22 @@ function getCenteredChildren(children, selectedId) {
   reordered.splice(centerIndex, 0, selected);
   return reordered;
 }
+function getSecurityColor(nodeId) {
+  const status = securityStatusMap[nodeId];
+  if (status === "green") return "bg-green-500 text-white border-green-600";
+  if (status === "yellow") return "bg-yellow-400 text-black border-yellow-600";
+  if (status === "red") return "bg-red-500 text-white border-red-600";
+  return ""; // default
+}
+
+function getSecurityTooltip(id) {
+  const status = securityStatusMap[id];
+  if (status === "green") return "Secure and recommended.";
+  if (status === "yellow") return "Deprecated or limited-use.";
+  if (status === "red") return "Broken or insecure — do not use.";
+  return "";
+}
+
 
 // ────────────────────────────────────────────────────────────
 // Tree Node with per-level selected state
@@ -148,10 +183,10 @@ useEffect(() => {
               className={`
                 rounded-theme px-4 py-2.5
                 text-base font-semibold text-node-text
-                 bg-tech-green text-tech-green-text
-    border border-tech-green-border
-    hover:bg-tech-green-hover hover:border-emerald-400
-    focus:outline-none focus:ring-2 focus:ring-emerald-400/40
+                 bg-node-bg text-node-text
+    border border-node-border
+    hover:bg-node-hover hover:border-node-border
+    focus:outline-none focus:ring-2 focus:node-ring
               `}
             >
              <span title={node.description || ""}>
@@ -174,11 +209,14 @@ useEffect(() => {
                 bg-primary text-white
                 border-primary ring-2 ring-primary-dark/40 shadow-md
               ` : ''}
+              ${isLeaf ? getSecurityColor(node.id) : ''}
+
             `}
           >
-         <span title={node.description || ""}>
+    <span title={node.description || getSecurityTooltip(node.id)}>
   {node.name}
 </span>
+
           </RippleButton>
         )}
       </div>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
+import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
@@ -64,7 +64,7 @@ const maps = [
   {/* Light mode only: tiled background + gradient */}
 {!darkMode && (
   <div className="fixed inset-0 -z-10 pointer-events-none select-none" aria-hidden="true">
-    <div className="absolute inset-0 bg-[url('/data/img1.png')] bg-repeat bg-[length:1000px_1000px] opacity-[0.30]" />
+    <div className="absolute inset-0 bg-[url('/data/img1.png')] bg-repeat bg-[length:1000px_1000px] opacity-[0.20]" />
     <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/40 to-white/90" />
   </div>
 )}
@@ -82,7 +82,7 @@ const maps = [
         {/* Top Bar */}
         <header className="sticky top-0 z-50 w-full bg-surface/90 dark:bg-gray-800/80 backdrop-blur-sm border-b border border-muted dark:border-gray-700 shadow-soft">
           <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
-            <h1 className="text-4xl font-heading font-bold tracking-tight mb-2">
+            <h1 className="text-4xl font-heading font-bold tracking-tight mb-[0.5]">
 Cryptography in a Nutshell</h1>
             <button
               onClick={() => setDarkMode(!darkMode)}
@@ -96,9 +96,9 @@ Cryptography in a Nutshell</h1>
 {/* 🔹 Top Banner Section */}
 <div className="w-full">
   <img
-    src="/data/img4.png"
+    src="/data/img6.png"
     alt="Cryptography Hero Banner"
-    className="w-full h-[220px] object-cover object-center select-none pointer-events-none"
+    className="w-full h-[250px] sticky top-0 z-40  object-cover object-center select-top pointer-events-none"
     loading="eager"
   />
 </div>
@@ -128,7 +128,9 @@ The structure presented here organizes cryptographic mechanisms into conceptual 
   <h2 className="text-2xl font-bold mb-4">Security Goals and Threats</h2>
 
   <p className="mb-4 text-base text-gray-700 dark:text-gray-300">
-    Cryptographic systems are designed in response to specific threats and in pursuit of precise goals. This section introduces the core security properties that constructions aim to satisfy, and the models of adversarial behavior they are expected to resist.
+Every cryptographic mechanism is built to uphold a particular notion of security. Understanding cryptography requires comprehending both what security properties systems must guarantee and the conditions under which these guarantees hold. 
+
+
   </p>
 
   {/* Security Goals */}
@@ -138,7 +140,17 @@ The structure presented here organizes cryptographic mechanisms into conceptual 
     cheatSheetNode={cheatSheetNode}
   />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Security goals define the essential protections a cryptographic mechanism must provide. These include confidentiality (e.g., IND-CPA), integrity (e.g., EUF-CMA), non-malleability, and privacy. Each is rigorously formalized to enable precise reasoning about correctness under defined threat models.
+   Central to modern cryptography is the rigorous formalization of security properties.  Security goals define the essential protections a cryptographic mechanism must provide. 
+   
+ 
+Confidentiality ensures that sensitive data remains inaccessible to unauthorized parties. Formally, confidentiality is typically captured through notions such as indistinguishability under chosen plaintext attacks (IND-CPA), which guarantees that an adversary cannot differentiate between ciphertexts of known messages, even when allowed to select plaintexts for encryption. Stronger formulations, such as IND-CCA2, further constrain adversaries who can manipulate ciphertexts adaptively.
+  </p>
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+
+    Integrity complements confidentiality by ensuring the authenticity and correctness of data. It is formally expressed via existential unforgeability under chosen message attacks (EUF-CMA) for digital signatures and authentication codes, asserting that even extensive access to signatures or tags does not enable attackers to forge valid new messages.
+
+Beyond confidentiality and integrity, cryptographic goals include non-malleability, preventing adversaries from modifying ciphertexts to produce meaningful related plaintexts, and broader notions of privacy, encompassing anonymity, unlinkability, and indistinguishability across various protocols.
+
   </p>
 
   {/* Adversarial Capabilities */}
@@ -147,17 +159,35 @@ The structure presented here organizes cryptographic mechanisms into conceptual 
     openCheatSheet={setCheatSheetNode}
     cheatSheetNode={cheatSheetNode}
   />
+
+
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-    Adversarial models capture the assumptions about what an attacker can observe or manipulate. From passive eavesdropping to fully adaptive, quantum-enabled adversaries, these models guide both the design and proof of security, ensuring constructions remain robust across realistic threat landscapes.
+  Cryptographic security definitions intrinsically rely on explicit assumptions about adversarial capabilities.  Adversarial models capture the assumptions about what an attacker can observe or manipulate.
+
+At the simplest level, adversaries are modeled as either passive, merely observing interactions, or active, capable of intercepting, altering, or inserting data into cryptographic exchanges. Crucially, modern cryptography emphasizes the resilience of systems under powerful adaptive adversaries, who may choose their strategies dynamically, informed by previous interactions and outcomes. 
+   
+ Explicitly modeling adversaries clarifies the precise conditions under which cryptographic guarantees hold, enabling rigorous proofs of security claims. 
+  </p>
+
+  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+Threat models further classify adversaries based on their computational resources. Traditional models generally assume adversaries constrained by polynomial-time computation, reflecting realistic computational limitations. Increasingly, cryptographic research addresses scenarios involving quantum-enabled adversaries capable of exploiting quantum computing resources, requiring quantum-resistant cryptographic schemes.
   </p>
 </section>
 
 
-  {/* Foundations and Primitives */}
+  {/* Core building blocks */}
   <section id="primitives" className="mb-12">
     <h2 className="text-2xl font-bold mb-2">Core Building Blocks</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-Modern cryptography is composed of interconnected conceptual components, each contributing to the design, analysis, and implementation of secure systems. Mathematical structures provide the language and context for primitives, which in turn are analyzed through formal models and justified by underlying hardness assumptions. Parameters instantiate these ideas concretely, enabling practical deployment.
+
+  
+Modern cryptography is constructed from several tightly coupled foundational abstractions: mathematical structures, cryptographic primitives, formal models, and hardness assumptions.  
+
+Mathematical structures supply the basis for cryptographic operations and time-tested difficult problems used to construct primitives. Primitives use these structures to realize functionalities like encryption, signing, hashing, or zero-knowledge proofs. 
+
+  
+Primitives are instantiated through carefully selected numerical parameters to realize practical, deployable cryptographic solutions.
+  
     </p>
 
     
@@ -165,12 +195,18 @@ Modern cryptography is composed of interconnected conceptual components, each co
 
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
-     Cryptographic primitives are core mathematical objects or constructions that realize basic security functionalities. Though simple in form, their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.
-        </p>
+     Cryptographic primitives are core mathematical objects or constructions that realize basic security functionalities. Primitives provide rigorously defined behaviors (such as confidentiality, authenticity, or commitment) that can be composed into larger constructions. Their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.     Each primitive is designed under specific assumptions, serves well-defined security goals, and fits into a larger scheme and protocol. 
+     Even seemingly trivial differences in parameterization can render a primitive unsuitable for a particular use case.
+
+        </p>    
  
    <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-Cryptographic constructs must eventually be grounded in specific numeric parameters: curve selections, field sizes, group structures. These parameter sets are chosen to meet security thresholds while enabling efficient, standardized deployment across software and hardware systems.
-  {/* <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />*/}
+To translate abstract cryptographic constructs into practical, usable implementations, specific numeric parameters must be defined. These include selections of elliptic curves, sizes of finite fields, and choices of group structures. 
+These parameter sets define the real-world cost of attacks and enable interoperability across systems.
+Parameter sets are chosen to meet security thresholds while enabling efficient, standardized deployment across software and hardware systems.
+
+Standardized parameter families facilitate interoperability and simplify deployment across diverse software and hardware environments.
+
   </section>
 
 
@@ -178,21 +214,53 @@ Cryptographic constructs must eventually be grounded in specific numeric paramet
 <section id="modes-schemes" className="mb-12">
   <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
   <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-    Beyond the core primitives, secure applications require construction mechanisms and support layers that adapt raw cryptographic operations to real-world usage. This section outlines several such mechanisms—including modes of operation, authenticated encryption schemes, padding formats, and encoding systems—which serve to extend primitive functionality, enforce correct usage, and enable composability.
+  
+    Beyond the core primitives, cryptographic implementations require construction mechanisms and support layers that adapt raw cryptographic operations to real-world usage. 
+    While primitives provide the foundation for cryptographic design, their secure application depends on additional structural layers. 
+    These include modes of operation, padding conventions, authenticated encryption schemes, and encoding formats—each addressing constraints not covered by the primitive in isolation. 
+    In practice, much of the system’s robustness depends on how these surrounding mechanisms are configured and composed.  
+  
+ 
+
+ 
   </p>
 
   {/* Modes of Operation */}
   <AutoTreeDOM raw={modes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Block ciphers operate on fixed-size inputs. Modes of operation define how such ciphers can process variable-length plaintexts. Each mode—such as CBC, CTR, or GCM—exhibits distinct trade-offs in parallelizability, error propagation, and security guarantees. Selection must be context-driven, guided by both functionality and threat resilience.
+  
+  Block ciphers process fixed-size inputs. Modes of operation define how such ciphers can encrypt longer or variably sized messages. Basic modes like ECB lack semantic security and are generally avoided. Others, such as CBC and CTR, offer different trade-offs with respect to parallelizability, error propagation, and ciphertext malleability.
+
+Authenticated modes such as GCM and CCM integrate encryption and integrity within a single construction. These modes are often preferred due to their performance and ease of use.
+  
+  </p>
+  <AutoTreeDOM raw={KeyManagementEntropy} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+Cryptographic security presumes that keys are unpredictable, securely generated, and carefully managed. Entropy sources include operating system interfaces, hardware generators, and deterministic constructions like DRBGs. These are typically used to seed cryptographically secure pseudorandom generators.
+
+Key wrapping formats standardize the encrypted storage of symmetric keys, while key storage often relies on hardware-backed modules or secure enclaves. Practical deployments also require support for key rotation, expiration, and revocation, all of which contribute to maintaining system security over time.
+
   </p>
 
   {/* Padding Schemes */}
   <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    When message lengths are not multiples of the cipher block size, padding is introduced. Proper padding schemes—such as PKCS#7 or ISO/IEC 10126—ensure deterministic decoding and defend against padding oracle attacks. In asymmetric contexts, padding also incorporates randomness and structure critical to security proofs.
-  </p>
 
+Padding schemes serve to align input data with the structural requirements of cryptographic algorithms to preserve correctness and, where necessary, contribute to security. 
+In block ciphers, padding extends plaintexts to match the block size.  
+In public-key encryption and signature schemes, padding adds structure and randomness, and encodes auxiliary information needed by security proofs.   
+
+The design of a padding method must account for unambiguous removal, resistance to oracle-based attacks, and compatibility with protocol framing.
+
+      </p>
+ {/* Padding Schemes */}
+  <AutoTreeDOM raw={SideChannelProtections} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+Security proofs typically model adversaries as computationally bounded but otherwise passive.
+Real cryptographic implementations must also consider threats from side-channel attacks, which exploit information leaked via physical characteristics such as timing, power consumption, or electromagnetic emissions. 
+These attacks often bypass theoretical cryptographic assumptions entirely.
+
+Mitigations include constant-time algorithms, masking techniques, and blinding of intermediate values. Some libraries incorporate these defenses directly; in other cases, they must be explicitly applied.  </p>
   {/* AEAD */}
   <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">

@@ -1901,3 +1901,180 @@ export const ProofModelsAndTechniques = {
     },
   ],
 };
+
+
+export const KeyManagementEntropy = {
+  id: "key_management_entropy",
+  name: "Key Management & Entropy",
+  description: "Generate, protect, and rotate keys using secure randomness and trusted storage.",
+  nodes: [
+    {
+      id: "entropy_sources",
+      name: "Entropy Sources",
+      nodes: [
+        { id: "trng", name: "TRNG (True Random Generator)", nodes: [] },
+        { id: "os_entropy", name: "OS Entropy Pools (/dev/random, CryptGenRandom)", nodes: [] },
+        { id: "hardware_rng", name: "Hardware RNGs (e.g., Intel RDRAND, ARM TRNG)", nodes: [] },
+      ],
+    },
+    {
+      id: "csprng_drbg",
+      name: "CSPRNG / DRBG",
+      nodes: [
+        { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
+        { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
+        { id: "hmac_drbg", name: "HMAC_DRBG", nodes: [] },
+        { id: "chacha20_drbg", name: "ChaCha20-DRBG", nodes: [] },
+        { id: "fortuna", name: "Fortuna", nodes: [] },
+        { id: "yarrow", name: "Yarrow", nodes: [] },
+      ],
+    },
+    {
+      id: "key_wrapping",
+      name: "Key-Wrapping Algorithms",
+      nodes: [
+        { id: "aes_kw", name: "AES-KW (RFC 3394)", nodes: [] },
+        { id: "aes_kwp", name: "AES-KWP (RFC 5649)", nodes: [] },
+        { id: "rsa_wrap", name: "RSA-Wrapping (Hybrid)", nodes: [] },
+      ],
+    },
+    {
+      id: "secret_storage",
+      name: "Secure Key Storage",
+      nodes: [
+        { id: "hsm", name: "Hardware Security Module (HSM)", nodes: [] },
+        { id: "tpm", name: "Trusted Platform Module (TPM)", nodes: [] },
+        { id: "secure_enclave", name: "Secure Enclaves (SGX, TEE)", nodes: [] },
+        { id: "os_keystore", name: "OS Key Stores (Keychain, DPAPI, Android Keystore)", nodes: [] },
+      ],
+    },
+    {
+      id: "key_rotation",
+      name: "Rotation & Revocation",
+      nodes: [
+        { id: "automated_rotation", name: "Automated Rotation (DevOps / Cloud)", nodes: [] },
+        { id: "manual_rotation", name: "Manual / Scheduled Rotation", nodes: [] },
+        { id: "revocation_lists", name: "Revocation Lists (CRL, OCSP)", nodes: [] },
+        { id: "key_expiry", name: "Key Expiry Policies", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const SideChannelProtections = {
+  id: "side_channel_protections",
+  name: "Side-Channel Resilience",
+  description: "Defensive coding and hardened libraries against timing, power, and fault-based attacks.",
+  nodes: [
+    {
+      id: "timing_attacks",
+      name: "Timing Attack Defenses",
+      nodes: [
+        { id: "constant_time_ops", name: "Constant-Time Primitives", nodes: [] },
+        { id: "ct_memcmp", name: "Safe memcmp / memeq (e.g., OpenSSL CRYPTO_memcmp)", nodes: [] },
+        { id: "avoid_branching", name: "Branchless Cryptographic Code", nodes: [] },
+      ],
+    },
+    {
+      id: "masking_defenses",
+      name: "Masking & Blinding Techniques",
+      nodes: [
+        { id: "blinding", name: "RSA / ECC Blinding", nodes: [] },
+        { id: "secret_sharing_masks", name: "Masked Arithmetic (ZK, MPC)", nodes: [] },
+      ],
+    },
+    {
+      id: "fault_attack_defense",
+      name: "Fault Injection Resistance",
+      nodes: [
+        { id: "redundant_checks", name: "Redundant Signature Checks", nodes: [] },
+        { id: "checksum_integrity", name: "Integrity Checks & Checksums", nodes: [] },
+      ],
+    },
+    {
+      id: "hardened_libraries",
+      name: "Hardened Cryptographic Libraries",
+      nodes: [
+        { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
+        { id: "bearssl", name: "BearSSL (constant-time primitives)", nodes: [] },
+        { id: "fiat_crypto", name: "Fiat-Crypto (formally verified)", nodes: [] },
+      ],
+    },
+  ],
+};
+
+
+export const StandardsByTopic = {
+  id: "crypto_standards",
+  name: "Standards by Topic",
+  nodes: [
+    {
+      id: "crypto_modules",
+      name: "Cryptographic Modules",
+      nodes: [
+        { id: "fips140_3", name: "FIPS 140-3", nodes: [] },
+        { id: "iso19790", name: "ISO/IEC 19790", nodes: [] },
+        { id: "bsi_tr_03116", name: "BSI TR-03116", nodes: [] },
+      ],
+    },
+    {
+      id: "symmetric_crypto",
+      name: "Symmetric Encryption",
+      nodes: [
+        { id: "fips197", name: "FIPS 197 (AES)", nodes: [] },
+        { id: "nist800_38a", name: "NIST SP 800-38A (Block Cipher Modes)", nodes: [] },
+        { id: "iso18033", name: "ISO/IEC 18033", nodes: [] },
+      ],
+    },
+    {
+      id: "asymmetric_crypto",
+      name: "Asymmetric Crypto & KEMs",
+      nodes: [
+        { id: "nist800_56a", name: "NIST SP 800-56A (Finite Field & ECC Key Exchange)", nodes: [] },
+        { id: "nist800_56b", name: "NIST SP 800-56B (RSA Encryption)", nodes: [] },
+        { id: "rfc9180", name: "RFC 9180 (HPKE)", nodes: [] },
+        { id: "iso14888", name: "ISO/IEC 14888 (Digital Signatures)", nodes: [] },
+        { id: "iso18033_2", name: "ISO/IEC 18033-2 (Asymmetric Ciphers)", nodes: [] },
+      ],
+    },
+    {
+      id: "aead_modes",
+      name: "AEAD & Authenticated Encryption",
+      nodes: [
+        { id: "nist800_38d", name: "NIST SP 800-38D (GCM)", nodes: [] },
+        { id: "nist800_38e", name: "NIST SP 800-38E (XTS)", nodes: [] },
+        { id: "iso19772", name: "ISO/IEC 19772", nodes: [] },
+      ],
+    },
+    {
+      id: "randomness_kdf",
+      name: "Randomness & Key Derivation",
+      nodes: [
+        { id: "nist800_90a", name: "NIST SP 800-90A (DRBGs)", nodes: [] },
+        { id: "nist800_108", name: "NIST SP 800-108 (KDFs in CTR/HMAC modes)", nodes: [] },
+        { id: "nist800_133", name: "NIST SP 800-133 (Key Generation)", nodes: [] },
+      ],
+    },
+    {
+      id: "protocols_encoding",
+      name: "Protocols & Encoding",
+      nodes: [
+        { id: "rfc5280", name: "RFC 5280 (X.509 Certificates)", nodes: [] },
+        { id: "rfc7515", name: "RFC 7515 (JWS)", nodes: [] },
+        { id: "rfc7516", name: "RFC 7516 (JWE)", nodes: [] },
+        { id: "rfc7517", name: "RFC 7517 (JWK)", nodes: [] },
+        { id: "rfc8446", name: "RFC 8446 (TLS 1.3)", nodes: [] },
+      ],
+    },
+    {
+      id: "post_quantum",
+      name: "Post-Quantum Cryptography",
+      nodes: [
+        { id: "nist_pqc_draft", name: "NIST PQC Finalists / Drafts (FIPS 203–206)", nodes: [] },
+        { id: "rfc9180_pq", name: "RFC 9180 (PQ-HPKE Hybrid)", nodes: [] },
+        { id: "etsi_qsc", name: "ETSI Quantum-Safe Cryptography (QSC)", nodes: [] },
+      ],
+    },
+  ],
+};
