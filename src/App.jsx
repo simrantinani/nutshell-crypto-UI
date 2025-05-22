@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { AdversarialCapabilities,primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
+import { AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
@@ -53,7 +53,15 @@ function App() {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const maps = [primitives,ProofModelsAndTechniques, AdversarialCapabilities,GroupParametersTree, SecurityGoalsAndProperties, asymmetric, KeyExchange, signatures, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, SymmetricAlgorithms, BlockCiphers, modes,StreamCiphers, AEAD,PaddingSchemes, Protocols, Libraries, MathematicalStructures];
+const maps = [
+  { id: "goals-threats",  name: "Goals and Threats" },
+  { id: "primitives",     name: "Building Blocks" },
+  { id: "modes-schemes",  name: "Modes and Support" },
+  { id: "asymmetric",     name: "Algorithms" },
+  { id: "protocols",      name: "Protocols" },
+  { id: "libraries",      name: "Libraries" },
+  { id: "under-the-hood", name: "Under the Hood" },
+];
 
   return (
     <div className="flex min-h-screen font-sans bg-surface text-node-text dark:bg-gray-900 dark:text-white">
@@ -90,18 +98,43 @@ Cryptography comprises a layered system of concepts, constructions, and standard
 The structure presented here organizes cryptographic mechanisms into conceptual layers. Each layer addresses a different stage in the transformation from abstract security goals to concrete, usable tools.    </p>
   </section>
 
+<section id="goals-threats" className="mb-12 scroll-mt-24 mb-12">
+
+  <h2 className="text-2xl font-bold mb-4">Security Goals and Threats</h2>
+
+  <p className="mb-4 text-base text-gray-700 dark:text-gray-300">
+    Cryptographic systems are designed in response to specific threats and in pursuit of precise goals. This section introduces the core security properties that constructions aim to satisfy, and the models of adversarial behavior they are expected to resist.
+  </p>
+
+  {/* Security Goals */}
+  <AutoTreeDOM
+    raw={SecurityGoalsAndProperties}
+    openCheatSheet={setCheatSheetNode}
+    cheatSheetNode={cheatSheetNode}
+  />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Security goals define the essential protections a cryptographic mechanism must provide. These include confidentiality (e.g., IND-CPA), integrity (e.g., EUF-CMA), non-malleability, and privacy. Each is rigorously formalized to enable precise reasoning about correctness under defined threat models.
+  </p>
+
+  {/* Adversarial Capabilities */}
+  <AutoTreeDOM
+    raw={AdversarialCapabilities}
+    openCheatSheet={setCheatSheetNode}
+    cheatSheetNode={cheatSheetNode}
+  />
+  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+    Adversarial models capture the assumptions about what an attacker can observe or manipulate. From passive eavesdropping to fully adaptive, quantum-enabled adversaries, these models guide both the design and proof of security, ensuring constructions remain robust across realistic threat landscapes.
+  </p>
+</section>
+
+
   {/* Foundations and Primitives */}
   <section id="primitives" className="mb-12">
-    <h2 className="text-2xl font-bold mb-2">Foundations and Primitives</h2>
+    <h2 className="text-2xl font-bold mb-2">Core Building Blocks</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 Modern cryptography is composed of interconnected conceptual components, each contributing to the design, analysis, and implementation of secure systems. Mathematical structures provide the language and context for primitives, which in turn are analyzed through formal models and justified by underlying hardness assumptions. Parameters instantiate these ideas concretely, enabling practical deployment.
     </p>
 
-       <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-
-At the heart of cryptographic design lie mathematical structures such as finite fields, elliptic curves, lattices, and algebraic groups. These abstractions offer the algebraic environments in which cryptographic operations are defined and analyzed. Their selection dictates security properties and implementation feasibility.
-  </p>
     
     <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
 
@@ -109,88 +142,200 @@ At the heart of cryptographic design lie mathematical structures such as finite 
 
      Cryptographic primitives are core mathematical objects or constructions that realize basic security functionalities. Though simple in form, their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.
         </p>
-      
-      <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-      <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
- To rigorously assess cryptographic constructions, formal models specify attacker capabilities and define security guarantees, such as indistinguishability or unforgeability. These models serve as a bridge between abstract goals and provable properties, enabling the formal validation of primitives and protocols.
-    </p>
-   <AutoTreeDOM raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
-  
+ 
    <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
 Cryptographic constructs must eventually be grounded in specific numeric parameters: curve selections, field sizes, group structures. These parameter sets are chosen to meet security thresholds while enabling efficient, standardized deployment across software and hardware systems.
   {/* <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />*/}
   </section>
 
+
+
+<section id="modes-schemes" className="mb-12">
+  <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
+  <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+    Beyond the core primitives, secure applications require construction mechanisms and support layers that adapt raw cryptographic operations to real-world usage. This section outlines several such mechanisms—including modes of operation, authenticated encryption schemes, padding formats, and encoding systems—which serve to extend primitive functionality, enforce correct usage, and enable composability.
+  </p>
+
+  {/* Modes of Operation */}
+  <AutoTreeDOM raw={modes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Block ciphers operate on fixed-size inputs. Modes of operation define how such ciphers can process variable-length plaintexts. Each mode—such as CBC, CTR, or GCM—exhibits distinct trade-offs in parallelizability, error propagation, and security guarantees. Selection must be context-driven, guided by both functionality and threat resilience.
+  </p>
+
+  {/* Padding Schemes */}
+  <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    When message lengths are not multiples of the cipher block size, padding is introduced. Proper padding schemes—such as PKCS#7 or ISO/IEC 10126—ensure deterministic decoding and defend against padding oracle attacks. In asymmetric contexts, padding also incorporates randomness and structure critical to security proofs.
+  </p>
+
+  {/* AEAD */}
+  <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    AEAD schemes combine encryption and authentication in a single interface. They provide strong confidentiality and integrity guarantees while supporting associated data—metadata authenticated but not encrypted. AEAD is the modern standard for secure channel protocols and data-at-rest protection.
+  </p>
+
+
+
+  {/* Optional Future Additions (placeholders) */}
+  {/*
+    // Key Wrapping
+    // Random Number Generators (DRBGs)
+    // MACs / Auth Codes
+    // Key Derivation Functions (KDFs)
+  */}
+</section>
+
+
+
+
   <hr className="my-8 border-t border-black-300" />
-  <section id="primitives" className="mb-12">
-    <h2 className="text-2xl font-bold mb-2">Assumption Modelling</h2>
 
-   <AutoTreeDOM raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-   <AutoTreeDOM raw={SecurityGoalsAndProperties} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-   <AutoTreeDOM raw={AdversarialCapabilities} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-   <AutoTreeDOM raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+{/* Cryptographic Algorithms */}
+<section id="asymmetric" className="mb-12">
+  <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms</h2>
+  <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+    Cryptographic algorithms implement the abstract goals and models described earlier, enabling encryption, authentication, and secure key agreement in practice. This section surveys both symmetric and asymmetric techniques, organized by their functional roles and structural properties.
+  </p>
 
-  {/* <AutoTreeDOM raw={SecurityAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />*/}
-  </section>
+  {/* Asymmetric Encryption / KEM */}
+  <AutoTreeDOM raw={asymmetric} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Asymmetric encryption schemes use key pairs to enable secure communication without prior secret sharing. Key encapsulation mechanisms (KEMs) further streamline this process, especially in hybrid cryptosystems. Classical methods like RSA coexist with quantum-resistant alternatives, including lattice- and code-based constructions.
+  </p>
 
+  {/* Key Exchange */}
+  <AutoTreeDOM raw={KeyExchange} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Key exchange protocols establish shared secrets over untrusted networks. Traditional schemes rely on Diffie–Hellman over finite fields or elliptic curves, while post-quantum candidates explore isogeny graphs and lattice assumptions. These protocols are foundational to TLS, VPNs, and secure messaging systems.
+  </p>
 
+  {/* Signatures */}
+  <AutoTreeDOM raw={signatures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Digital signature schemes authenticate messages and verify origin and integrity. Classical techniques (e.g., RSA-PSS, ECDSA) remain dominant in many standards, while post-quantum alternatives—including lattice- and hash-based designs—are emerging as credible successors in the face of quantum threat models.
+  </p>
 
+  {/* Symmetric Algorithms */}
+  <AutoTreeDOM raw={SymmetricAlgorithms} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Symmetric cryptography underpins high-speed encryption and authentication in most real-time systems. Algorithms are often derived from block ciphers (e.g., AES) or lightweight constructions tailored for constrained environments. Their security depends on confidentiality, indistinguishability, and resistance to side-channel leakage.
+  </p>
 
-{/* Modes & Support Mechanisms */}
-  <section id="modesnschemes" className="mb-12">
-    <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
-    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      Symmetric key for encryption and decryption. Examples include block ciphers and stream ciphers.
-    </p>
-    <AutoTreeDOM raw={modes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-//key wrapping
-// Random Number Generators (DRBGs)
-// MACs / Auth Codes
-// Key Derivation Functions (KDFs)
-  </section>
+  {/* Block Ciphers */}
+  <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    Block ciphers are fixed-size, keyed permutations forming the backbone of symmetric cryptography. Widely deployed standards like AES and Camellia coexist with regional and lightweight variants. Design goals include confusion, diffusion, and resistance to known cryptanalytic attacks.
+  </p>
 
+  {/* Stream Ciphers */}
+  <AutoTreeDOM raw={StreamCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+    Stream ciphers generate keystreams used to encrypt data bitwise or bytewise. Efficient and often suitable for constrained devices, they include modern constructions like ChaCha20 and legacy systems like RC4. Security depends on keystream unpredictability and synchronization guarantees.
+  </p>
+</section>
 
-
-  <hr className="my-8 border-t border-black-300" />
-
-
-  {/* Cryptographic Algorithms */}
-  <section id="asymmetric" className="mb-12">
-    <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms </h2>
-    <AutoTreeDOM raw={asymmetric} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-      <AutoTreeDOM raw={KeyExchange} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={signatures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={SymmetricAlgorithms} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-    <AutoTreeDOM raw={StreamCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-
-  </section>
 
    <hr className="my-8 border-t border-black-300" />
 
 
-  {/* Protocols */}
-  <section id="protocols" className="mb-12">
-    <h2 className="text-2xl font-bold mb-4">Protocols</h2>
-    <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  </section>
-  <hr className="my-8 border-t border-black-300" />
+{/* Protocols */}
+<section id="protocols" className="mb-12">
+  <h2 className="text-2xl font-bold mb-4">Protocols</h2>
 
-  {/* Libraries */}
-  <section id="libraries" className="mb-12">
-    <h2 className="text-2xl font-bold mb-4">Libraries</h2>
-    <AutoTreeDOM raw={Libraries} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  </section>
+  <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Cryptographic protocols orchestrate the interaction of primitives into end-to-end secure systems. They define how entities exchange messages, verify identities, agree on keys, or establish trust—often under adversarial conditions. From transport-layer security (e.g., TLS, SSH) to identity systems (OAuth, OpenID) and blockchain frameworks, protocols embody the operational logic of secure communication.
+  </p>
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    The correctness and security of a protocol depend not only on the individual strength of its components, but also on their composition. Formal analysis—frequently in the Universal Composability (UC) framework or game-based models—seeks to uncover flaws in sequencing, negotiation, or assumptions. As real-world demands grow to include privacy, deniability, and forward secrecy, protocol design has become a major domain of modern cryptographic research.
+  </p>
+</section>
+  {/* Encoding Formats */}
+  <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+<p className="mt-2 text-base text-gray-700 dark:text-gray-300"> Every protocol relies on a well-defined grammar for the objects it transmits. <strong>Encoding formats</strong>—DER and PEM for X.509 certificates, CBOR and COSE for IoT payloads, JSON-based JOSE for web tokens—determine how keys, signatures, and handshake messages are serialised, length-delimited, and authenticated on the wire. A sound encoding not only guarantees unambiguous parsing across heterogeneous stacks; it also constrains adversarial input, closing entire classes of decoding and substitution attacks. Mastery of these formats is therefore as indispensable to protocol engineers as the underlying cryptographic algorithms themselves. </p>
+  {/* ── Trust Premises ───────────────────────────────────────────── */}
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    No protocol is entirely self-sufficient; each inherits an initial <em>root of trust</em>—a certificate
+    authority, a pre-shared secret, a common reference string, or an authenticated out-of-band channel.
+    Identifying these premises is indispensable: they delimit the threat model and mark the boundary
+    beyond which the protocol’s guarantees no longer apply.
+  </p>
+
+  {/* ── Post-Quantum Hybrid Note (optional but timely) ───────────── */}
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Standards bodies are converging on <em>hybrid post-quantum profiles</em> (e.g., PQ-TLS, PQ-Noise)
+    that combine classical key exchange with lattice- or code-based algorithms.  Such hybrids offer
+    continuity of security across the transition to quantum-capable adversaries.
+  </p>
+
+  {/* ── Pointer to formal analysis section ───────────────────────── */}
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    A comprehensive treatment of trust models, composability, and reduction proofs appears in&nbsp;
+    <a href="#under-the-hood" className="text-primary underline">
+      Under&nbsp;the&nbsp;Hood
+    </a>.
+  </p>
+
+
+<hr className="my-8 border-t border-black-300" />
+
+
+{/* Libraries & Tools */}
+<section id="libraries" className="mb-12">
+  <h2 className="text-2xl font-bold mb-4">Libraries and Tools</h2>
+
+  <AutoTreeDOM raw={Libraries} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Cryptographic libraries abstract complex primitives into accessible, reusable software components. These range from low-level toolkits—like <strong>OpenSSL</strong>, <strong>libsodium</strong>, and <strong>RustCrypto</strong>—to high-level frameworks such as <strong>PyCA</strong>, <strong>BouncyCastle</strong>, and <strong>Google Tink</strong>, which promote safe defaults and developer-friendly APIs.
+  </p>
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Most modern languages offer native or ecosystem-supported bindings for cryptography, enabling integration in production systems with minimal overhead. These language-specific libraries—such as <strong>Node.js crypto</strong>, <strong>Java JCA</strong>, or <strong>.NET</strong>’s cryptographic APIs—often wrap lower-level implementations while providing idiomatic usage patterns.
+  </p>
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Alongside cryptographic engines, protocol and encoding libraries (e.g., <strong>JOSE</strong>, <strong>ASN.1</strong> parsers, <strong>JWT</strong> toolkits) handle the precise encoding, serialization, and decoding of keys, certificates, and tokens—critical for interoperability and standards compliance.
+  </p>
+
+  <AutoTreeDOM raw={TestingTools} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Secure usage of cryptographic APIs cannot be assumed. Testing frameworks like <strong>Wycheproof</strong>, <strong>CryptoLint</strong>, and <strong>CryLogger</strong> aim to detect misuse patterns, unsafe defaults, and non-constant-time behavior across libraries. Fuzzers and tools like <strong>ctgrind</strong> are essential for validating robustness at the implementation level.
+  </p>
+
+  <AutoTreeDOM raw={VerificationTools} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    For higher assurance, formal verification frameworks enable symbolic proofs of correctness and security. Tools like <strong>F*</strong>, <strong>EasyCrypt</strong>, <strong>Coq</strong>, and <strong>ProVerif</strong> allow protocol designers to prove properties such as indistinguishability or unforgeability under well-defined adversarial models. These tools bridge cryptography and formal methods, enforcing trust at the level of logic.
+  </p>
+</section>
+
+
+    <hr className="my-8 border-t border-black-300" />
+
+  <section id="under-the-hood" className="mb-12 scroll-mt-24">
+
+  <h2 className="text-2xl font-bold mb-2">Under the Hood: Assumptions and Proofs</h2>
+       <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+At the heart of cryptographic design lie mathematical structures such as finite fields, elliptic curves, lattices, and algebraic groups. These abstractions offer the algebraic environments in which cryptographic operations are defined and analyzed. Their selection dictates security properties and implementation feasibility.
+  </p>
+    <AutoTreeDOM raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+    <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+      <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+ To rigorously assess cryptographic constructions, formal models specify attacker capabilities and define security guarantees, such as indistinguishability or unforgeability. These models serve as a bridge between abstract goals and provable properties, enabling the formal validation of primitives and protocols.
+    </p>  
+    <AutoTreeDOM raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+     
+   <AutoTreeDOM raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
+
+</section>
 </main>
 )}
       </div>
     </div>
   );
+
 }
+
 
 
 export default App;

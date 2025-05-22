@@ -1001,7 +1001,7 @@ export const Protocols = {
 
 export const Libraries = {
   id: "crypto_libraries",
-  name: " Libraries & Tools",
+  name: "Implementation Libraries",
   nodes: [
     {
       id: "low_level",
@@ -1104,6 +1104,57 @@ export const Libraries = {
       ],
     },
   ],
+};
+
+export const TestingTools = {
+  id: "crypto_testing",
+  name: "Testing and Misuse Detection",
+  nodes: [
+    {
+      id: "misuse",
+      name: "Misuse Detection Tools",
+      nodes: [
+        { id: "wycheproof", name: "Wycheproof (Google test suite)", nodes: [] },
+        { id: "cryptolint", name: "CryptoLint (static misuse detection)", nodes: [] },
+        { id: "crylogger", name: "CryLogger (dynamic analysis)", nodes: [] }
+      ]
+    },
+    {
+      id: "fuzzing",
+      name: "Fuzzing & Runtime Testing",
+      nodes: [
+        { id: "libfuzzer", name: "libFuzzer", nodes: [] },
+        { id: "afl", name: "AFL (American Fuzzy Lop)", nodes: [] },
+        { id: "ctgrind", name: "ctgrind (constant-time checker)", nodes: [] }
+      ]
+    }
+  ]
+};
+
+export const VerificationTools = {
+  id: "crypto_verification",
+  name: "Formal Verification & Analysis",
+  nodes: [
+    {
+      id: "frameworks",
+      name: "Formal Proof Frameworks",
+      nodes: [
+        { id: "easycrypt", name: "EasyCrypt", nodes: [] },
+        { id: "fstar", name: "F* (F star)", nodes: [] },
+        { id: "haclstar", name: "HACL*", nodes: [] },
+        { id: "evercrypt", name: "EverCrypt", nodes: [] },
+        { id: "coqcrypt", name: "CoqCrypt / CertiCrypt", nodes: [] }
+      ]
+    },
+    {
+      id: "protocol_verifiers",
+      name: "Protocol Analyzers",
+      nodes: [
+        { id: "proverif", name: "ProVerif", nodes: [] },
+        { id: "tamarin", name: "Tamarin Prover", nodes: [] }
+      ]
+    }
+  ]
 };
 
 
