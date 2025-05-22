@@ -7,12 +7,8 @@ import { AdversarialCapabilities,TestingTools, VerificationTools, primitives,Gro
 // Sidebar component
 function Sidebar({ maps, collapsed, toggle }) {
   return (
-    <aside
-      className={`h-screen sticky top-0 z-40 flex flex-col bg-surface/80 
-                  dark:bg-gray-900/80 border-r border border-muted 
-                  dark:border-gray-700 backdrop-blur-md shadow-soft
-                  transition-all duration-300 ${collapsed ? "w-16" : "w-60"}`}
-    >
+<aside className="h-screen sticky top-0 z-40 flex flex-col bg-surface dark:bg-[#0f172a] border-r border-[#cbd5e1] dark:border-gray-700">
+
       <button
         onClick={toggle}
         className="h-10 w-full flex items-center justify-center hover:bg-primary/10 dark:hover:bg-primary-dark/20 transition"
@@ -34,7 +30,7 @@ function Sidebar({ maps, collapsed, toggle }) {
           >
             <FolderTree
               size={18}
-              className="text-primary shrink-0 group-hover:scale-110 transition"
+className="text-primary dark:text-white shrink-0 group-hover:scale-110 transition"
             />
             {!collapsed && m.name}
           </button>
@@ -64,7 +60,20 @@ const maps = [
 ];
 
   return (
-    <div className="flex min-h-screen font-sans bg-surface text-node-text dark:bg-gray-900 dark:text-white">
+<div className="relative flex min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
+  {/* Light mode only: tiled background + gradient */}
+{!darkMode && (
+  <div className="fixed inset-0 -z-10 pointer-events-none select-none" aria-hidden="true">
+    <div className="absolute inset-0 bg-[url('/data/img1.png')] bg-repeat bg-[length:1000px_1000px] opacity-[0.30]" />
+    <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/40 to-white/90" />
+  </div>
+)}
+
+
+
+
+     {/* 🔸 Foreground content above background */}
+    <div className="relative z-10 flex flex-1">
       {/* Sidebar */}
       <Sidebar maps={maps} collapsed={sidebarCollapsed} toggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
 
@@ -73,7 +82,8 @@ const maps = [
         {/* Top Bar */}
         <header className="sticky top-0 z-50 w-full bg-surface/90 dark:bg-gray-800/80 backdrop-blur-sm border-b border border-muted dark:border-gray-700 shadow-soft">
           <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
-            <h1 className="text-4xl font-heading font-semibold tracking-tight">Cryptography in a Nutshell</h1>
+            <h1 className="text-4xl font-heading font-bold tracking-tight mb-2">
+Cryptography in a Nutshell</h1>
             <button
               onClick={() => setDarkMode(!darkMode)}
               className="p-2 rounded-full bg-muted dark:bg-gray-700 hover:bg-primary/20 dark:hover:bg-primary-dark/20 transition shadow-md"
@@ -83,13 +93,28 @@ const maps = [
             </button>
           </div>
         </header>
-
+{/* 🔹 Top Banner Section */}
+<div className="w-full">
+  <img
+    src="/data/img4.png"
+    alt="Cryptography Hero Banner"
+    className="w-full h-[250px] object-cover object-center select-none pointer-events-none"
+    loading="eager"
+  />
+</div>
   {cheatSheetNode && (
   <CheatSheet node={cheatSheetNode} onBack={() => setCheatSheetNode(null)} />
 )}
 
 {!cheatSheetNode && (
-<main className="py-14 sm:py-5 px-10 sm:px-1 lg:px-6 max-w-7xl mx-auto space-y-25 sm:space-y-10">
+    <div className="flex-1 flex justify-start">
+<main className="relative w-full max-w-6xl py-10 lg:py-12 px-4 sm:px-8 lg:px-12 space-y-12 bg-transparent dark:bg-[#0f172a]">
+
+  {/* Tiled background image as a separate layer */}
+  {/* Main content sits above it */}
+  <div className="relative z-10">
+    {/* All your content starts here */}
+
   {/* Intro */}
   <section className="mb-10">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
@@ -186,9 +211,9 @@ Cryptographic constructs must eventually be grounded in specific numeric paramet
 </section>
 
 
+<div className="h-px bg-border my-12" />
 
 
-  <hr className="my-8 border-t border-black-300" />
 
 {/* Cryptographic Algorithms */}
 <section id="asymmetric" className="mb-12">
@@ -328,9 +353,14 @@ At the heart of cryptographic design lie mathematical structures such as finite 
   Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
 
 </section>
+  </div>
+
 </main>
+</div>
+
 )}
       </div>
+    </div>
     </div>
   );
 

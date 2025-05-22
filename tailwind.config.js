@@ -13,7 +13,6 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['Fira Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-
       // Elegant, technical, subtle color palette
       colors: {
         // Surfaces
@@ -51,11 +50,13 @@ export default {
       },
 
       // Subtle, technical gradients if you must use them
-      backgroundImage: {
-        'node-gradient': 'linear-gradient(135deg, #f4f6fa 0%, #fff 70%, #e9ecf3 100%)',
-        'node-connection': 'linear-gradient(to bottom, #2563eb, #1e40af)',
-        'child-connection': 'linear-gradient(to right, #2563eb, #0ea5e9)',
-      },
+backgroundImage: {
+  'crypto-pattern': "url('/data/img1.png')",
+  'node-gradient': 'linear-gradient(135deg, #f4f6fa 0%, #fff 70%, #e9ecf3 100%)',
+  'node-connection': 'linear-gradient(to bottom, #2563eb, #1e40af)',
+  'child-connection': 'linear-gradient(to right, #2563eb, #0ea5e9)',
+},
+
 
       // Animation, unchanged
       animation: {
