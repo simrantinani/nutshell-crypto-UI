@@ -9,8 +9,8 @@ export default {
     extend: {
       // Fonts
       fontFamily: {
-        heading: ['Inter', 'sans-serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        heading: ['"Space Grotesk"', 'sans-serif'],
+        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['Fira Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       // Elegant, technical, subtle color palette
