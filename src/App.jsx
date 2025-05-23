@@ -422,51 +422,117 @@ In RSA encryption, for instance, standards like PKCS#1 v1.5 and OAEP define spec
 <hr className="my-8 border-t border-black-300" />
 
 
+{/* Trust Models and Deployment Architectures*/}
+<section id="trust" className="mb-12">
+  <h2 className="text-2xl font-bold mb-4">Trust Models and Deployment Architectures</h2>
+
+  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+Cryptographic protocols establish mechanisms for secure communication, but their security guarantees ultimately depend on how trust is introduced, managed, and verified within a system.
+In particular, the question of which public key corresponds to which entity, and who attests to that binding, is foundational.
+Trust and deployment models specify the environment in which cryptographic systems are instantiated. They define how public keys are bound to identities, how credentials are verified, and what assumptions users and systems are expected to accept. 
+ </p>
+  <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+  Trust models govern how entities in a system establish and evaluate the authenticity of cryptographic credentials. 
+  They define the assumptions and structures under which a participant decides to accept a public key, a certificate, or an attestation as valid. 
+  In centralized settings, this often takes the form of certificate hierarchies rooted in trusted authorities, such as in X.509-based PKI.
+   Alternative models include web-of-trust systems, in which trust is decentralized and transitive, and out-of-band verification schemes tailored for peer-to-peer applications. 
+  The choice of trust model reflects a system’s threat assumptions, administrative control, and usability requirements, shaping how identity, authorization, and revocation are managed across its lifecycle. 
+  </p>
+
+</section>
+  {/* Deployment Architectures */}
+  <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+    Deployment architectures give physical and procedural form to the abstract assumptions codified in trust models. 
+    They define where keys are generated and stored, how cryptographic operations are distributed across clients, servers, and hardware modules, and what trust boundaries are enforced at runtime. 
+    In centralized architectures, such as those based on public key infrastructures (PKIs), trust is anchored in a small number of well-known authorities that issue and revoke certificates.
+    Federated architectures, which are used in systems like SAML or OpenID Connect, distribute trust across domains, allowing each organization or service provider to manage its own users and credentials while relying on shared protocols for interoperability.
+    In hardware-rooted architectures, cryptographic keys are stored and executed within secure hardware, such as Trusted Platform Modules (TPMs), secure elements, or Hardware Security Modules (HSMs).
+Decentralized systems like blockchans replace centralized roots of trust with consensus among distributed nodes, while systems like Key Transparency, Certificate Transparency, and Rekor introduce public logs that allow clients to verify key bindings and detect equivocation.
+</p>
+<hr className="my-8 border-t border-black-300" />
+
 {/* Libraries & Tools */}
 <section id="libraries" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Libraries and Tools</h2>
 
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+   While cryptographic theory defines the foundations of secure computation, real-world deployment depends on robust, accessible implementations exposed to developers and users.
+  Cryptographic libraries abstract complex, low-level cryptographic operations into accessible, reusable interfaces, embedding decades of research, optimization, and engineering judgment into components that can be used with a few lines of code.   
+While cryptographic libraries bring theoretical constructs into software, verification and analysis tools are essential to ensuring their correctness, soundness, and resilience under adversarial scrutiny. 
+These tools operate at the intersection of cryptography and formal methods, enabling practitioners to prove that protocols and implementations uphold their intended security properties  </p>
+
   <AutoTreeDOM raw={Libraries} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Cryptographic libraries abstract complex primitives into accessible, reusable software components. These range from low-level toolkits—like <strong>OpenSSL</strong>, <strong>libsodium</strong>, and <strong>RustCrypto</strong>—to high-level frameworks such as <strong>PyCA</strong>, <strong>BouncyCastle</strong>, and <strong>Google Tink</strong>, which promote safe defaults and developer-friendly APIs.
-  </p>
+Implementation libraries form the operational backbone of applied cryptography. 
+ At the foundational level, libraries such as OpenSSL, libsodium, and RustCrypto provide performant, battle-tested implementations of symmetric and asymmetric primitives, key management routines, and cryptographic protocols. These are often written in systems languages like C or Rust to maximize speed and control, and are hardened against a wide range of practical attack vectors.
+    These range from low-level toolkits like <strong>OpenSSL</strong>, <strong>libsodium</strong>, and <strong>RustCrypto</strong> to high-level frameworks such as <strong>PyCA</strong>, <strong>BouncyCastle</strong>, and <strong>Google Tink</strong>.
+</p>
+
+
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
     Most modern languages offer native or ecosystem-supported bindings for cryptography, enabling integration in production systems with minimal overhead. These language-specific libraries—such as <strong>Node.js crypto</strong>, <strong>Java JCA</strong>, or <strong>.NET</strong>’s cryptographic APIs—often wrap lower-level implementations while providing idiomatic usage patterns.
-  </p>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
     Alongside cryptographic engines, protocol and encoding libraries (e.g., <strong>JOSE</strong>, <strong>ASN.1</strong> parsers, <strong>JWT</strong> toolkits) handle the precise encoding, serialization, and decoding of keys, certificates, and tokens—critical for interoperability and standards compliance.
   </p>
 
-  <AutoTreeDOM raw={TestingTools} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Secure usage of cryptographic APIs cannot be assumed. Testing frameworks like <strong>Wycheproof</strong>, <strong>CryptoLint</strong>, and <strong>CryLogger</strong> aim to detect misuse patterns, unsafe defaults, and non-constant-time behavior across libraries. Fuzzers and tools like <strong>ctgrind</strong> are essential for validating robustness at the implementation level.
-  </p>
 
   <AutoTreeDOM raw={VerificationTools} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    For higher assurance, formal verification frameworks enable symbolic proofs of correctness and security. Tools like <strong>F*</strong>, <strong>EasyCrypt</strong>, <strong>Coq</strong>, and <strong>ProVerif</strong> allow protocol designers to prove properties such as indistinguishability or unforgeability under well-defined adversarial models. These tools bridge cryptography and formal methods, enforcing trust at the level of logic.
-  </p>
+    Formal verification tools elevate confidence in cryptographic systems by enabling rigorous, logic-based analysis of correctness and security properties. 
+    Unlike testing, which examines particular executions, verification attempts to prove that a property holds across all possible executions within a formal model. 
+    Tools such as F*, EasyCrypt, Coq, Tamarin, and ProVerif support symbolic and computational proofs for primitives and protocols alike, ranging from memory safety to cryptographic soundness. 
+    These frameworks are especially valuable in high-assurance contexts, where vulnerabilities are unacceptable and manual review is infeasible. 
+    By encoding algorithms as mathematical objects and verifying them against adversarial models, formal methods bridge the gap between specification and implementation, offering strong, machine-checked guarantees.
+    
+    </p>
 </section>
+
+  <AutoTreeDOM raw={TestingTools} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+  Cryptographic systems often fail on the software implementation level.
+  Side effects, edge cases, and accidental misuse regularly undermine otherwise sound constructions. 
+  To mitigate these risks, testing tools play a central role: they evaluate the behavior of cryptographic libraries and applications under conditions that reflect both intended use and adversarial manipulation. 
+Testing tools generally operate at two levels. Some focus on implementation-level correctness, validating that cryptographic primitives behave as specified across edge cases and malformed inputs. 
+Other tools address misuse detection, analyzing whether cryptographic APIs are invoked safely. 
+Some testing frameworks also incorporate dynamic analysis, observing how cryptographic functions behave at runtime.
+  </p>
+
 
 
     <hr className="my-8 border-t border-black-300" />
 
   <section id="under-the-hood" className="mb-12 scroll-mt-24">
-
   <h2 className="text-2xl font-bold mb-2">Under the Hood: Assumptions and Proofs</h2>
+
+
+Cryptographic systems derive their strength from explicit mathematical foundations. 
+At every level—from primitives to protocols—rigorous analysis connects practical functionality to underlying theoretical guarantees. 
+This section outlines the structural underpinnings of modern cryptography: the mathematical domains in which cryptographic schemes operate, the formal models used to define security, and the computational assumptions on which proofs of security are built.
        <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-At the heart of cryptographic design lie mathematical structures such as finite fields, elliptic curves, lattices, and algebraic groups. These abstractions offer the algebraic environments in which cryptographic operations are defined and analyzed. Their selection dictates security properties and implementation feasibility.
-  </p>
+At the core lie the mathematical structures that give shape to cryptographic operations. Finite fields, elliptic curves, cyclic groups, lattices, and error-correcting codes constitute the algebraic environments within which keys, operations, and security properties are defined. 
+These structures govern both the efficiency and security of a system. 
+For example, the group structure of elliptic curves underpins the hardness of the discrete logarithm problem in ECC, while lattices support emerging post-quantum constructions through problems like Learning With Errors (LWE).  </p>
     <AutoTreeDOM raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
     <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
       <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
- To rigorously assess cryptographic constructions, formal models specify attacker capabilities and define security guarantees, such as indistinguishability or unforgeability. These models serve as a bridge between abstract goals and provable properties, enabling the formal validation of primitives and protocols.
-    </p>  
+To evaluate the security of a construction, cryptography employs formal models that describe both the capabilities of an adversary and the desired security guarantees of a scheme.
+ These models articulate notions such as indistinguishability under chosen-plaintext attack (IND-CPA), unforgeability under chosen-message attack (UF-CMA), and forward secrecy. 
+ Security definitions are typically framed using game-based approaches or simulation-based frameworks such as Universal Composability (UC), which ensure that a construction behaves indistinguishably from an ideal functionality under a specified threat model.    </p>  
     <AutoTreeDOM raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-     
+        <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+ 
+     Security proofs within these models take the form of reductions: arguments showing that if an adversary could break the cryptographic scheme, then they could also solve a known hard problem. 
+     These proofs may be tight (quantifying a direct relationship between adversarial advantage and problem hardness) or asymptotic (bounding adversarial success in probabilistic terms). 
+     Proofs also vary by model strength: standard model proofs avoid idealizations, while random oracle model proofs assume ideal hash functions to simplify analysis. </p>  
    <AutoTreeDOM raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
+Security reductions ultimately rest on computational hardness assumptions—beliefs that specific mathematical problems cannot be efficiently solved. 
+Classic assumptions include integer factorization, discrete logarithms, and elliptic curve discrete logarithms. 
+Post-quantum candidates rely on problems like LWE, Ring-LWE, and code-based decoding.
+   The cryptographic community continually evaluates these assumptions based on algorithmic advances and empirical scrutiny. 
+   While these assumptions can seldom be proven absolutely hard, their resilience under decades of analysis anchors the broader trust in cryptographic security.
 
 </section>
 
