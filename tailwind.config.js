@@ -19,7 +19,7 @@ export default {
         surface: '#f4f6fa',         // Very light gray-blue
         'surface-alt': '#fff',      // White for inner cards
         // Node backgrounds and accents
-        'node-bg': '#cbd5e1', // Tailwind slate-300 – strong contrast but still elegant
+        'node-bg': '#b3cce6', // Tailwind slate-300 – strong contrast but still elegant
         'node-border': '#e1e5eb',   // Soft neutral border
         'node-ring': '#4f5d75',     // Desaturated blue-gray for rings/focus
         'node-text': '#23272f',     // Very dark gray, not pure black

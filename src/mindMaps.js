@@ -50,30 +50,8 @@ export const primitives = {
             { id: "vmac", name: "VMAC", nodes: [] },
           ],
         },
-        {
-          id: "drbg",
-          name: "DRBGs",
-          nodes: [
-            { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
-            { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
-            { id: "hmac_drbg", name: "HMAC_DRBG", nodes: [] },
-            { id: "chacha20_drbg", name: "ChaCha20-based DRBG", nodes: [] },
-            { id: "fortuna", name: "Fortuna", nodes: [] },
-            { id: "yarrow", name: "Yarrow", nodes: [] },
-            { id: "dual_ec_drbg", name: "Dual_EC_DRBG", nodes: [] },
-          ],
-        },
-         {
-      id: "kdf",
-      name: "KDFs",
-      nodes: [
-        { id: "pbkdf2", name: "PBKDF2", nodes: [] },
-        { id: "scrypt", name: "scrypt", nodes: [] },
-        { id: "hkdf", name: "HKDF", nodes: [] },
-        { id: "argon2", name: "Argon2", nodes: [] },
-        { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] },
-      ],
-    },
+        
+        
       ],
       
     },
@@ -199,6 +177,37 @@ export const primitives = {
   ],
 },
 {
+  id: "key_der",
+  name: "Randomness and Key Derivation",
+  nodes: [
+{
+          id: "drbg",
+          name: "DRBGs",
+          nodes: [
+            { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
+            { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
+            { id: "hmac_drbg", name: "HMAC_DRBG", nodes: [] },
+            { id: "chacha20_drbg", name: "ChaCha20-based DRBG", nodes: [] },
+            { id: "fortuna", name: "Fortuna", nodes: [] },
+            { id: "yarrow", name: "Yarrow", nodes: [] },
+            { id: "dual_ec_drbg", name: "Dual_EC_DRBG", nodes: [] },
+          ],
+        },
+         {
+      id: "kdf",
+      name: "KDFs",
+      nodes: [
+        { id: "pbkdf2", name: "PBKDF2", nodes: [] },
+        { id: "scrypt", name: "scrypt", nodes: [] },
+        { id: "hkdf", name: "HKDF", nodes: [] },
+        { id: "argon2", name: "Argon2", nodes: [] },
+        { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] },
+      ],
+    },
+
+  ],
+},
+{
   id: "other_primitives",
   name: "Others",
   nodes: [
@@ -269,7 +278,6 @@ export const primitives = {
 
   ],
 };
-
 
 
 
@@ -1905,30 +1913,9 @@ export const ProofModelsAndTechniques = {
 
 export const KeyManagementEntropy = {
   id: "key_management_entropy",
-  name: "Key Management & Entropy",
+  name: "Key Management",
   description: "Generate, protect, and rotate keys using secure randomness and trusted storage.",
   nodes: [
-    {
-      id: "entropy_sources",
-      name: "Entropy Sources",
-      nodes: [
-        { id: "trng", name: "TRNG (True Random Generator)", nodes: [] },
-        { id: "os_entropy", name: "OS Entropy Pools (/dev/random, CryptGenRandom)", nodes: [] },
-        { id: "hardware_rng", name: "Hardware RNGs (e.g., Intel RDRAND, ARM TRNG)", nodes: [] },
-      ],
-    },
-    {
-      id: "csprng_drbg",
-      name: "CSPRNG / DRBG",
-      nodes: [
-        { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
-        { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
-        { id: "hmac_drbg", name: "HMAC_DRBG", nodes: [] },
-        { id: "chacha20_drbg", name: "ChaCha20-DRBG", nodes: [] },
-        { id: "fortuna", name: "Fortuna", nodes: [] },
-        { id: "yarrow", name: "Yarrow", nodes: [] },
-      ],
-    },
     {
       id: "key_wrapping",
       name: "Key-Wrapping Algorithms",

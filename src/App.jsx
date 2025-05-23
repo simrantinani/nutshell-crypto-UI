@@ -170,7 +170,7 @@ At the simplest level, adversaries are modeled as either passive, merely observi
   </p>
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-Threat models further classify adversaries based on their computational resources. Traditional models generally assume adversaries constrained by polynomial-time computation, reflecting realistic computational limitations. Increasingly, cryptographic research addresses scenarios involving quantum-enabled adversaries capable of exploiting quantum computing resources, requiring quantum-resistant cryptographic schemes.
+Threat models further classify adversaries based on their computational resources. Traditional models generally assume adversaries constrained by polynomial-time computation, reflecting realistic computational limitations. Increasingly, cryptographic research addresses scenarios involving quantum-enabled adversaries capable of exploiting quantum computing resources.
   </p>
 </section>
 
@@ -195,15 +195,19 @@ Primitives are instantiated through carefully selected numerical parameters to r
 
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
-     Cryptographic primitives are core mathematical objects or constructions that realize basic security functionalities. Primitives provide rigorously defined behaviors (such as confidentiality, authenticity, or commitment) that can be composed into larger constructions. Their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.     Each primitive is designed under specific assumptions, serves well-defined security goals, and fits into a larger scheme and protocol. 
-     Even seemingly trivial differences in parameterization can render a primitive unsuitable for a particular use case.
+     Cryptographic primitives are core mathematical functions that realize basic security functionalities. Primitives provide rigorously defined behaviors (such as confidentiality, authenticity, or commitment) and can be composed into larger constructions. Their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.     Each primitive is designed under specific assumptions, serves well-defined security goals, and fits into a larger scheme and protocol. 
 
         </p>    
- 
+
+<p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+
+By themselves, primitives are abstract constructions and not directly usable for cryptographic operations. For example, the AES primitive is a function applicable only to messages of the length of its input block size. To be used, primitives must be combined with support mechanisms such as padding schemes, modes of operation, and secure key generation algorithms. They further require concrete instantiation through numerical parameters, which define the specific mathematical structures and security levels.  
+        </p>    
+
+
    <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
 To translate abstract cryptographic constructs into practical, usable implementations, specific numeric parameters must be defined. These include selections of elliptic curves, sizes of finite fields, and choices of group structures. 
-These parameter sets define the real-world cost of attacks and enable interoperability across systems.
-Parameter sets are chosen to meet security thresholds while enabling efficient, standardized deployment across software and hardware systems.
+These parameter sets are chosen to meet security thresholds while enabling interoperable, efficient, standardized deployment across software and hardware systems.
 
 Standardized parameter families facilitate interoperability and simplify deployment across diverse software and hardware environments.
 
@@ -215,9 +219,8 @@ Standardized parameter families facilitate interoperability and simplify deploym
   <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
   <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
   
-    Beyond the core primitives, cryptographic implementations require construction mechanisms and support layers that adapt raw cryptographic operations to real-world usage. 
-    While primitives provide the foundation for cryptographic design, their secure application depends on additional structural layers. 
-    These include modes of operation, padding conventions, authenticated encryption schemes, and encoding formats—each addressing constraints not covered by the primitive in isolation. 
+    Beyond the core primitives, cryptographic implementations require support layers that transform raw cryptographic functions to real-world algorithms. 
+    These support mechanisms include modes of operation, padding conventions, authenticated encryption schemes, key generation and wrapping mechanisms, and encoding formats. Each of these support mechanisms addresses constraints not covered by the primitive in isolation. 
     In practice, much of the system’s robustness depends on how these surrounding mechanisms are configured and composed.  
   
  
@@ -234,13 +237,7 @@ Standardized parameter families facilitate interoperability and simplify deploym
 Authenticated modes such as GCM and CCM integrate encryption and integrity within a single construction. These modes are often preferred due to their performance and ease of use.
   
   </p>
-  <AutoTreeDOM raw={KeyManagementEntropy} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-Cryptographic security presumes that keys are unpredictable, securely generated, and carefully managed. Entropy sources include operating system interfaces, hardware generators, and deterministic constructions like DRBGs. These are typically used to seed cryptographically secure pseudorandom generators.
 
-Key wrapping formats standardize the encrypted storage of symmetric keys, while key storage often relies on hardware-backed modules or secure enclaves. Practical deployments also require support for key rotation, expiration, and revocation, all of which contribute to maintaining system security over time.
-
-  </p>
 
   {/* Padding Schemes */}
   <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
@@ -253,7 +250,7 @@ In public-key encryption and signature schemes, padding adds structure and rando
 The design of a padding method must account for unambiguous removal, resistance to oracle-based attacks, and compatibility with protocol framing.
 
       </p>
- {/* Padding Schemes */}
+ {/* Side Channel Protections */}
   <AutoTreeDOM raw={SideChannelProtections} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
 Security proofs typically model adversaries as computationally bounded but otherwise passive.
@@ -261,21 +258,7 @@ Real cryptographic implementations must also consider threats from side-channel 
 These attacks often bypass theoretical cryptographic assumptions entirely.
 
 Mitigations include constant-time algorithms, masking techniques, and blinding of intermediate values. Some libraries incorporate these defenses directly; in other cases, they must be explicitly applied.  </p>
-  {/* AEAD */}
-  <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    AEAD schemes combine encryption and authentication in a single interface. They provide strong confidentiality and integrity guarantees while supporting associated data—metadata authenticated but not encrypted. AEAD is the modern standard for secure channel protocols and data-at-rest protection.
-  </p>
 
-
-
-  {/* Optional Future Additions (placeholders) */}
-  {/*
-    // Key Wrapping
-    // Random Number Generators (DRBGs)
-    // MACs / Auth Codes
-    // Key Derivation Functions (KDFs)
-  */}
 </section>
 
 
@@ -287,87 +270,152 @@ Mitigations include constant-time algorithms, masking techniques, and blinding o
 <section id="asymmetric" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms</h2>
   <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-    Cryptographic algorithms implement the abstract goals and models described earlier, enabling encryption, authentication, and secure key agreement in practice. This section surveys both symmetric and asymmetric techniques, organized by their functional roles and structural properties.
+
+
+
+Cryptographic algorithms are the mechanisms that instantiate and operationalize abstract security notions like confidentiality and authenticity in real systems. They implement primitive operations like encryption, digital signing, and key agreement using  mathematical structures coming from number theory, algebra, and combinatorics. 
+These algorithms fall broadly into symmetric and asymmetric classes, differing in key structure, efficiency, and threat resilience. 
+Symmetric schemes assume that both parties share a secret key established out-of-band or through some secure prior arrangement.
+On the other hand, asymmetric algorithms make no prior trust assumption between parties and enable secure initialization in open networks.
+These enable the establishment of shared keys for symmetric encryption, direct asymmetric encryption of messages, and verification of signatures without a priori access to shared secret material. The security rests on problems presumed hard to reverse, such as factoring or lattice decoding.
   </p>
 
   {/* Asymmetric Encryption / KEM */}
   <AutoTreeDOM raw={asymmetric} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Asymmetric encryption schemes use key pairs to enable secure communication without prior secret sharing. Key encapsulation mechanisms (KEMs) further streamline this process, especially in hybrid cryptosystems. Classical methods like RSA coexist with quantum-resistant alternatives, including lattice- and code-based constructions.
+  
+  Asymmetric encryption schemes use key pairs to enable secure communication between parties who have never interacted before. 
+  These schemes rely on mathematically linked key pairs: a public key, distributed openly, and a private key, kept secret. 
+  While anyone can encrypt messages using the public key, only the holder of the private key can decrypt them.
+  
+  In practice, most systems use asymmetric encryption not to encrypt large messages directly, but rather to securely trasnport or establish symmetric keys. 
+ A key encapsulation mechanism (KEM) wraps a freshly generated symmetric key in an asymmetric envelope, allowing efficient and secure trasnport to another party.
+ Similarly, key exchange algorithms allow for the establishment of a shared secret between two parties, even in the presence of an eavesdropper.
+
   </p>
 
   {/* Key Exchange */}
   <AutoTreeDOM raw={KeyExchange} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Key exchange protocols establish shared secrets over untrusted networks. Traditional schemes rely on Diffie–Hellman over finite fields or elliptic curves, while post-quantum candidates explore isogeny graphs and lattice assumptions. These protocols are foundational to TLS, VPNs, and secure messaging systems.
+  Key exchange algorithms allow two parties to establish a shared secret over an untrusted channel, without prior coordination or shared credentials. 
+  Unlike encryption and KEM schemes, where the sender uses the recipient’s public key, key exchange is a mutual negotiation, where both sides contribute ephemeral randomness to derive a common secret key.
+ The classical foundation lies in the Diffie–Hellman family, which operates in cyclic groups derived from finite fields (FFDHE) or elliptic curves (ECDHE).
+ These protocols offer forward secrecy when ephemeral keys are used: compromise of long-term keys does not retroactively expose past session data.
+ 
+ Beyond the hardness of underlying mathematical problems, key exchange algorithms must be resistant to man-in-the-middle attacks, support authentication, and ensure that both parties influence the final key. 
+ These requirements are often met through integration with digital signatures, certificates, or pre-shared keys.
   </p>
 
   {/* Signatures */}
   <AutoTreeDOM raw={signatures} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Digital signature schemes authenticate messages and verify origin and integrity. Classical techniques (e.g., RSA-PSS, ECDSA) remain dominant in many standards, while post-quantum alternatives—including lattice- and hash-based designs—are emerging as credible successors in the face of quantum threat models.
+  
+  Digital signatures provide verifiable cryptographic proofs of authenticity and integrity of messages.
+  They allow a sender to generate a unique tag derived from the message and their private key, which can be publicly verified using the corresponding public key. 
+  This guarantees that the message originated from the legitimate source and has not been altered in transit.
+Signatures operate asymmetrically—anyone can verify a signature using the public key, but only the holder of the private key can produce it.
+Signature schemes are embedded in the trust architecture of the internet: from software update mechanisms and certificate chains to digital contracts and legal authentication. 
+Classical techniques (e.g., RSA-PSS, ECDSA) remain dominant in many standards, while post-quantum alternatives,including lattice- and hash-based designs, are emerging as credible successors in the face of quantum threat models.
   </p>
 
   {/* Symmetric Algorithms */}
   <AutoTreeDOM raw={SymmetricAlgorithms} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Symmetric cryptography underpins high-speed encryption and authentication in most real-time systems. Algorithms are often derived from block ciphers (e.g., AES) or lightweight constructions tailored for constrained environments. Their security depends on confidentiality, indistinguishability, and resistance to side-channel leakage.
+ Symmetric cryptography forms the backbone of most practical cryptographic systems, offering high-speed, low-latency operations essential for real-time encryption and authentication. 
+  Symmetric cryptography relies on a shared secret key known to both communicating parties, for both encryption and message authentication. 
+The simplicity of this setup affords significant performance advantages over asymmetric alternatives, particularly in bandwidth- or computation-sensitive contexts.
+ </p>
+   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+
+As described above, block ciphers are symmetric primitives that define deterministic, reversible transformations: fixed-size blocks of plaintext are mapped to ciphertext under transformations using a secret key.
+When paired with suitable modes of operation, block ciphers transform from basic primitives to 
+complete cryptographic algorithms that can securely encrypt data of arbitrary length.
+
+The Advanced Encryption Standard (AES), with its 128-bit block size and variable key lengths, is the most widely deployed example. 
+AES supports key sizes of 128, 192, and 256 bits, and can be used with many different modes of operation.
   </p>
 
   {/* Block Ciphers */}
   <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    Block ciphers are fixed-size, keyed permutations forming the backbone of symmetric cryptography. Widely deployed standards like AES and Camellia coexist with regional and lightweight variants. Design goals include confusion, diffusion, and resistance to known cryptanalytic attacks.
-  </p>
+Security of a block cipher rests on resisting a range of attacks: linear and differential cryptanalysis, related-key attacks, biclique methods, and more recently, side-channel leakage in physical implementations. 
+Achieving strong diffusion and nonlinearity is critical, as is rigorous vetting of key schedules and round functions.   </p>
 
   {/* Stream Ciphers */}
   <AutoTreeDOM raw={StreamCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-    Stream ciphers generate keystreams used to encrypt data bitwise or bytewise. Efficient and often suitable for constrained devices, they include modern constructions like ChaCha20 and legacy systems like RC4. Security depends on keystream unpredictability and synchronization guarantees.
-  </p>
+Stream ciphers encrypt data by generating a pseudorandom keystream that is combined with plaintext via XOR operations, typically one bit or byte at a time. Unlike block ciphers, which operate on fixed-size chunks, stream ciphers are designed for continuous, sequential processing.
+ChaCha20, a modern stream cipher with strong diffusion and resistance to timing attacks, has largely supplanted older, vulnerable designs like RC4.
+The security of stream ciphers relies on the unpredictability of the keystream and the uniqueness of the nonce or initialization vector; reusing keystreams can lead to catastrophic leakage.
+
+Stream ciphers can be broadly categorized into synchronous and self-synchronizing types. Synchronous ciphers, such as ChaCha20 or Salsa20, produce keystreams independent of the plaintext or ciphertext, requiring strict synchronization between sender and receiver. 
+In contrast, self-synchronizing ciphers (like cipher feedback mode, CFB) adjust based on previous ciphertext blocks, offering resilience to certain transmission errors. 
+Internally, many stream ciphers rely on structures like linear-feedback shift registers (LFSRs), nonlinear functions, or ARX (add-rotate-xor) constructions to ensure diffusion and nonlinearity.
+
+ </p>
 </section>
 
-
+ {/* AEAD */}
+  <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+    
+  Authenticated Encryption with Associated Data (AEAD) is a modern cryptographic abstraction that integrates confidentiality and integrity into a single operation. 
+  
+  Block and stream ciphers only provide confidentiality—they conceal the content of messages but do not protect against tampering. 
+  If an adversary alters a ciphertext encrypted using a plain block or stream cipher, the result may be accepted as valid, leading to incorrect or maliciously modified outputs.
+  Traditional designs often required pairing encryption with separate message authentication codes (MACs). However, such composed primitives have proven to be highly prone to implementation errors. 
+   </p> <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+  AEAD addresses the separation between encrypting a message and verifying its authenticity.
+  AEAD schemes produce both a ciphertext and a tag (or MAC), which must verify correctly during decryption; otherwise, the output is rejected entirely.
+  They also support associated data, information (like headers and metadata) that needs to stay visible to intermediate systems (like network routers), but must still be authenticated to detect tampering.
+  The output tag of the AEAD algorithm represents a cryptographic checksum over both the ciphertext and the plaintext associated data. 
+    </p>
    <hr className="my-8 border-t border-black-300" />
 
 
-{/* Protocols */}
+{/* Protocols and Encodings*/}
 <section id="protocols" className="mb-12">
-  <h2 className="text-2xl font-bold mb-4">Protocols</h2>
+  <h2 className="text-2xl font-bold mb-4">Protocols and Encoding</h2>
 
+  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
+A protocol is a set of rules that defines how entities communicate within a system, turning a series of actions into a predictable, interoperable process. 
+This can mean how web browsers retrieve pages (HTTP), how devices exchange packets (IP), or how email gets delivered (SMTP).
+Cryptographic protocols are structured procedures combining cryptographic operations, state transitions, and error handling, 
+which must remain coherent even when exposed to tampering, replay, or delay.
+
+Equally important as the message flow is the encoding, which defines how abstract data like keys, counters, signatures is represented in bytes. 
+Encoding formats like ASN.1, DER, CBOR, and TLS record layers serve to serialize cryptographic state into transportable structures, ensuring consistency across platforms and implementations. 
+ </p>
   <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
 
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Cryptographic protocols orchestrate the interaction of primitives into end-to-end secure systems. They define how entities exchange messages, verify identities, agree on keys, or establish trust—often under adversarial conditions. From transport-layer security (e.g., TLS, SSH) to identity systems (OAuth, OpenID) and blockchain frameworks, protocols embody the operational logic of secure communication.
+    
+Cryptographic protocols orchestrate the interaction of primitives into secure systems by defining concrete message flows, encoding requirements, and negotiation and upgrade logic.  
+They define how entities exchange messages, verify identities, agree on keys, or establish trust under adversarial conditions. 
+    The correctness and security of a protocol depend not only on the individual strength of its components, but also on their composition. 
+    As real-world demands grow to include privacy, deniability, and forward secrecy, protocol design has become a major domain of modern cryptographic research.
+  To mitigate protocol-level vulnerabilities and risks, modern protocol design is increasingly grounded in formal analysis. 
   </p>
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    The correctness and security of a protocol depend not only on the individual strength of its components, but also on their composition. Formal analysis—frequently in the Universal Composability (UC) framework or game-based models—seeks to uncover flaws in sequencing, negotiation, or assumptions. As real-world demands grow to include privacy, deniability, and forward secrecy, protocol design has become a major domain of modern cryptographic research.
-  </p>
+Widely deployed cryptographic protocols include TLS for secure web traffic, SSH for authenticated remote access, and the Signal Protocol for end-to-end encrypted messaging. 
+At the infrastructure layer, VPNs use IPsec or WireGuard to secure traffic across untrusted networks.
+Identity systems rely on OAuth 2.0 and OpenID Connect to delegate access securely across domains. These protocols integrate cryptographic primitives into structured message flows designed to resist real-world threats.  
+Blockchain protocols like Bitcoin and Ethereum embed cryptographic consensus and digital signatures to enable decentralized trust. </p>
 </section>
   {/* Encoding Formats */}
   <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-<p className="mt-2 text-base text-gray-700 dark:text-gray-300"> Every protocol relies on a well-defined grammar for the objects it transmits. <strong>Encoding formats</strong>—DER and PEM for X.509 certificates, CBOR and COSE for IoT payloads, JSON-based JOSE for web tokens—determine how keys, signatures, and handshake messages are serialised, length-delimited, and authenticated on the wire. A sound encoding not only guarantees unambiguous parsing across heterogeneous stacks; it also constrains adversarial input, closing entire classes of decoding and substitution attacks. Mastery of these formats is therefore as indispensable to protocol engineers as the underlying cryptographic algorithms themselves. </p>
-  {/* ── Trust Premises ───────────────────────────────────────────── */}
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    No protocol is entirely self-sufficient; each inherits an initial <em>root of trust</em>—a certificate
-    authority, a pre-shared secret, a common reference string, or an authenticated out-of-band channel.
-    Identifying these premises is indispensable: they delimit the threat model and mark the boundary
-    beyond which the protocol’s guarantees no longer apply.
+ Every protocol relies on a well-defined grammar for the objects it transmits. This grammar is captured by a corresponding encoding scheme.
+ Cryptographic algorithms operate on structured data like bitstrings, integers, and group elements.
+In practical systems, these entities must be serialized into byte-level formats for storage, transmission, and interoperation.
+ Raw keys, ciphertexts, or certificates must therefore be represented in formats that are portable, unambiguous, and compatible with diverse software and transport layers.
+ Encoding schemes serve as the interface layer between cryptographic constructs and the environments in which they operate. 
   </p>
-
-  {/* ── Post-Quantum Hybrid Note (optional but timely) ───────────── */}
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Standards bodies are converging on <em>hybrid post-quantum profiles</em> (e.g., PQ-TLS, PQ-Noise)
-    that combine classical key exchange with lattice- or code-based algorithms.  Such hybrids offer
-    continuity of security across the transition to quantum-capable adversaries.
-  </p>
-
-  {/* ── Pointer to formal analysis section ───────────────────────── */}
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    A comprehensive treatment of trust models, composability, and reduction proofs appears in&nbsp;
-    <a href="#under-the-hood" className="text-primary underline">
-      Under&nbsp;the&nbsp;Hood
-    </a>.
+   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
+ For example, Base64 encoding, for instance, transforms binary data into ASCII strings—ensuring safe transmission over protocols that are text-based or whitespace-sensitive. 
+ Standard encodings such as DER (Distinguished Encoding Rules) or PEM are used for public key formats and certificates to enforce deterministic and interoperable representations
+Encoding also interacts with padding, randomness, and structural markers that may be required by cryptographic schemes. 
+In RSA encryption, for instance, standards like PKCS#1 v1.5 and OAEP define specific byte-level layouts for plaintexts, incorporating padding, hashes, and length fields in ways that are essential to resisting adaptive chosen-ciphertext attacks.
   </p>
 
 
@@ -421,6 +469,14 @@ At the heart of cryptographic design lie mathematical structures such as finite 
   Security proofs often reduce cryptographic security to well-studied computational problems believed to be intractable. These hardness assumptions—ranging from integer factorization to lattice problems—form the conjectural foundation upon which modern cryptographic confidence rests.
 
 </section>
+
+  <AutoTreeDOM raw={KeyManagementEntropy} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
+Cryptographic security presumes that keys are unpredictable, securely generated, and carefully managed. Entropy sources include operating system interfaces, hardware generators, and deterministic constructions like DRBGs. These are typically used to seed cryptographically secure pseudorandom generators.
+
+Key wrapping formats standardize the encrypted storage of symmetric keys, while key storage often relies on hardware-backed modules or secure enclaves. Practical deployments also require support for key rotation, expiration, and revocation, all of which contribute to maintaining system security over time.
+
+  </p>
   </div>
 
 </main>
