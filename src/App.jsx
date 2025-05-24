@@ -234,9 +234,16 @@ const maps = [
   />
   <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 to-[#1e293b]/50 z-10" />
 <div className="relative z-20 px-8 py-12 flex justify-between items-start">
-  <h1 className="text-5xl font-extrabold tracking-tight text-white font-heading drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
-    Cryptography in a Nutshell
-  </h1>
+        {/* Title + Subtitle container */}
+      <div>
+        <h1 className="text-5xl font-extrabold tracking-tight text-white font-heading drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
+          Cryptography in a Nutshell
+        </h1>
+        <p className="text-xl text-white font-medium font-heading mt-5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
+          Digestible Cryptography + Go-To Cheat Sheets
+        </p>
+      </div>
+
   <button
     onClick={() => setDarkMode(!darkMode)}
     className="p-2 rounded-full bg-muted dark:bg-gray-700 hover:bg-primary/20 dark:hover:bg-primary-dark/20 transition shadow-md"
@@ -249,8 +256,8 @@ const maps = [
     )}
   </button>
 </div>
-
 </div>
+
 </header>
 
   {cheatSheetNode && (
