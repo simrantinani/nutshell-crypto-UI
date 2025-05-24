@@ -277,8 +277,9 @@ const maps = [
   <section className="mb-10">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-Cryptography comprises a layered system of concepts, constructions, and standards. Its design involves components from multiple disciplines, including algebra, complexity theory, information theory, and protocol engineering. These components are not interchangeable; rather, they serve distinct purposes in a secure system. Understanding how these parts relate—what they assume, what they provide, and what depends on them—is essential to applying cryptography correctly.
-The structure presented here organizes cryptographic mechanisms into conceptual layers. Each layer addresses a different stage in the transformation from abstract security goals to concrete, usable tools.    </p>
+Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models. These mechanisms are not interchangeable components; rather, they form a dependency hierarchy, where the strength and applicability of higher-level protocols depend on the correctness of lower-level primitives and assumptions.
+
+This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level—from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.   </p>
   </section>
 <div className="h-px bg-border my-12" />
 
