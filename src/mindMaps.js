@@ -513,128 +513,283 @@ export const signatures = {
     },
   ],
 };
-
-
 export const modes = {
   id: "modes_of_operation",
-  name: "Modes of Operation ",
+  name: "Modes of Operation",
+  description: "Canonical modes for applying block ciphers: confidentiality-only, authenticated encryption, tweakable, and experimental.",
   nodes: [
+    /*──────────────────────────── 1. CONFIDENTIALITY-ONLY MODES ─────────────────────────*/
     {
-      id: "basic_block_modes",
-      name: "Basic Block Modes",
+      id: "confidentiality_only",
+      name: "Basic Confidentiality",
+      description: "Classical block cipher modes without built-in authentication.",
       nodes: [
-        { id: "ecb", name: "ECB", nodes: [] },
-        { id: "cbc", name: "CBC", nodes: [] },
-        { id: "pcbc", name: "PCBC", nodes: [] },
-        { id: "cfb", name: "CFB", nodes: [] },
-        { id: "ofb", name: "OFB", nodes: [] },
-      ],
+        { id: "ecb", name: "ECB", description: "Electronic Codebook – deterministic, not semantically secure.", status: "legacy", nodes: [] },
+        { id: "cbc", name: "CBC", description: "Cipher Block Chaining – requires unpredictable IV; malleable.", status: "legacy", nodes: [] },
+        { id: "pcbc", name: "PCBC", description: "Propagating CBC – obsolete variant of CBC with added error propagation.", status: "legacy", nodes: [] },
+        { id: "cfb", name: "CFB", description: "Cipher Feedback – turns block cipher into self-synchronizing stream cipher.", status: "legacy", nodes: [] },
+        { id: "ofb", name: "OFB", description: "Output Feedback – converts block cipher into synchronous stream cipher.", status: "legacy", nodes: [] },
+        { id: "ctr", name: "CTR", description: "Counter Mode – parallelizable stream-mode; requires unique nonce.", status: "recommended", nodes: [] }
+      ]
     },
+
+    /*──────────────────────────── 2. AUTHENTICATED ENCRYPTION MODES ─────────────────────*/
     {
-      id: "stream_like",
-      name: "Stream-like Modes",
+      id: "authenticated_encryption",
+      name: "Authenticated Encryption (AEAD)",
+      description: "Encryption modes that combine confidentiality and integrity.",
       nodes: [
-        { id: "ctr", name: "CTR", nodes: [] },
-      ],
+        { id: "gcm", name: "GCM", description: "Galois/Counter Mode – widely used AEAD mode; efficient, parallelizable.", status: "recommended", nodes: [] },
+        { id: "ccm", name: "CCM", description: "Counter with CBC-MAC – NIST AEAD mode for constrained devices.", status: "recommended", nodes: [] },
+        { id: "eax", name: "EAX", description: "Encrypt-then-authenticate AEAD mode; nonce misuse-resistant.", status: "recommended", nodes: [] },
+        { id: "cwc", name: "CWC", description: "Carter-Wegman + Counter Mode – AEAD similar to GCM but less common.", status: "legacy", nodes: [] },
+        { id: "ocb", name: "OCB", description: "Offset Codebook Mode – efficient AEAD, but patented.", status: "patented", nodes: [] },
+        { id: "aez", name: "AEZ", description: "Authenticated Encryption with Associated Data – flexible but complex.", status: "research", nodes: [] }
+      ]
     },
+
+    /*──────────────────────────── 3. DETERMINISTIC AEAD MODES ───────────────────────────*/
     {
-      id: "aead",
-      name: "AEAD Modes",
+      id: "deterministic_aead",
+      name: "Deterministic AEAD",
+      description: "Nonce misuse-resistant AEAD (SIV-style construction).",
       nodes: [
-        { id: "gcm", name: "GCM ", nodes: [] },
-        { id: "ccm", name: "CCM", nodes: [] },
-        { id: "eax", name: "EAX", nodes: [] },
-        { id: "cwc", name: "CWC", nodes: [] },
-        { id: "ocb", name: "OCB ", nodes: [] },
-        { id: "aez", name: "AEZ", nodes: [] },
-      ],
+        { id: "siv", name: "SIV", description: "Synthetic IV – AEAD secure under nonce reuse.", status: "recommended", nodes: [] },
+        { id: "gcm_siv", name: "GCM-SIV", description: "Deterministic GCM variant with SIV-style nonce-reuse safety.", status: "recommended", nodes: [] },
+        { id: "hs1_siv", name: "HS1-SIV", description: "High-speed SIV AEAD using Poly1305 & universal hashing.", status: "research", nodes: [] }
+      ]
     },
+
+    /*──────────────────────────── 4. TWEAKABLE MODES ─────────────────────────────────────*/
     {
-      id: "siv_based",
-      name: "SIV-Based AEAD Modes",
+      id: "tweakable_encryption",
+      name: "Tweakable",
+      description: "Modes designed to support tweaks – used in disk and format-preserving encryption.",
       nodes: [
-        { id: "siv", name: "SIV", nodes: [] },
-        { id: "gcm_siv", name: "GCM-SIV", nodes: [] },
-        { id: "hs1_siv", name: "HS1-SIV", nodes: [] },
-      ],
+        { id: "xts", name: "XTS", description: "XEX-based Tweakable Block Cipher with ciphertext stealing – NIST-approved for disk encryption.", status: "recommended", nodes: [] },
+        { id: "lrw", name: "LRW", description: "Liskov-Rivest-Wagner tweakable mode – precursor to XTS.", status: "legacy", nodes: [] },
+        { id: "xex", name: "XEX", description: "XOR-Encrypt-XOR core tweakable construction; theoretical basis for XTS.", status: "research", nodes: [] }
+      ]
     },
+
+    /*──────────────────────────── 5. SPONGE / PERMUTATION AEAD ─────────────────────────*/
     {
-      id: "tweakable_modes",
-      name: "Tweakable Modes",
+      id: "sponge_based_aead",
+      name: "Sponge-Based AEAD",
+      description: "Lightweight AEAD schemes built on sponge or permutation constructions.",
       nodes: [
-        { id: "xts", name: "XTS", nodes: [] },
-      ],
+        { id: "ascon_128a", name: "Ascon-128a", description: "NIST standard lightweight AEAD based on sponge construction.", status: "recommended", nodes: [] },
+        { id: "xoodyak", name: "Xoodyak AEAD", description: "Sponge-based AEAD with low memory footprint.", status: "recommended", nodes: [] },
+        { id: "drygascon", name: "DryGASCON", description: "Sponge AEAD with strong side-channel resistance.", status: "research", nodes: [] }
+      ]
     },
+
+    /*──────────────────────────── 6. EXPERIMENTAL / PATENTED MODES ─────────────────────*/
     {
       id: "experimental_misc",
-      name: "Legacy / Experimental",
+      name: "Experimental",
+      description: "Modes that are patented, experimental, or no longer recommended.",
       nodes: [
-        { id: "hbsh", name: "HBSH", nodes: [] },
-      ],
-    },
-  ],
+        { id: "hbsh", name: "HBSH", description: "Hash-then-block cipher hybrid; experimental wide-block construction.", status: "research", nodes: [] }
+      ]
+    }
+  ]
 };
-
 
 export const PaddingSchemes = {
   id: "padding_schemes",
   name: "Padding Schemes",
+  description:
+    "Padding and encoding formats used in block ciphers, public-key cryptography, signatures, and MACs.",
   nodes: [
+    /*──────────────── 2.1  SYMMETRIC BLOCK-CIPHER PADDING ───────────────*/
     {
       id: "block_cipher_padding",
-      name: "Block Cipher Padding",
+      name: "Block-Cipher Padding",
+      description: "Schemes that extend plaintext to an integral block size.",
       nodes: [
-        { id: "pkcs7", name: "PKCS#7", nodes: [] },
-        { id: "iso10126", name: "ISO/IEC 10126", nodes: [] },
-        { id: "ansix923", name: "ANSI X.923", nodes: [] },
-        { id: "zero_padding", name: "Zero Padding", nodes: [] },
-        { id: "bit_padding", name: "Bit Padding (1 followed by 0s)", nodes: [] },
-      ],
+        {
+          id: "pkcs7",
+          name: "PKCS#7",
+          description: "Appends *n* bytes, each of value *n* (1-to-blockSize).",
+          spec: "RFC 5652 §6.3",
+          nodes: []
+        },
+        {
+          id: "pkcs5",
+          name: "PKCS#5",
+          description: "Historical 8-byte-block subset of PKCS#7.",
+          spec: "RFC 8018 §6.2",
+          nodes: []
+        },
+        {
+          id: "ansi_x923",
+          name: "ANSI X.923",
+          description: "Zero bytes + single length byte at the end.",
+          spec: "ANSI X9.23-1998 §6.3.3",
+          nodes: []
+        },
+        {
+          id: "iso10126",
+          name: "ISO/IEC 10126",
+          description: "Random bytes + final length byte (withdrawn).",
+          spec: "ISO/IEC 10126-2:1990",
+          nodes: []
+        },
+        {
+          id: "iso_7816_4",
+          name: "Bit Padding",
+          description: "0x80 byte followed by zeros.",
+          spec: "ISO/IEC 7816-4 §5.2.2",
+          nodes: []
+        },
+        {
+          id: "zero_padding",
+          name: "Zero Padding",
+          description: "Pads with 0x00 until block boundary (unsafe w/merkleised data).",
+          nodes: []
+        },
+        {
+          id: "tbc_padding",
+          name: "TBC",
+          description: "Pads with 0x00 or 0xFF depending on last plaintext bit.",
+          spec: "ISO/IEC 10116 §5.1",
+          nodes: []
+        }
+      ]
     },
+
+    /*──────────────── 2.2  PUBLIC-KEY ENCRYPTION PADDING (RSA/ECIES) ─────*/
     {
-      id: "asymmetric_padding",
-      name: "Public-Key Padding",
+      id: "public_key_padding",
+      name: "Public-Key Encryption Padding",
+      description: "Encodings that make RSA/ECIES plaintexts semantically secure.",
       nodes: [
-        { id: "pkcs1_v15", name: "PKCS#1 v1.5 (Encryption)", nodes: [] },
-        { id: "pkcs1_v15_sig", name: "PKCS#1 v1.5 (Signature)", nodes: [] },
-        { id: "pss", name: "RSA-PSS", nodes: [] },
-      ],
+        {
+          id: "pkcs1_v15_enc",
+          name: "PKCS#1 v1.5 (Encryption)",
+          description: "Fixed-format padding used in early TLS; vulnerable to Bleichenbacher oracle if not checked carefully.",
+          spec: "RFC 8017 §7.2",
+          nodes: []
+        },
+        {
+          id: "oaep_family",
+          name: "OAEP Family",
+          description: "Optimal Asymmetric Encryption Padding variants.",
+          spec: "RFC 8017 §7.1",
+          nodes: [
+            {
+              id: "oaep_sha1",
+              name: "OAEP (SHA-1)",
+              description: "Original OAEP with SHA-1.",
+              nodes: []
+            },
+            {
+              id: "oaep_sha256",
+              name: "OAEP (SHA-256)",
+              description: "OAEP using SHA-256 + MGF1.",
+              nodes: []
+            }
+          ]
+        }
+      ]
     },
+
+    /*──────────────── 2.3  DIGITAL-SIGNATURE PADDING ────────────────────*/
     {
-      id: "probabilistic_padding",
-      name: "Probabilistic / OAEP-based",
+      id: "signature_padding",
+      name: "Signature Padding / Encodings",
+      description: "Structures hashed-then-signed by RSA or mapped into ECDSA.",
       nodes: [
-        { id: "oaep", name: "RSA-OAEP", nodes: [] },
-        { id: "rsa_oaep_sha256", name: "RSA-OAEP with SHA-256", nodes: [] },
-        { id: "rsa_oaep_sha3", name: "RSA-OAEP with SHA-3", nodes: [] },
-      ],
+        {
+          id: "emsa_family",
+          name: "EMSA Family",
+          description: "Encoding methods for RSA signatures.",
+          nodes: [
+            {
+              id: "emsa_pkcs1_v15",
+              name: "EMSA-PKCS1-v1_5",
+              description: "Digest-info ASN.1 wrapped in deterministic padding.",
+              spec: "RFC 8017 §9.2",
+              nodes: []
+            },
+            {
+              id: "emsa_pss",
+              name: "EMSA-PSS",
+              description: "Probabilistic Signature Scheme with salt & MGF1.",
+              spec: "RFC 8017 §9.1",
+              nodes: []
+            }
+          ]
+        },
+        {
+          id: "ecdsa_encodings",
+          name: "ECDSA Encodings",
+          description: "Output formats for elliptic curve digital signatures.",
+          nodes: [
+            {
+              id: "ecdsa_der",
+              name: "ECDSA (DER)",
+              description: "ASN.1 SEQUENCE of r‖s (default in FIPS 186-5).",
+              spec: "FIPS 186-5 §5.6.1",
+              nodes: []
+            },
+            {
+              id: "ecdsa_raw",
+              name: "ECDSA (IEEE-P1363 Raw)",
+              description: "Plain concatenation r‖s, fixed-width.",
+              spec: "IEEE P1363-2000 §5.2.3",
+              nodes: []
+            }
+          ]
+        }
+      ]
     },
+
+    /*──────────────── 2.4  MAC & HASH-FUNCTION PADDING ───────────────────*/
     {
-      id: "deterministic_hash_padding",
-      name: "Deterministic / Hash-based",
+      id: "mac_hash_padding",
+      name: "MAC / Hash Padding",
+      description: "Padding rules built into MAC modes and hash constructions.",
       nodes: [
-        { id: "emsa_pkcs1_v15", name: "EMSA-PKCS1-v1_5", nodes: [] },
-        { id: "emsa_pss", name: "EMSA-PSS", nodes: [] },
-      ],
-    },
-    {
-      id: "auth_padding",
-      name: "Message Authentication Padding",
-      nodes: [
-        { id: "iso9797_1_pad1", name: "ISO/IEC 9797-1 Padding Method 1", nodes: [] },
-        { id: "iso9797_1_pad2", name: "ISO/IEC 9797-1 Padding Method 2", nodes: [] },
-        { id: "cmac_padding", name: "CMAC Padding", nodes: [] },
-      ],
-    },
-    {
-      id: "misc_legacy",
-      name: "Legacy / Non-standard",
-      nodes: [
-        { id: "tls_mac_pad", name: "TLS MAC Padding", nodes: [] },
-        { id: "ssh_padding", name: "SSH Binary Packet Padding", nodes: [] },
-      ],
-    },
-  ],
+        {
+          id: "iso9797_method1",
+          name: "ISO 9797-1 Method 1",
+          description: "No padding (message length must be multiple of block).",
+          spec: "ISO/IEC 9797-1:2011 §5.2.1",
+          nodes: []
+        },
+        {
+          id: "iso9797_method2",
+          name: "ISO 9797-1 Method 2",
+          description: "Single 0x80 byte then zeros (like ISO 7816-4).",
+          spec: "ISO/IEC 9797-1:2011 §5.2.2",
+          nodes: []
+        },
+        {
+          id: "iso9797_method3",
+          name: "ISO 9797-1 Method 3",
+          description: "Like Method 2, but final block XORed with 0xFF mask.",
+          spec: "ISO/IEC 9797-1:2011 §5.2.3",
+          nodes: []
+        },
+        {
+          id: "merkle_damgard",
+          name: "Merkle–Damgård Padding",
+          description: "0x80 + zeros + 64-bit length; foundation of HMAC with SHA-1/2.",
+          spec: "FIPS 180-4 §5.1.1",
+          nodes: []
+        },
+        {
+          id: "pad101",
+          name: "pad10*1 (Keccak)",
+          description: "Domain-separation padding for sponge family (SHA-3, KMAC).",
+          spec: "FIPS 202 §5.1",
+          nodes: []
+        }
+      ]
+    }
+  ]
 };
 
 
@@ -643,122 +798,173 @@ export const BlockCiphers = {
   name: "Block Ciphers",
   nodes: [
     {
-      id: "standardized",
-      name: "Standardized / Widely Deployed",
+      id: "aes",
+      name: "AES-based",
       nodes: [
-        { id: "aes", name: "AES (Rijndael)", nodes: [] },
-        { id: "camellia", name: "Camellia", nodes: [] },
-        { id: "aria", name: "ARIA", nodes: [] },
-        { id: "serpent", name: "Serpent", nodes: [] },
-        { id: "twofish", name: "Twofish", nodes: [] },
+        { id: "aes_gcm", name: "AES-GCM", nodes: [] },
+        { id: "aes_gcm_siv", name: "AES-GCM-SIV", nodes: [] },
+        { id: "aes_ccm", name: "AES-CCM", nodes: [] },
+        { id: "aes_ctr", name: "AES-CTR", nodes: [] },
+        { id: "aes_cbc", name: "AES-CBC", nodes: [] },
+        { id: "aes_ecb", name: "AES-ECB", nodes: [] },
+        { id: "aes_xts", name: "AES-XTS", nodes: [] },
+        { id: "aes_ocb", name: "AES-OCB", nodes: [] },
+        { id: "aes_cfb", name: "AES-CFB", nodes: [] },
+        { id: "aes_ofb", name: "AES-OFB", nodes: [] },
+        { id: "aes_siv", name: "AES-SIV", nodes: [] },
+        { id: "aes_eax", name: "AES-EAX", nodes: [] },
+      ],
+    },
+    {
+      id: "camellia",
+      name: "Camellia-based",
+      nodes: [
+        { id: "camellia_ctr", name: "Camellia-CTR", nodes: [] },
+        { id: "camellia_cbc", name: "Camellia-CBC", nodes: [] },
+      ],
+    },
+    {
+      id: "aria",
+      name: "ARIA-based",
+      nodes: [
+        { id: "aria_ccm", name: "ARIA-CCM", nodes: [] },
+        { id: "aria_gcm", name: "ARIA-GCM", nodes: [] },
+        { id: "aria_eax", name: "ARIA-EAX", nodes: [] },
       ],
     },
     {
       id: "lightweight",
-      name: "Lightweight Block Ciphers",
+      name: "Lightweight",
       nodes: [
-        { id: "present", name: "PRESENT", nodes: [] },
-        { id: "gift", name: "GIFT", nodes: [] },
-        { id: "led", name: "LED", nodes: [] },
-        { id: "prince", name: "PRINCE", nodes: [] },
-        { id: "simeck", name: "SIM-ECK", nodes: [] },
-        { id: "simon", name: "SIMON", nodes: [] },
-        { id: "speck", name: "SPECK", nodes: [] },
-        { id: "klein", name: "KLEIN", nodes: [] },
+        { id: "present_ctr", name: "PRESENT-CTR", nodes: [] },
+        { id: "gift_cbc", name: "GIFT-CBC", nodes: [] },
+        { id: "prince_eax", name: "PRINCE-EAX", nodes: [] },
+        { id: "simeck_ofb", name: "Simeck-OFB", nodes: [] },
+        { id: "skinny_siv", name: "SKINNY-SIV", nodes: [] },
+        { id: "lblock_ctr", name: "LBlock-CTR", nodes: [] },
+      ],
+    },
+    {
+      id: "modern_others",
+      name: "Modern Others",
+      nodes: [
+        { id: "sm4", name: "SM4", nodes: [] },
+        { id: "seed", name: "SEED", nodes: [] },
+        { id: "clefia", name: "CLEFIA", nodes: [] },
+        { id: "lea", name: "LEA", nodes: [] },
+        { id: "kuznyechik", name: "Kuznyechik (GOST)", nodes: [] },
+        { id: "twofish", name: "Twofish", nodes: [] },
+        { id: "serpent", name: "Serpent", nodes: [] },
+        { id: "threefish", name: "Threefish", nodes: [] },
+        { id: "rc6", name: "RC6", nodes: [] },
+        { id: "cast256", name: "CAST-256", nodes: [] },
+        { id: "mars", name: "MARS", nodes: [] },
+        { id: "noekeon", name: "NOEKEON", nodes: [] },
+        { id: "anubis", name: "Anubis", nodes: [] },
+        { id: "khazad", name: "Khazad", nodes: [] },
       ],
     },
     {
       id: "legacy",
-      name: "Legacy / Historic",
+      name: "Legacy",
       nodes: [
         { id: "des", name: "DES", nodes: [] },
-        { id: "3des", name: "3DES / Triple DES", nodes: [] },
+        { id: "3des", name: "3DES", nodes: [] },
         { id: "blowfish", name: "Blowfish", nodes: [] },
-        { id: "cast5", name: "CAST-128 (CAST5)", nodes: [] },
         { id: "idea", name: "IDEA", nodes: [] },
+        { id: "cast128", name: "CAST-128", nodes: [] },
         { id: "rc5", name: "RC5", nodes: [] },
-        { id: "rc6", name: "RC6", nodes: [] },
-        { id: "mmb", name: "MMB", nodes: [] },
+        { id: "tea", name: "TEA", nodes: [] },
+        { id: "xtea", name: "XTEA", nodes: [] },
+        { id: "misty1", name: "MISTY1", nodes: [] },
+        { id: "kasumi", name: "KASUMI", nodes: [] },
       ],
     },
     {
-      id: "sponge_permutation",
-      name: "Sponge / Permutation-based Constructions",
+      id: "sponge",
+      name: "Sponge / Permutation-based AEAD",
       nodes: [
-        { id: "keccakf", name: "Keccak-f (used in SHA-3 / sponge)", nodes: [] },
-        { id: "gimli", name: "Gimli", nodes: [] },
-        { id: "ascon", name: "Ascon Permutation", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak", nodes: [] },
-        { id: "quark", name: "Quark", nodes: [] },
+        { id: "ascon_128a", name: "Ascon-128a", nodes: [] },
+        { id: "xoodyak", name: "Xoodyak AEAD", nodes: [] },
         { id: "drygascon", name: "DryGASCON", nodes: [] },
-      ],
-    },
-    {
-      id: "experimental",
-      name: "Academic / Experimental Designs",
-      nodes: [
-        { id: "anubis", name: "Anubis", nodes: [] },
-        { id: "noekeon", name: "Noekeon", nodes: [] },
-        { id: "shark", name: "SHARK", nodes: [] },
-        { id: "fantomas", name: "Fantomas", nodes: [] },
-        { id: "kalyna", name: "Kalyna (Ukraine)", nodes: [] },
-      ],
-    },
-    {
-      id: "national",
-      name: "National / Regional Standards",
-      nodes: [
-        { id: "seed", name: "SEED (Korea)", nodes: [] },
-        { id: "sm4", name: "SM4 (China)", nodes: [] },
-        { id: "kuznyechik", name: "Kuznyechik (Russia)", nodes: [] },
-        { id: "magma", name: "Magma / GOST 28147-89 (Russia)", nodes: [] },
       ],
     },
   ],
 };
 
+
 export const StreamCiphers = {
   id: "stream_ciphers",
   name: "Stream Ciphers",
   nodes: [
+    /* 1. ChaCha/Salsa family */
     {
-      id: "modern_stream",
-      name: "Modern Stream Ciphers",
+      id: "chacha_family",
+      name: "ChaCha Family",
       nodes: [
-        { id: "chacha20", name: "ChaCha20", nodes: [] },
-        { id: "salsa20", name: "Salsa20", nodes: [] },
+        { id: "chacha20",  name: "ChaCha20",  nodes: [] },
+        { id: "xchacha20", name: "XChaCha20", nodes: [] },
+        { id: "chacha12",  name: "ChaCha12",  nodes: [] },
+        { id: "salsa20",   name: "Salsa20",   nodes: [] },
+      ],
+    },
+
+    /* 2. HC family */
+    {
+      id: "hc_family",
+      name: "HC Family",
+      nodes: [
         { id: "hc128", name: "HC-128", nodes: [] },
         { id: "hc256", name: "HC-256", nodes: [] },
-        { id: "rabbit", name: "Rabbit", nodes: [] },
+      ],
+    },
+
+    /* 3. eSTREAM portfolio (software profile) */
+    {
+      id: "estream_finalists",
+      name: "eSTREAM Portfolio",
+      nodes: [
+        { id: "rabbit",    name: "Rabbit",     nodes: [] },
         { id: "grain128a", name: "Grain-128a", nodes: [] },
-        { id: "trivium", name: "Trivium", nodes: [] },
+        { id: "trivium",   name: "Trivium",    nodes: [] },
+        { id: "mickey_v2", name: "MICKEY v2",  nodes: [] },
+        { id: "sober128",  name: "SOBER-128",  nodes: [] },
       ],
     },
+
+    /* 4. Telecom (3GPP / 5G) ciphers */
     {
-      id: "legacy_stream",
-      name: "Legacy Stream Ciphers",
+      id: "telecom",
+      name: "Telecom (3GPP / 5G)",
       nodes: [
-        { id: "rc4", name: "RC4", nodes: [] },
-        { id: "a5_1", name: "A5/1 (GSM)", nodes: [] },
-        { id: "a5_2", name: "A5/2 (GSM, broken)", nodes: [] },
-        { id: "e0", name: "E0 (Bluetooth)", nodes: [] },
+        { id: "snow_3g", name: "SNOW 3G",                     nodes: [] },
+        { id: "snow_v",  name: "SNOW-V",                      nodes: [] },
+        { id: "zuc",     name: "ZUC (128-EEA3 / 128-EIA3)",   nodes: [] },
       ],
     },
+
+    /* 5. Block-based stream modes (kept for completeness) */
     {
-      id: "stream_synchronous",
-      name: "Synchronous Stream Ciphers",
+      id: "block_based_modes",
+      name: "Block-Based Modes",
       nodes: [
-        { id: "chacha20_sync", name: "ChaCha20 (synchronous)", nodes: [] },
-        { id: "hc256_sync", name: "HC-256 (synchronous)", nodes: [] },
-      ],
-    },
-    {
-      id: "stream_block_constructed",
-      name: "Stream Ciphers Built from Block Ciphers",
-      nodes: [
-        { id: "ctr_mode", name: "CTR Mode (e.g., AES-CTR)", nodes: [] },
+        { id: "ctr_mode", name: "CTR Mode", nodes: [] },
         { id: "ofb_mode", name: "OFB Mode", nodes: [] },
         { id: "cfb_mode", name: "CFB Mode", nodes: [] },
+      ],
+    },
+
+    /* 6. Legacy / historical */
+    {
+      id: "legacy_stream",
+      name: "Legacy",
+      nodes: [
+        { id: "rc4",   name: "RC4",            nodes: [] },
+        { id: "a5_1",  name: "A5/1 (GSM)",     nodes: [] },
+        { id: "a5_2",  name: "A5/2 (GSM)", nodes: [] },
+        { id: "e0",    name: "E0 (Bluetooth)", nodes: [] },
+        { id: "fish",  name: "FISH",           nodes: [] },
+        { id: "helix", name: "Helix",          nodes: [] },
       ],
     },
   ],
@@ -771,7 +977,7 @@ export const AEAD = {
   nodes: [
     {
       id: "block_based_aead",
-      name: "AEAD from Block Ciphers",
+      name: "Block Cipher-Based",
       nodes: [
         { id: "gcm", name: "AES-GCM", nodes: [] },
         { id: "gcm_siv", name: "AES-GCM-SIV", nodes: [] },
@@ -783,7 +989,7 @@ export const AEAD = {
     },
     {
       id: "stream_based_aead",
-      name: "AEAD from Stream Ciphers",
+      name: "Stream Cipher-Based",
       nodes: [
         { id: "chacha20_poly1305", name: "ChaCha20-Poly1305", nodes: [] },
         { id: "xchacha20_poly1305", name: "XChaCha20-Poly1305", nodes: [] },
@@ -791,320 +997,270 @@ export const AEAD = {
     },
     {
       id: "sponge_based_aead",
-      name: "Sponge / Permutation-based AEAD",
+      name: "Sponge / Permutation-based",
       nodes: [
-        { id: "ascon128a", name: "Ascon-128a (NIST Lightweight)", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak AEAD", nodes: [] },
+        { id: "ascon128a", name: "Ascon-128a", nodes: [] },
+        { id: "xoodyak", name: "Xoodyak", nodes: [] },
         { id: "drygascon", name: "DryGASCON", nodes: [] },
         { id: "elephant", name: "Elephant", nodes: [] },
       ],
     },
     {
       id: "deterministic_aead",
-      name: "Deterministic AEAD (SIV-based)",
+      name: "Deterministic (SIV-based)",
       nodes: [
         { id: "siv", name: "SIV (Synthetic IV)", nodes: [] },
         { id: "hs1_siv", name: "HS1-SIV", nodes: [] },
-        { id: "gcm_siv_repeat", name: "AES-GCM-SIV (again, deterministic)", nodes: [] },
+        { id: "gcm_siv_repeat", name: "AES-GCM-SIV", nodes: [] },
       ],
     },
   ],
 };
-
-
-
-export const SymmetricAlgorithms = {
-  id: "symmetric_algorithms",
-  name: "Block Ciphers",
-  nodes: [
-    {
-      id: "aes",
-      name: "AES-based Algorithms",
-      nodes: [
-        { id: "aes_gcm", name: "AES-GCM", nodes: [] },
-        { id: "aes_gcm_siv", name: "AES-GCM-SIV", nodes: [] },
-        { id: "aes_ccm", name: "AES-CCM", nodes: [] },
-        { id: "aes_ctr", name: "AES-CTR", nodes: [] },
-        { id: "aes_cbc", name: "AES-CBC", nodes: [] },
-        { id: "aes_ecb", name: "AES-ECB", nodes: [] },
-        { id: "aes_xts", name: "AES-XTS", nodes: [] },
-        { id: "aes_ocb", name: "AES-OCB", nodes: [] },
-        { id: "aes_cfb", name: "AES-CFB", nodes: [] },
-        { id: "aes_ofb", name: "AES-OFB", nodes: [] },
-      ],
-    },
-    {
-      id: "lightweight",
-      name: "Lightweight Block Cipher Algorithms",
-      nodes: [
-        { id: "present_ctr", name: "PRESENT-CTR", nodes: [] },
-        { id: "gift_cbc", name: "GIFT-CBC", nodes: [] },
-        { id: "prince_eax", name: "PRINCE-EAX", nodes: [] },
-        { id: "simeck_ofb", name: "SIM-ECK-OFB", nodes: [] },
-      ],
-    },
-    {
-      id: "modern_others",
-      name: "Camellia / Other Modern Ciphers",
-      nodes: [
-        { id: "camellia_ctr", name: "Camellia-CTR", nodes: [] },
-        { id: "camellia_cbc", name: "Camellia-CBC", nodes: [] },
-        { id: "aria_ccm", name: "ARIA-CCM", nodes: [] },
-        { id: "aria_gcm", name: "ARIA-GCM", nodes: [] },
-      ],
-    },
-    {
-      id: "legacy",
-      name: "Legacy Ciphers + Modes",
-      nodes: [
-        { id: "3des_cbc", name: "3DES-CBC", nodes: [] },
-        { id: "blowfish_ecb", name: "Blowfish-ECB", nodes: [] },
-        { id: "idea_cbc", name: "IDEA-CBC", nodes: [] },
-        { id: "rc5_cfb", name: "RC5-CFB", nodes: [] },
-      ],
-    },
-    {
-      id: "sponge",
-      name: "Sponge / Permutation-based AEAD",
-      nodes: [
-        { id: "ascon_128a", name: "Ascon-128a (Sponge AEAD)", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak AEAD", nodes: [] },
-        { id: "drygascon", name: "DryGASCON", nodes: [] },
-        { id: "keccak_sponge", name: "Keccak (Sponge Encryption)", nodes: [] },
-      ],
-    },
-  ],
-};
-
 
 export const Protocols = {
   id: "crypto_protocols",
   name: "Protocols",
   nodes: [
+    /* 1. Secure Channel / Session Protocols */
     {
-      id: "secure_comm",
-      name: "Secure Communication Protocols",
-      nodes: [
-        { id: "tls", name: "TLS (Transport Layer Security)", nodes: [] },
-        { id: "dtls", name: "DTLS (Datagram TLS)", nodes: [] },
-        { id: "ssh", name: "SSH (Secure Shell)", nodes: [] },
-        { id: "https", name: "HTTPS (HTTP over TLS)", nodes: [] },
-        { id: "noise", name: "Noise Protocol Framework", nodes: [] },
-        { id: "wireguard", name: "WireGuard (Noise-based)", nodes: [] },
-        { id: "quic", name: "QUIC (with TLS 1.3)", nodes: [] },
-      ],
-    },
-    {
-      id: "vpn_network",
-      name: "VPN and Network Layer Security",
-      nodes: [
-        { id: "ipsec", name: "IPsec (IKEv1 / IKEv2)", nodes: [] },
-        { id: "openvpn", name: "OpenVPN", nodes: [] },
-        { id: "l2tp_ipsec", name: "L2TP/IPsec", nodes: [] },
-        { id: "pptp", name: "PPTP (Legacy VPN)", nodes: [] },
-        { id: "wireguard_vpn", name: "WireGuard VPN", nodes: [] },
-        { id: "sslvpn", name: "SSL VPN", nodes: [] },
-      ],
-    },
-    {
-      id: "email_msg",
-      name: "Email and Messaging Security",
-      nodes: [
-        { id: "pgp", name: "PGP (Pretty Good Privacy)", nodes: [] },
-        { id: "openpgp", name: "OpenPGP", nodes: [] },
-        { id: "s_mime", name: "S/MIME", nodes: [] },
-        { id: "dane", name: "DANE (DNS-based Auth)", nodes: [] },
-        { id: "mls", name: "MLS (Messaging Layer Security)", nodes: [] },
-        { id: "otr", name: "OTR (Off-the-Record Messaging)", nodes: [] },
-        { id: "signal", name: "Signal Protocol", nodes: [] },
-      ],
-    },
-    {
-      id: "auth_identity",
-      name: "Authentication and Identity Protocols",
-      nodes: [
-        { id: "oauth2", name: "OAuth 2.0", nodes: [] },
-        { id: "openidc", name: "OpenID Connect", nodes: [] },
-        { id: "kerberos", name: "Kerberos", nodes: [] },
-        { id: "saml", name: "SAML (Security Assertion Markup Language)", nodes: [] },
-        { id: "fido2", name: "FIDO2 / WebAuthn", nodes: [] },
-        { id: "tls_cert", name: "X.509 Certificates", nodes: [] },
-      ],
-    },
-    {
-      id: "bootstrapping",
-      name: "Key Exchange and Bootstrapping",
-      nodes: [
-        { id: "dhke", name: "Diffie–Hellman Key Exchange", nodes: [] },
-        { id: "ecdhke", name: "Elliptic Curve DH Key Exchange", nodes: [] },
-        { id: "tls_handshake", name: "TLS Handshake Protocol", nodes: [] },
-        { id: "ike", name: "IKE (Internet Key Exchange)", nodes: [] },
-        { id: "spa", name: "Single Packet Authorization", nodes: [] },
-        { id: "sigcomp", name: "SIGCOMP (SigComp Key Exchange)", nodes: [] },
-      ],
-    },
-    {
-      id: "messaging_protocols",
-      name: "Secure Messaging Protocols",
+      id: "secure_channel",
+      name: "Secure Channel",
       nodes: [
         {
-          id: "signal",
-          name: "Signal Protocol",
+          id: "tls",
+          name: "TLS",
           nodes: [
-            { id: "x3dh", name: "X3DH (Extended Triple DH)", nodes: [] },
-            { id: "double_ratchet", name: "Double Ratchet Algorithm", nodes: [] },
-            { id: "symmetric_ratchet", name: "Symmetric-key Ratchet", nodes: [] },
-            { id: "sealed_sender", name: "Sealed Sender", nodes: [] },
-            { id: "pq_signal", name: "Post-Quantum Signal Experiments", nodes: [] },
+            { id: "tls13", name: "TLS 1.3", nodes: [] },
+            { id: "tls12", name: "TLS 1.2", nodes: [] },
+            {
+              id: "tls_legacy",
+              name: "Deprecated (SSL 3.0, TLS 1.0/1.1)",
+              nodes: [
+                { id: "ssl30", name: "SSL 3.0", nodes: [] },
+                { id: "tls10", name: "TLS 1.0 / 1.1", nodes: [] },
+              ],
+            },
           ],
         },
-        { id: "mls", name: "MLS (Messaging Layer Security)", nodes: [] },
-        { id: "otr", name: "OTR (Off-the-Record Messaging)", nodes: [] },
-        { id: "axolotl", name: "Axolotl (Predecessor to Signal)", nodes: [] },
-        { id: "matrix", name: "Matrix / Olm", nodes: [] },
-        { id: "briar", name: "Briar Protocol", nodes: [] },
+        { id: "dtls",  name: "DTLS",        nodes: [] },
+        { id: "quic",  name: "QUIC ", nodes: [] },
+        { id: "ssh2",  name: "SSH-2",       nodes: [] },
+        { id: "noise", name: "Noise Framework", nodes: [] },
+        { id: "srtp",  name: "SRTP", nodes: [] },
       ],
     },
+
+    /* 2. VPN / Secure Tunnelling */
     {
-      id: "blockchain_crypto",
-      name: "Blockchain and Distributed Ledger Protocols",
+      id: "vpn",
+      name: "VPN / Tunnelling",
       nodes: [
-        { id: "bitcoin", name: "Bitcoin Protocol", nodes: [] },
-        { id: "ethereum", name: "Ethereum Protocol", nodes: [] },
-        { id: "libp2p", name: "libp2p (IPFS, Filecoin, etc.)", nodes: [] },
-        { id: "tendermint", name: "Tendermint Core (Cosmos)", nodes: [] },
-        { id: "zk_snarks", name: "zk-SNARKs (Zero-Knowledge)", nodes: [] },
-        { id: "zk_starks", name: "zk-STARKs", nodes: [] },
+        {
+          id: "ipsec",
+          name: "IPsec",
+          nodes: [
+            { id: "ikev2", name: "IKEv2", nodes: [] },
+            { id: "ikev1", name: "IKEv1", nodes: [] },
+          ],
+        },
+        { id: "openvpn",     name: "OpenVPN",       nodes: [] },
+        { id: "wireguard",   name: "WireGuard",     nodes: [] },
+        { id: "l2tp_ipsec",  name: "L2TP/IPsec",    nodes: [] },
+        { id: "sslvpn",      name: "SSL VPN",       nodes: [] },
+        { id: "pptp",        name: "PPTP (legacy)", nodes: [] },
+        { id: "softether",   name: "SoftEther", nodes: [] },
       ],
     },
+
+    /* 3. Email & Messaging Security */
     {
-      id: "post_quantum_hybrid",
-      name: "Post-Quantum / Hybrid Protocols",
+      id: "email_messaging",
+      name: "Email & Messaging",
       nodes: [
-        { id: "pq_tls", name: "Post-Quantum TLS (Hybrid)", nodes: [] },
-        { id: "pq_noise", name: "Post-Quantum Noise Variants", nodes: [] },
-        { id: "mlkem_tls", name: "ML-KEM Hybrid TLS Draft", nodes: [] },
-        { id: "signal_pq", name: "Signal with PQ Experiments", nodes: [] },
+        { id: "openpgp",  name: "OpenPGP",  nodes: [] },
+        { id: "s_mime",   name: "S/MIME",   nodes: [] },
+        { id: "dane",     name: "DANE",     nodes: [] },
+        { id: "mls",      name: "MLS",      nodes: [] },
+        { id: "signal",   name: "Signal", nodes: [] },
+        { id: "otr",      name: "OTR",      nodes: [] },
+        { id: "matrix",   name: "Matrix / Olm", nodes: [] },
+        { id: "briar",    name: "Briar",    nodes: [] },
+        { id: "autocrypt",name: "Autocrypt",nodes: [] },
       ],
     },
+
+    /* 4. Authentication & Identity */
     {
-      id: "legacy_protocols",
-      name: "Legacy / Obsolete Protocols",
+      id: "auth_identity",
+      name: "Authentication & Identity",
       nodes: [
-        { id: "ssl30", name: "SSL 3.0", nodes: [] },
-        { id: "tls10", name: "TLS 1.0 / 1.1", nodes: [] },
-        { id: "ssh1", name: "SSH-1", nodes: [] },
-        { id: "wpa1", name: "WPA1 (TKIP-based)", nodes: [] },
-        { id: "eap_md5", name: "EAP-MD5", nodes: [] },
-        { id: "mschap", name: "MS-CHAPv2", nodes: [] },
+        { id: "oauth2",        name: "OAuth 2.0",        nodes: [] },
+        { id: "openid_connect",name: "OpenID Connect",   nodes: [] },
+        { id: "kerberos",      name: "Kerberos",         nodes: [] },
+        { id: "saml",          name: "SAML",             nodes: [] },
+        { id: "fido2",         name: "FIDO2 / WebAuthn", nodes: [] },
+        { id: "x509",          name: "X.509 PKI",        nodes: [] },
+      ],
+    },
+
+    /* 5. Blockchain / Distributed-ledger Protocols */
+    {
+      id: "blockchain",
+      name: "Blockchain",
+      nodes: [
+        { id: "bitcoin",    name: "Bitcoin",           nodes: [] },
+        { id: "ethereum",   name: "Ethereum",          nodes: [] },
+        { id: "lightning",  name: "Lightning Network", nodes: [] },
+        { id: "tendermint", name: "Tendermint Core",   nodes: [] },
+        { id: "libp2p",     name: "libp2p",            nodes: [] },
+      ],
+    },
+
+    /* 6. Post-Quantum / Hybrid Drafts */
+    {
+      id: "post_quantum",
+      name: "Post-Quantum / Hybrid",
+      nodes: [
+        { id: "pq_tls",      name: "PQ TLS (hybrid)",   nodes: [] },
+        { id: "mlkem_tls",   name: "ML-KEM TLS draft",  nodes: [] },
+        { id: "pq_noise",    name: "PQ Noise variants", nodes: [] },
+        { id: "pq_ikev2",    name: "PQ IKEv2 drafts",   nodes: [] },
+      ],
+    },
+
+    /* 7. Legacy / Obsolete (not covered elsewhere) */
+    {
+      id: "legacy_misc",
+      name: "Legacy / Obsolete Misc",
+      nodes: [
+        { id: "ssh1",    name: "SSH-1",       nodes: [] },
+        { id: "wpa1",    name: "WPA1 (TKIP)", nodes: [] },
+        { id: "eap_md5", name: "EAP-MD5",     nodes: [] },
+        { id: "mschapv2",name: "MS-CHAPv2",   nodes: [] },
       ],
     },
   ],
 };
-
-
 export const Libraries = {
   id: "crypto_libraries",
   name: "Implementation Libraries",
   nodes: [
     {
+      id: "platform_crypto",
+      name: "Platform Cryptography",
+      nodes: [
+        { id: "corecrypto", name: "Apple CoreCrypto / CommonCrypto", nodes: [] },
+        { id: "cng", name: "Windows CNG / bcrypt", nodes: [] },
+        { id: "android_keystore", name: "Android Keystore", nodes: [] },
+        { id: "webcrypto", name: "WebCrypto API (browser)", nodes: [] },
+      ],
+    },
+    {
       id: "low_level",
-      name: "Low-Level Crypto Libraries (Primitives)",
+      name: "Low-Level Libraries",
       nodes: [
         { id: "openssl", name: "OpenSSL (C)", nodes: [] },
-        { id: "libsodium", name: "libsodium / NaCl (C)", nodes: [] },
-        { id: "boringssl", name: "BoringSSL (Google fork of OpenSSL)", nodes: [] },
+        { id: "boringssl", name: "BoringSSL (Google, TLS-focused)", nodes: [] },
+        { id: "libressl", name: "LibreSSL (OpenBSD fork)", nodes: [] },
         { id: "wolfssl", name: "WolfSSL (embedded)", nodes: [] },
         { id: "mbedtls", name: "mbedTLS (ARM)", nodes: [] },
+        { id: "nss", name: "NSS (Mozilla)", nodes: [] },
+        { id: "botan", name: "Botan (C++)", nodes: [] },
+        { id: "crypto_pp", name: "Crypto++ (C++)", nodes: [] },
+        { id: "tinycrypt", name: "tinycrypt (IoT)", nodes: [] },
         { id: "libgcrypt", name: "Libgcrypt (GNUPG)", nodes: [] },
-        { id: "nettle", name: "Nettle (used in GnuTLS)", nodes: [] },
-        { id: "rustcrypto", name: "RustCrypto (Rust crates)", nodes: [] },
+        { id: "nettle", name: "Nettle (GnuTLS)", nodes: [] },
+        { id: "liboqs", name: "liboqs (Post-Quantum)", nodes: [] },
+        { id: "rustcrypto", name: "RustCrypto crates", nodes: [] },
+        { id: "rustls", name: "rustls (TLS in Rust)", nodes: [] },
+        { id: "s2n_tls", name: "s2n-tls (AWS)", nodes: [] },
       ],
     },
     {
       id: "high_level",
-      name: "High-Level Frameworks",
+      name: "High-Level Libraries and Frameworks",
       nodes: [
-        { id: "cryptography", name: "cryptography (Python)", nodes: [] },
-        { id: "pyca", name: "PyCA (Python Cryptographic Authority)", nodes: [] },
-        { id: "nacl_python", name: "PyNaCl (Python NaCl)", nodes: [] },
-        { id: "bouncycastle", name: "BouncyCastle (Java, C#)", nodes: [] },
-        { id: "netcrypto", name: "System.Security.Cryptography (.NET)", nodes: [] },
-        { id: "go_crypto", name: "crypto/* (Go standard lib)", nodes: [] },
-        { id: "nodecrypto", name: "crypto module (Node.js)", nodes: [] },
-        { id: "ring", name: "Ring (Rust)", nodes: [] },
+        { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
         { id: "tink", name: "Google Tink (multi-language)", nodes: [] },
+        { id: "ring", name: "Ring (Rust)", nodes: [] },
+        { id: "bouncycastle", name: "BouncyCastle (Java / C#)", nodes: [] },
+        { id: "pyca_cryptography", name: "cryptography (Python)", nodes: [] },
+        { id: "pynacl", name: "PyNaCl (Python)", nodes: [] },
+        { id: "fernet", name: "Fernet (Python symmetric encryption)", nodes: [] },
+        { id: "go_crypto", name: "crypto/* (Go standard library)", nodes: [] },
+        { id: "node_crypto", name: "Node.js crypto module", nodes: [] },
+        { id: "java_jca", name: "Java Cryptography Architecture (JCA)", nodes: [] },
+      ],
+    },
+    {
+      id: "format_helpers",
+      name: "Format / Protocol-Specific Helpers",
+      nodes: [
+        { id: "jose", name: "JOSE / JWT / JWE libraries", nodes: [] },
+        { id: "asn1_parsers", name: "ASN.1 Parsers (asn1crypto, asn1.js)", nodes: [] },
+        { id: "pem_tools", name: "PEM / DER encoders & decoders", nodes: [] },
+        { id: "saml_toolkits", name: "SAML Toolkits", nodes: [] },
+        { id: "acme_clients", name: "ACME Clients (Let's Encrypt, Certbot)", nodes: [] },
       ],
     },
     {
       id: "language_specific",
-      name: "Language-Specific Libraries",
+      name: "Language-Specific Index",
       nodes: [
         {
           id: "python",
           name: "Python",
           nodes: [
-            { id: "pycryptodome", name: "PyCryptodome", nodes: [] },
-            { id: "cryptography_py", name: "cryptography", nodes: [] },
-            { id: "pynacl", name: "PyNaCl", nodes: [] },
+            { id: "pyca_cryptography_ref", name: "cryptography", nodes: [] },
+            { id: "pynacl_ref", name: "PyNaCl", nodes: [] },
+            { id: "fernet_ref", name: "Fernet", nodes: [] },
+            { id: "pyopenssl", name: "PyOpenSSL (OpenSSL wrapper)", nodes: [] },
           ],
         },
         {
           id: "javascript",
           name: "JavaScript / TypeScript",
           nodes: [
-            { id: "node_crypto", name: "Node.js crypto", nodes: [] },
-            { id: "tweetnacl", name: "TweetNaCl.js", nodes: [] },
-            { id: "jose", name: "jose (JWT, JOSE, JWE)", nodes: [] },
-            { id: "crypto_js", name: "CryptoJS", nodes: [] },
+            { id: "node_crypto_ref", name: "Node.js crypto", nodes: [] },
+            { id: "tweetnacl_js", name: "TweetNaCl.js", nodes: [] },
+            { id: "jose_ref", name: "jose / JWT libs", nodes: [] },
+            { id: "cryptojs", name: "CryptoJS", nodes: [] },
           ],
         },
         {
           id: "go",
           name: "Go",
           nodes: [
-            { id: "crypto_std", name: "crypto/* (std lib)", nodes: [] },
-            { id: "golang_tls", name: "x/crypto/tls", nodes: [] },
+            { id: "go_crypto_ref", name: "crypto/* std lib", nodes: [] },
+            { id: "xcrypto_tls", name: "x/crypto/tls", nodes: [] },
           ],
         },
         {
           id: "rust",
           name: "Rust",
           nodes: [
-            { id: "rustcrypto_crates", name: "RustCrypto (AES, SHA, ECC)", nodes: [] },
-            { id: "ring_rust", name: "ring", nodes: [] },
+            { id: "ring_ref", name: "Ring", nodes: [] },
+            { id: "rustcrypto_ref", name: "RustCrypto", nodes: [] },
+            { id: "rustls_ref", name: "rustls", nodes: [] },
+            { id: "sodiumoxide", name: "sodiumoxide (libsodium wrapper)", nodes: [] },
           ],
         },
         {
           id: "java",
           name: "Java",
           nodes: [
-            { id: "bouncycastle_java", name: "BouncyCastle", nodes: [] },
-            { id: "java_crypto_api", name: "Java Cryptography Architecture (JCA)", nodes: [] },
+            { id: "bouncycastle_ref", name: "BouncyCastle", nodes: [] },
+            { id: "java_jca_ref", name: "JCA", nodes: [] },
           ],
         },
-      ],
-    },
-    {
-      id: "protocol_formats",
-      name: "Protocol / Format Libraries",
-      nodes: [
-        { id: "jose", name: "JOSE / JWT Libraries", nodes: [] },
-        { id: "asn1", name: "ASN.1 Parsers (asn1crypto, asn1.js)", nodes: [] },
-        { id: "pem", name: "PEM / DER Encoding Tools", nodes: [] },
-        { id: "jwt", name: "JWT libraries (jsonwebtoken, pyjwt, jose)", nodes: [] },
-        { id: "saml_libs", name: "SAML Toolkits", nodes: [] },
-      ],
-    },
-    {
-      id: "wrappers",
-      name: "Bindings and Wrappers",
-      nodes: [
-        { id: "pyopenssl", name: "PyOpenSSL", nodes: [] },
-        { id: "pycryptopp", name: "PyCrypto++", nodes: [] },
-        { id: "ruby_openssl", name: "Ruby OpenSSL Bindings", nodes: [] },
-        { id: "ffipython", name: "FFI wrappers (e.g., ctypes, cffi)", nodes: [] },
-        { id: "sodiumoxide", name: "sodiumoxide (Rust binding for libsodium)", nodes: [] },
+        {
+          id: "csharp",
+          name: "C# / .NET",
+          nodes: [
+            { id: "dotnet_crypto", name: "System.Security.Cryptography", nodes: [] },
+            { id: "bouncycastle_dotnet", name: "BouncyCastle (C# port)", nodes: [] },
+          ],
+        },
       ],
     },
   ],
@@ -1115,24 +1271,58 @@ export const TestingTools = {
   name: "Testing and Misuse Detection",
   nodes: [
     {
-      id: "misuse",
-      name: "Misuse Detection Tools",
+      id: "misuse_detection",
+      name: "Static Misuse Detection",
       nodes: [
-        { id: "wycheproof", name: "Wycheproof (Google test suite)", nodes: [] },
-        { id: "cryptolint", name: "CryptoLint (static misuse detection)", nodes: [] },
-        { id: "crylogger", name: "CryLogger (dynamic analysis)", nodes: [] }
-      ]
+        { id: "wycheproof",     name: "Wycheproof (Google test suite)", nodes: [] },
+        { id: "cryptolint",     name: "CryptoLint (C static analyzer)", nodes: [] },
+        { id: "cryptoguard",    name: "CryptoGuard (Java analyzer)", nodes: [] },
+        { id: "semgrep_crypto", name: "Semgrep Crypto Rules", nodes: [] },
+      ],
     },
     {
-      id: "fuzzing",
+      id: "dynamic_analysis",
+      name: "Dynamic Analysis",
+      nodes: [
+        { id: "crylogger", name: "CryLogger (dynamic misuse logger)", nodes: [] },
+        { id: "cifuzz",    name: "CIFuzz (CI fuzzing tool)", nodes: [] },
+      ],
+    },
+    {
+      id: "fuzzing_tools",
       name: "Fuzzing and Runtime Testing",
       nodes: [
-        { id: "libfuzzer", name: "libFuzzer", nodes: [] },
-        { id: "afl", name: "AFL (American Fuzzy Lop)", nodes: [] },
-        { id: "ctgrind", name: "ctgrind (constant-time checker)", nodes: [] }
-      ]
-    }
-  ]
+        { id: "libfuzzer",    name: "libFuzzer", nodes: [] },
+        { id: "afl",          name: "AFL ", nodes: [] },
+        { id: "aflplusplus",  name: "AFL++", nodes: [] },
+        { id: "honggfuzz",    name: "honggfuzz", nodes: [] },
+        { id: "oss_fuzz",     name: "OSS-Fuzz ", nodes: [] },
+        { id: "tls_fuzzer",   name: "TLS-Fuzzer", nodes: [] },
+        { id: "boring_fuzz",  name: "BORING-Fuzz ", nodes: [] },
+      ],
+    },
+    {
+      id: "side_channel_tools",
+      name: "Side-Channel Analysis",
+      nodes: [
+        { id: "ctgrind",     name: "ctgrind ", nodes: [] },
+        { id: "ct_fuzz",     name: "ct-fuzz ", nodes: [] },
+        { id: "maskverif",   name: "MaskVerif ", nodes: [] },
+        { id: "faude",       name: "Faude", nodes: [] },
+      ],
+    },
+    {
+      id: "randomness_tests",
+      name: "Randomness and Conformance Testing",
+      nodes: [
+        { id: "nist_sts",     name: "NIST STS", nodes: [] },
+        { id: "dieharder",    name: "DieHarder", nodes: [] },
+        { id: "practrand",    name: "PractRand", nodes: [] },
+        { id: "ent",          name: "ENT ", nodes: [] },
+        { id: "test_vectors", name: "Standard Test Vectors", nodes: [] },
+      ],
+    },
+  ],
 };
 
 export const VerificationTools = {
@@ -1140,26 +1330,53 @@ export const VerificationTools = {
   name: "Formal Verification and Analysis",
   nodes: [
     {
-      id: "frameworks",
-      name: "Formal Proof Frameworks",
+      id: "theorem_provers",
+      name: "General Theorem Provers",
       nodes: [
-        { id: "easycrypt", name: "EasyCrypt", nodes: [] },
-        { id: "fstar", name: "F* (F star)", nodes: [] },
-        { id: "haclstar", name: "HACL*", nodes: [] },
-        { id: "evercrypt", name: "EverCrypt", nodes: [] },
-        { id: "coqcrypt", name: "CoqCrypt / CertiCrypt", nodes: [] }
-      ]
+        { id: "coq",            name: "Coq / FCF / CertiCrypt", nodes: [] },
+        { id: "isabelle_hol",   name: "Isabelle/HOL (CryptoHOL)", nodes: [] },
+        { id: "pvs",            name: "PVS / SPARK", nodes: [] },
+        { id: "lean",           name: "Lean (Mathlib)", nodes: [] },
+        { id: "why3",           name: "Why3 / WhyML", nodes: [] },
+      ],
     },
     {
-      id: "protocol_verifiers",
-      name: "Protocol Analyzers",
+      id: "crypto_specific_frameworks",
+      name: "Crypto Proof Frameworks",
       nodes: [
-        { id: "proverif", name: "ProVerif", nodes: [] },
-        { id: "tamarin", name: "Tamarin Prover", nodes: [] }
-      ]
-    }
-  ]
+        { id: "easycrypt",          name: "EasyCrypt", nodes: [] },
+        { id: "cryptoverif",        name: "CryptoVerif", nodes: [] },
+        { id: "fstar",              name: "F* / EverCrypt", nodes: [] },
+        { id: "fiat_cryptography",  name: "Fiat Cryptography", nodes: [] },
+      ],
+    },
+    {
+      id: "symbolic_protocol_verifiers",
+      name: "Symbolic Verifiers",
+      nodes: [
+        { id: "proverif",    name: "ProVerif", nodes: [] },
+        { id: "tamarin",     name: "Tamarin Prover", nodes: [] },
+        { id: "scyther",     name: "Scyther", nodes: [] },
+        { id: "avispa",      name: "AVISPA (OFMC, CL-AtSe)", nodes: [] },
+        { id: "maude_npa",   name: "Maude-NPA", nodes: [] },
+      ],
+    },
+    {
+      id: "verified_implementations",
+      name: "Verified Implementations & Compilers",
+      nodes: [
+        { id: "kremlin",      name: "KreMLin", nodes: [] },
+        { id: "hacl_star",    name: "HACL*", nodes: [] },
+        { id: "evercrypt",    name: "EverCrypt", nodes: [] },
+        { id: "vale",         name: "Vale ", nodes: [] },
+        { id: "ct_verif",     name: "Ct-verif / Micromega ", nodes: [] },
+        { id: "klee",         name: "KLEE ", nodes: [] },
+        { id: "maskverif",    name: "MaskVerif ", nodes: [] },
+      ],
+    },
+  ],
 };
+
 
 
 export const EncodingFormats = {
@@ -1244,7 +1461,7 @@ export const MathematicalStructures = {
       nodes: [
         {
           id: "finite_fields",
-          name: "Finite Fields (GF(p), GF(2^n))",
+          name: "Finite Fields",
           nodes: [
             { id: "gf_p256", name: "GF(p) for NIST P-256", nodes: [] },
             { id: "gf_q25519", name: "GF(p) for Curve25519", nodes: [] },
@@ -1351,72 +1568,108 @@ export const MathematicalStructures = {
     },
   ],
 };
-
-
 export const FormalSecurityModels = {
   id: "formal_security_models",
   name: "Formal Security Models",
   nodes: [
     {
-      id: "encryption_models",
-      name: "Encryption Security Models",
+      id: "encryption",
+      name: "Encryption",
       nodes: [
-        { id: "ind_cpa", name: "IND-CPA (Chosen-Plaintext Attack)", nodes: [] },
-        { id: "ind_cca1", name: "IND-CCA1 (Non-Adaptive Chosen-Ciphertext Attack)", nodes: [] },
-        { id: "ind_cca2", name: "IND-CCA2 (Adaptive Chosen-Ciphertext Attack)", nodes: [] },
-        { id: "nm_cpa", name: "NM-CPA (Non-Malleability under CPA)", nodes: [] },
-        { id: "nm_cca", name: "NM-CCA (Non-Malleability under CCA)", nodes: [] },
-        { id: "ind_cca2_kem", name: "IND-CCA2-KEM (Key Encapsulation Model)", nodes: [] },
-        { id: "priv_oram", name: "PRIV (Privacy for ORAM / PIR)", nodes: [] },
+        { id: "ind_cpa",      name: "IND-CPA", nodes: [] },
+        { id: "ind_cca1",     name: "IND-CCA1", nodes: [] },
+        { id: "ind_cca2",     name: "IND-CCA2", nodes: [] },
+        { id: "ind_cpa_kem",  name: "IND-CPA-KEM", nodes: [] },
+        { id: "ind_cca2_kem", name: "IND-CCA2-KEM", nodes: [] },
+        { id: "nm_cpa",       name: "NM-CPA", nodes: [] },
+        { id: "nm_cca",       name: "NM-CCA", nodes: [] }
+      ],
+    },
+    {
+      id: "authenticated_encryption",
+      name: "AEAD",
+      nodes: [
+        { id: "ae_ind_cpa_int_ctxt", name: "AE-IND-CPA + INT-CTXT", nodes: [] }
+      ],
+    },
+    {
+      id: "message_authentication",
+      name: "MAC",
+      nodes: [
+        { id: "uf_cma_mac", name: "UF-CMA (MACs)", nodes: [] }
       ],
     },
     {
       id: "signature_models",
-      name: "Digital Signature Security Models",
+      name: "Digital Signature",
       nodes: [
-        { id: "euf_cma", name: "EUF-CMA (Existential Unforgeability under Chosen Message Attack)", nodes: [] },
-        { id: "suf_cma", name: "SUF-CMA (Strong Unforgeability under CMA)", nodes: [] },
+        { id: "euf_cma", name: "EUF-CMA", nodes: [] },
+        { id: "suf_cma", name: "SUF-CMA", nodes: [] }
       ],
     },
     {
-      id: "pseudorandom_models",
-      name: "Pseudorandomness and Functional Security Models",
+      id: "pseudorandomness",
+      name: "Pseudorandomness",
       nodes: [
-        { id: "prf_security", name: "PRF Security (Pseudorandom Function Indistinguishability)", nodes: [] },
-        { id: "prp_security", name: "PRP Security (Pseudorandom Permutations)", nodes: [] },
-        { id: "indistinguishability", name: "Indistinguishability from Random (General Model)", nodes: [] },
+        { id: "prf_security", name: "PRF Security", nodes: [] },
+        { id: "prp_security", name: "PRP Security", nodes: [] },
+        { id: "prg_security", name: "PRG Security", nodes: [] }
       ],
     },
     {
-      id: "key_exchange_models",
-      name: "Key Exchange and Session Security Models",
+      id: "idealized_models",
+      name: "Idealized Assumption",
       nodes: [
-        { id: "ake_security", name: "AKE Security (Authenticated Key Exchange)", nodes: [] },
-        { id: "ake_ck_model", name: "Canetti–Krawczyk AKE Model", nodes: [] },
-        { id: "weak_dh_model", name: "Weak DH Security (Known Ephemeral Keys)", nodes: [] },
+        { id: "random_oracle_model", name: "Random Oracle Model", nodes: [] }
       ],
     },
     {
-      id: "commitment_zk_models",
-      name: "Commitment and Zero-Knowledge Models",
+      id: "key_exchange",
+      name: "Key Exchange",
       nodes: [
-        { id: "ind_coa", name: "IND-COA (Chosen Opening Attacks - Commitments)", nodes: [] },
-        { id: "zk_simulation", name: "Zero-Knowledge Simulation Soundness", nodes: [] },
-        { id: "zk_arguments", name: "ZK Arguments of Knowledge (AoK)", nodes: [] },
+        { id: "ake_security", name: "AKE Security", nodes: [] },
+        { id: "ck_model", name: "Canetti–Krawczyk (CK) Model", nodes: [] },
+        { id: "acce_model", name: "ACCE Model", nodes: [] },
+        { id: "weak_dh_model", name: "Weak DH Security Model", nodes: [] }
+      ],
+    },
+    {
+      id: "commitment_models",
+      name: "Commitment Security",
+      nodes: [
+        { id: "ind_coa", name: "IND-COA (Chosen Opening Attacks)", nodes: [] }
+      ],
+    },
+    {
+      id: "zk_models",
+      name: "Zero-Knowledge",
+      nodes: [
+        { id: "zk_simulation",    name: "Zero-Knowledge Simulation Soundness", nodes: [] },
+        { id: "zk_aok",           name: "ZK Argument of Knowledge (AoK)", nodes: [] },
+        { id: "zk_statistical",   name: "Statistical Zero-Knowledge", nodes: [] },
+        { id: "zk_computational", name: "Computational Zero-Knowledge", nodes: [] }
       ],
     },
     {
       id: "composability_models",
-      name: "Composability and Protocol Frameworks",
+      name: "Protocol Composability",
       nodes: [
-        { id: "uc_model", name: "UC Model (Universal Composability)", nodes: [] },
-        { id: "guc_model", name: "GUC Model (Generalized UC)", nodes: [] },
-        { id: "fuc_model", name: "F-UC (UC with Ideal Functionalities)", nodes: [] },
+        { id: "uc_model",     name: "UC Model (Universal Composability)", nodes: [] },
+        { id: "guc_model",    name: "GUC Model (Generalized UC)", nodes: [] },
+        { id: "fuc_model",    name: "F-UC Model (Functional UC)", nodes: [] },
+        { id: "rsim_model",   name: "Reactive Simulatability (RSIM)", nodes: [] }
       ],
     },
+    {
+      id: "leakage_privacy",
+      name: "Leakage & Privacy",
+      nodes: [
+        { id: "priv_oram", name: "PRIV (Privacy for ORAM/PIR)", nodes: [] }
+        // Future: add differential privacy, leakage resilience
+      ],
+    }
   ],
 };
-
 
 
 export const HardnessAssumptions = {
@@ -1424,184 +1677,269 @@ export const HardnessAssumptions = {
   name: "Hardness Assumptions",
   nodes: [
     {
-      id: "number_theoretic",
-      name: "Number-Theoretic Assumptions",
+      id: "number_theory",
+      name: "Number-Theoretic",
       nodes: [
-        { id: "rsa", name: "Integer Factorization / RSA Problem 📌", nodes: [] },
-        { id: "dlog", name: "Discrete Logarithm Problem (DLP) 📌", nodes: [] },
-        { id: "ecdlp", name: "Elliptic Curve Discrete Log (ECDLP) 📌", nodes: [] },
-        { id: "cdh", name: "Computational Diffie-Hellman (CDH) 📌", nodes: [] },
-        { id: "ddh", name: "Decisional Diffie-Hellman (DDH) 📌", nodes: [] },
-        { id: "strong_dh", name: "Strong Diffie-Hellman 🧪", nodes: [] },
-        { id: "qr", name: "Quadratic Residuosity 📌", nodes: [] },
-        { id: "dlp_composite", name: "DLP in Composite Moduli 🧪", nodes: [] },
-      ],
+        {
+          id: "factorization_rsa",
+          name: "Integer & Factorization Problems",
+          nodes: [
+            { id: "rsa", name: "Integer Factorization / RSA Problem", nodes: [] },
+            { id: "qr", name: "Quadratic Residuosity", nodes: [] }
+          ]
+        },
+        {
+          id: "discrete_log_family",
+          name: "DLP and Diffie-Hellman Family",
+          nodes: [
+            { id: "dlog", name: "Discrete Logarithm Problem (DLP)", nodes: [] },
+            { id: "ecdlp", name: "Elliptic Curve Discrete Log (ECDLP)", nodes: [] },
+            { id: "cdh", name: "Computational Diffie-Hellman (CDH)", nodes: [] },
+            { id: "ddh", name: "Decisional Diffie-Hellman (DDH)", nodes: [] },
+            { id: "strong_dh", name: "Strong Diffie-Hellman", nodes: [] },
+            { id: "dlp_composite", name: "DLP in Composite Moduli", nodes: [] }
+          ]
+        }
+      ]
     },
     {
       id: "lattice_based",
-      name: "Lattice-Based Assumptions",
+      name: "Lattice-Based",
       nodes: [
-        { id: "lwe", name: "Learning With Errors (LWE) 📌⚛️", nodes: [] },
-        { id: "ring_lwe", name: "Ring-LWE 📌⚛️", nodes: [] },
-        { id: "module_lwe", name: "Module-LWE 📌⚛️", nodes: [] },
-        { id: "ideal_lwe", name: "Ideal-LWE 🧪⚛️", nodes: [] },
-        { id: "sis", name: "Short Integer Solution (SIS) 📌", nodes: [] },
-        { id: "msis", name: "Module-SIS 📌", nodes: [] },
-        { id: "svp", name: "Shortest Vector Problem (SVP) 📌", nodes: [] },
-        { id: "approx_svp", name: "Approximate SVP 📌", nodes: [] },
-        { id: "gap_svp", name: "GapSVP 📌", nodes: [] },
-        { id: "ideal_svp", name: "Ideal-SVP 🧪", nodes: [] },
-        { id: "sivp", name: "Shortest Independent Vector Problem 🧪", nodes: [] },
-        { id: "cvp", name: "Closest Vector Problem (CVP)", nodes: [] },
-        { id: "bdd", name: "Bounded Distance Decoding (BDD)", nodes: [] },
-        { id: "lpn", name: "Learning Parity with Noise (LPN) 📌", nodes: [] },
-        { id: "subset_sum", name: "Subset Sum Problem 🏛️", nodes: [] },
-      ],
+        {
+          id: "learning_lattice",
+          name: "Learning Problems",
+          nodes: [
+            { id: "lwe", name: "Learning With Errors (LWE)", nodes: [] },
+            { id: "ring_lwe", name: "Ring-LWE", nodes: [] },
+            { id: "module_lwe", name: "Module-LWE", nodes: [] },
+            { id: "ideal_lwe", name: "Ideal-LWE", nodes: [] },
+            { id: "lpn", name: "Learning Parity with Noise (LPN)", nodes: [] }
+          ]
+        },
+        {
+          id: "sis_family",
+          name: "SIS Family",
+          nodes: [
+            { id: "sis", name: "Short Integer Solution (SIS)", nodes: [] },
+            { id: "msis", name: "Module-SIS", nodes: [] }
+          ]
+        },
+        {
+          id: "vector_lattice",
+          name: "Lattice Vector Problems",
+          nodes: [
+            { id: "svp", name: "Shortest Vector Problem (SVP)", nodes: [] },
+            { id: "approx_svp", name: "Approximate SVP", nodes: [] },
+            { id: "gap_svp", name: "GapSVP", nodes: [] },
+            { id: "ideal_svp", name: "Ideal-SVP", nodes: [] },
+            { id: "sivp", name: "Shortest Independent Vector Problem", nodes: [] },
+            { id: "cvp", name: "Closest Vector Problem (CVP)", nodes: [] },
+            { id: "bdd", name: "Bounded Distance Decoding (BDD)", nodes: [] }
+          ]
+        },
+        {
+          id: "subset_sum",
+          name: "Knapsack-Type",
+          nodes: [
+            { id: "subset_sum", name: "Subset Sum Problem", nodes: [] }
+          ]
+        }
+      ]
     },
     {
       id: "code_based",
-      name: "Code-Based Assumptions",
+      name: "Code-Based",
       nodes: [
-        { id: "syndrome_decoding", name: "Syndrome Decoding Problem 📌", nodes: [] },
-        { id: "goppa_code", name: "Goppa Code Decoding 📌", nodes: [] },
-        { id: "qc_mdpc_decoding", name: "QC-MDPC Code Decoding 📌", nodes: [] },
-        { id: "code_equivalence", name: "Code Equivalence Problem 🧪", nodes: [] },
-      ],
+        { id: "syndrome_decoding", name: "Syndrome Decoding Problem", nodes: [] },
+        { id: "goppa_code", name: "Goppa Code Decoding", nodes: [] },
+        { id: "qc_mdpc_decoding", name: "QC-MDPC Code Decoding", nodes: [] },
+        { id: "code_equivalence", name: "Code Equivalence Problem", nodes: [] }
+      ]
     },
     {
       id: "isogeny_based",
-      name: "Isogeny-Based Assumptions",
+      name: "Isogeny-Based",
       nodes: [
-        { id: "sidh", name: "Supersingular Isogeny Problem (SIDH) 📌⚛️", nodes: [] },
-        { id: "sscdh", name: "Supersingular CDH (SSCDH) 📌", nodes: [] },
-        { id: "csidh", name: "CSIDH Class Group Action Assumption 📌", nodes: [] },
-        { id: "isogeny_path", name: "Isogeny Path Problem 🧪", nodes: [] },
-      ],
+        { id: "sidh", name: "Supersingular Isogeny Problem (SIDH)", nodes: [] },
+        { id: "sscdh", name: "Supersingular CDH (SSCDH)", nodes: [] },
+        { id: "csidh", name: "CSIDH Class Group Action", nodes: [] },
+        { id: "isogeny_path", name: "Isogeny Path Problem", nodes: [] }
+      ]
     },
     {
       id: "multivariate",
-      name: "Multivariate Assumptions",
+      name: "Multivariate Polynomial",
       nodes: [
-        { id: "mq", name: "MQ Problem (Multivariate Quadratic) 📌", nodes: [] },
-        { id: "hfe", name: "Hidden Field Equations (HFE) 📌", nodes: [] },
-        { id: "ip", name: "Isomorphism of Polynomials 🧪", nodes: [] },
-      ],
+        { id: "mq", name: "MQ Problem (Multivariate Quadratic)", nodes: [] },
+        { id: "hfe", name: "Hidden Field Equations (HFE)", nodes: [] },
+        { id: "ip", name: "Isomorphism of Polynomials", nodes: [] }
+      ]
     },
     {
       id: "hash_based",
-      name: "Hash-Related Assumptions",
+      name: "Hash Functions",
       nodes: [
-        { id: "preimage", name: "Preimage Resistance Assumption 📌", nodes: [] },
-        { id: "collision", name: "Collision Resistance 📌", nodes: [] },
-        { id: "nm_hash", name: "Non-Malleability of Hashes 🧪", nodes: [] },
-        { id: "aowf", name: "Almost One-Way Function 🧪", nodes: [] },
-        { id: "one_way_hash", name: "One-Wayness of Hash Functions 📌", nodes: [] },
-      ],
+        { id: "preimage", name: "Preimage Resistance", nodes: [] },
+        { id: "collision", name: "Collision Resistance", nodes: [] },
+        { id: "one_way_hash", name: "One-Wayness", nodes: [] },
+        { id: "nm_hash", name: "Non-Malleability", nodes: [] },
+        { id: "aowf", name: "Almost One-Wayness", nodes: [] }
+      ]
     },
     {
-      id: "generic_models",
-      name: "Generic and Idealized Models",
+      id: "idealized_models",
+      name: "Idealized Models",
       nodes: [
-        { id: "generic_group", name: "Generic Group Model 📌", nodes: [] },
-        { id: "ideal_cipher", name: "Ideal Cipher Model 📌", nodes: [] },
-        { id: "random_oracle", name: "Random Oracle Model (ROM) 📌", nodes: [] },
-      ],
+        { id: "random_oracle", name: "Random Oracle Model (ROM)", nodes: [] },
+        { id: "ideal_cipher", name: "Ideal Cipher Model", nodes: [] },
+        { id: "generic_group", name: "Generic Group Model", nodes: [] }
+      ]
     },
     {
-      id: "other_hardness",
-      name: "Other / Quantum-Relevant Problems",
+      id: "zk_commitments",
+      name: "Commitments and Proof Systems",
       nodes: [
-        { id: "hsp", name: "Hidden Subgroup Problem (HSP) ⚛️", nodes: [] },
-        { id: "gi", name: "Graph Isomorphism Problem (GI) ⚛️🧪", nodes: [] },
-        { id: "zk_soundness", name: "Zero-Knowledge Proof Soundness 📌", nodes: [] },
-        { id: "kzg_opening", name: "Polynomial Commitment Opening (KZG) 🧪", nodes: [] },
-      ],
+        { id: "zk_soundness", name: "Zero-Knowledge Proof Soundness", nodes: [] },
+        { id: "kzg_opening", name: "Polynomial Commitment Opening (KZG)", nodes: [] }
+      ]
     },
-  ],
+    {
+      id: "quantum_relevant",
+      name: "Quantum-Relevant Generic Problems",
+      nodes: [
+        { id: "hsp", name: "Hidden Subgroup Problem (HSP)", nodes: [] },
+        { id: "gi", name: "Graph Isomorphism Problem (GI)", nodes: [] }
+      ]
+    }
+  ]
 };
 
+// Canonical parameter sets for algebraic groups used in cryptographic schemes.
+// Depth and metadata fields are now uniform with the rest of the catalogue.
+// Optional fields: bits = classical security level; status ∈ {"recommended","caution","legacy","research","broken"}
+
+// Canonical parameter sets for algebraic groups used in cryptographic schemes.
+// Depth and metadata fields are now uniform with the rest of the catalogue.
+// Optional fields: bits = classical security level; status ∈ {"recommended","caution","legacy","research","broken"}
 
 export const GroupParametersTree = {
   id: "group_parameters",
-  name: "Parameters and Families",
+  name: "Group Parameters and Families",
+  description:
+    "Canonical parameter sets for finite-field and elliptic-curve groups referenced across the catalogue.",
   nodes: [
+    /*──────────────────────────── 1. FINITE-FIELD GROUPS ───────────────────────────*/
     {
-      id: "finite_field_groups",
-      name: "Finite Field Groups",
+      id: "finite_field_families",
+      name: "Finite-Field Groups",
       nodes: [
-        { id: "ffdhe2048", name: "FFDHE2048", nodes: [] },
-        { id: "ffdhe4096", name: "FFDHE4096", nodes: [] },
-        { id: "ffdhe8192", name: "FFDHE8192", nodes: [] },
-      ],
+        {
+          id: "ffdhe_family",
+          name: "FFDHE Groups",
+          nodes: [
+            { id: "ffdhe2048", name: "FFDHE2048", bits: 112, status: "recommended", nodes: [] },
+            { id: "ffdhe3072", name: "FFDHE3072", bits: 128, status: "recommended", nodes: [] },
+            { id: "ffdhe4096", name: "FFDHE4096", bits: 152, status: "recommended", nodes: [] },
+            { id: "ffdhe6144", name: "FFDHE6144", bits: 176, status: "recommended", nodes: [] },
+            { id: "ffdhe8192", name: "FFDHE8192", bits: 192, status: "recommended", nodes: [] }
+          ]
+        },
+        {
+          id: "modp_oakley_groups",
+          name: "MODP Groups ",
+          nodes: [
+            { id: "modp1536", name: "MODP 1536 (Group 5)", bits: 96, status: "legacy", nodes: [] },
+            { id: "modp2048", name: "MODP 2048 (Group 14)", bits: 112, status: "legacy", nodes: [] },
+            { id: "modp3072", name: "MODP 3072 (Group 15)", bits: 128, status: "legacy", nodes: [] },
+            { id: "modp4096", name: "MODP 4096 (Group 16)", bits: 152, status: "legacy", nodes: [] },
+            { id: "modp6144", name: "MODP 6144 (Group 17)", bits: 176, status: "legacy", nodes: [] },
+            { id: "modp8192", name: "MODP 8192 (Group 18)", bits: 192, status: "legacy", nodes: [] }
+          ]
+        },
+        {
+          id: "x9_dh_groups",
+          name: "ANSI X9.42 DH Groups",
+          nodes: [
+            { id: "x942_2048", name: "X9.42 2048-bit Prime", bits: 112, status: "legacy", nodes: [] },
+            { id: "x942_3072", name: "X9.42 3072-bit Prime", bits: 128, status: "legacy", nodes: [] }
+          ]
+        }
+      ]
     },
+
+    /*──────────────────────────── 2. ELLIPTIC-CURVE GROUPS ─────────────────────────*/
     {
       id: "elliptic_curve_families",
-      name: "Elliptic Curve Families",
+      name: "Elliptic-Curve Groups",
       nodes: [
         {
-          id: "nist_curves",
-          name: "NIST Standard Curves",
+          id: "nist_family",
+          name: "NIST Short-Weierstrass",
           nodes: [
-            { id: "secp256r1", name: "secp256r1 (P-256)", nodes: [] },
-            { id: "secp384r1", name: "secp384r1 (P-384)", nodes: [] },
-            { id: "secp521r1", name: "secp521r1 (P-521)", nodes: [] },
-          ],
+            { id: "secp256r1", name: "secp256r1 (P-256)", bits: 128, status: "recommended", nodes: [] },
+            { id: "secp384r1", name: "secp384r1 (P-384)", bits: 192, status: "recommended", nodes: [] },
+            { id: "secp521r1", name: "secp521r1 (P-521)", bits: 256, status: "recommended", nodes: [] }
+          ]
         },
         {
-          id: "safe_curves",
-          name: "Modern Curves",
+          id: "modern_safe_curves",
+          name: "Modern Safe Curves",
           nodes: [
-            { id: "curve25519", name: "Curve25519", nodes: [] },
-            { id: "ed25519", name: "Ed25519", nodes: [] },
-            { id: "curve448", name: "Curve448 (Goldilocks)", nodes: [] },
-            { id: "ed448", name: "Ed448", nodes: [] },
-          ],
+            { id: "curve25519", name: "Curve25519", bits: 128, status: "recommended", nodes: [] },
+            { id: "ed25519_curve", name: "Ed25519", bits: 128, status: "recommended", nodes: [] },
+            { id: "curve448", name: "Curve448 (Goldilocks)", bits: 224, status: "recommended", nodes: [] },
+            { id: "ed448_curve", name: "Ed448", bits: 224, status: "recommended", nodes: [] }
+          ]
         },
         {
-          id: "brainpool",
+          id: "brainpool_family",
           name: "Brainpool Curves",
           nodes: [
-            { id: "brainpoolp256", name: "brainpoolP256r1", nodes: [] },
-            { id: "brainpoolp512", name: "brainpoolP512r1", nodes: [] },
-          ],
+            { id: "brainpoolp256", name: "brainpoolP256r1", bits: 128, status: "recommended", nodes: [] },
+            { id: "brainpoolp384", name: "brainpoolP384r1", bits: 192, status: "recommended", nodes: [] },
+            { id: "brainpoolp512", name: "brainpoolP512r1", bits: 256, status: "recommended", nodes: [] }
+          ]
         },
         {
-          id: "koblitz",
+          id: "koblitz_family",
           name: "Koblitz Curves",
           nodes: [
-            { id: "secp256k1", name: "secp256k1 (used in Bitcoin)", nodes: [] },
-          ],
+            { id: "secp256k1", name: "secp256k1", bits: 128, status: "caution", nodes: [] }
+          ]
         },
-      ],
-    },
-    {
-      id: "pairing_friendly",
-      name: "Pairing-Friendly Curves",
-      nodes: [
-        { id: "bls12381", name: "BLS12-381", nodes: [] },
-        { id: "bls12377", name: "BLS12-377", nodes: [] },
-        { id: "bn254", name: "BN254 (Barreto–Naehrig)", nodes: [] },
-        { id: "mnt4", name: "MNT4", nodes: [] },
-        { id: "mnt6", name: "MNT6", nodes: [] },
-      ],
-    },
-    {
-      id: "isogeny_curve_sets",
-      name: "Isogeny-Based Curves",
-      nodes: [
-        { id: "sidh_p751", name: "SIDH P751", nodes: [] },
-        { id: "csidh_512", name: "CSIDH-512", nodes: [] },
-      ],
-    },
-    {
-      id: "class_group_action_params",
-      name: "Class Group Action Sets",
-      nodes: [
-        { id: "csidh", name: "CSIDH Parameter Sets", nodes: [] },
-        { id: "ctidh", name: "CTIDH (Compressed Isogeny)", nodes: [] },
-      ],
-    },
-  ],
+        {
+          id: "pairing_friendly_family",
+          name: "Pairing-Friendly Curves",
+          nodes: [
+            { id: "bls12381", name: "BLS12-381", bits: 128, status: "recommended", nodes: [] },
+            { id: "bls12377", name: "BLS12-377", bits: 128, status: "recommended", nodes: [] },
+            { id: "bw6_761", name: "BW6-761", bits: 128, status: "recommended", nodes: [] },
+            { id: "bn254", name: "BN254", bits: 100, status: "legacy", nodes: [] },
+            { id: "mnt4", name: "MNT4", bits: 110, status: "legacy", nodes: [] },
+            { id: "mnt6", name: "MNT6", bits: 110, status: "legacy", nodes: [] }
+          ]
+        },
+        {
+          id: "isogeny_family",
+          name: "Supersingular Isogeny Curves",
+          nodes: [
+            { id: "sike_p434", name: "SIKE P434", bits: 128, status: "broken", nodes: [] },
+            { id: "sidh_p751", name: "SIDH P751", bits: 192, status: "broken", nodes: [] },
+            { id: "csidh_512", name: "CSIDH-512", bits: 128, status: "research", nodes: [] }
+          ]
+        },
+        {
+          id: "class_group_action_family",
+          name: "Class-Group Action Sets",
+          nodes: [
+            { id: "csidh_1024", name: "CSIDH-1024", bits: 192, status: "research", nodes: [] },
+            { id: "ctidh_512", name: "CTIDH-512", bits: 128, status: "research", nodes: [] }
+          ]
+        }
+      ]
+    }
+  ]
 };
 
 export const DesignTrustModels = {
@@ -1609,51 +1947,72 @@ export const DesignTrustModels = {
   name: "Design and Trust Models",
   nodes: [
     {
-      id: "adversarial_capabilities",
-      name: "Adversarial Assumptions",
+      id: "adversarial_models",
+      name: "Adversary Models",
       nodes: [
-        { id: "honest_but_curious", name: "Honest-but-Curious (Semi-Honest)", nodes: [] },
-        { id: "malicious", name: "Malicious Adversary", nodes: [] },
-        { id: "covert", name: "Covert Adversary", nodes: [] },
-        { id: "adaptive", name: "Adaptive Adversary", nodes: [] },
-        { id: "static", name: "Static Adversary", nodes: [] },
-        { id: "insider", name: "Insider Attacker", nodes: [] },
-        { id: "quantum", name: "Quantum Adversary", nodes: [] },
-      ],
+        {
+          id: "by_capability",
+          name: "By Capability",
+          nodes: [
+            { id: "honest_but_curious", name: "Honest-but-Curious (Semi-Honest)", nodes: [] },
+            { id: "malicious", name: "Malicious Adversary", nodes: [] },
+            { id: "covert", name: "Covert Adversary", nodes: [] }
+          ]
+        },
+        {
+          id: "by_positioning",
+          name: "By Positioning or Adaptivity",
+          nodes: [
+            { id: "static", name: "Static Adversary", nodes: [] },
+            { id: "adaptive", name: "Adaptive Adversary", nodes: [] },
+            { id: "insider", name: "Insider Attacker", nodes: [] },
+            { id: "quantum", name: "Quantum Adversary", nodes: [] }
+          ]
+        }
+      ]
     },
     {
-      id: "participant_roles",
-      name: "Trust in Participants",
+      id: "participant_models",
+      name: "Participant & Authority Trust",
       nodes: [
         { id: "trusted_setup", name: "Trusted Setup Assumption", nodes: [] },
-        { id: "no_trusted_setup", name: "Transparent Setup (No Trusted Setup)", nodes: [] },
-        { id: "semi_trusted_authority", name: "Semi-Trusted Authorities (e.g., KDC, CA)", nodes: [] },
-        { id: "multi_party_computation", name: "Threshold / MPC Trust Model", nodes: [] },
-      ],
+        { id: "no_trusted_setup", name: "Transparent Setup", nodes: [] },
+        { id: "semi_trusted_authority", name: "Semi-Trusted Authorities", nodes: [] },
+        { id: "multi_party_computation", name: "Threshold / MPC Trust Model", nodes: [] }
+      ]
     },
     {
-      id: "infrastructure_assumptions",
-      name: "Infrastructure Trust Assumptions",
+      id: "network_assumptions",
+      name: "Network & Communication Assumptions",
       nodes: [
-        { id: "secure_channels", name: "Secure Channels (e.g., TLS)", nodes: [] },
+        { id: "secure_channels", name: "Secure Channels ", nodes: [] },
         { id: "authenticated_channels", name: "Authenticated Channels", nodes: [] },
-        { id: "global_clock", name: "Global Time / Clock Assumption", nodes: [] },
-        { id: "randomness_model", name: "Randomness Generation Assumption", nodes: [] },
-        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
-      ],
+        { id: "global_clock", name: "Global Time / Clock Assumption", nodes: [] }
+      ]
     },
     {
-      id: "failure_models",
-      name: "Failure and Recovery Models",
+      id: "setup_models",
+      name: "Setup and Environment Models",
+      nodes: [
+        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
+        { id: "randomness_model", name: "Randomness Generation Assumption", nodes: [] }
+      ]
+    },
+    {
+      id: "failure_resilience",
+      name: "Failure and Resilience Models",
       nodes: [
         { id: "fail_secure", name: "Fail-Secure", nodes: [] },
         { id: "fail_open", name: "Fail-Open", nodes: [] },
-        { id: "leakage_resilience", name: "Leakage Resilience", nodes: [] },
         { id: "robustness", name: "Robustness to Faults or Corruption", nodes: [] },
-      ],
-    },
-  ],
+        { id: "leakage_resilience", name: "Leakage Resilience", nodes: [] }
+      ]
+    }
+  ]
 };
+
+
+
 /**
  * Compact + **complete** catalogue of formal cryptographic goals.
  * 34 leaf-level notions → 34 cheat-sheets.
@@ -2015,9 +2374,9 @@ export const KeyManagementEntropy = {
       id: "key_wrapping",
       name: "Key-Wrapping Algorithms",
       nodes: [
-        { id: "aes_kw", name: "AES-KW (RFC 3394)", nodes: [] },
-        { id: "aes_kwp", name: "AES-KWP (RFC 5649)", nodes: [] },
-        { id: "rsa_wrap", name: "RSA-Wrapping (Hybrid)", nodes: [] },
+        { id: "aes_kw", name: "AES-KW ", nodes: [] },
+        { id: "aes_kwp", name: "AES-KWP", nodes: [] },
+        { id: "rsa_wrap", name: "RSA-Wrapping", nodes: [] },
       ],
     },
     {
@@ -2079,8 +2438,8 @@ export const SideChannelProtections = {
       name: "Hardened Cryptographic Libraries",
       nodes: [
         { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
-        { id: "bearssl", name: "BearSSL (constant-time primitives)", nodes: [] },
-        { id: "fiat_crypto", name: "Fiat-Crypto (formally verified)", nodes: [] },
+        { id: "bearssl", name: "BearSSL ", nodes: [] },
+        { id: "fiat_crypto", name: "Fiat-Crypto", nodes: [] },
       ],
     },
   ],

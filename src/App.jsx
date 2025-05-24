@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
+import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps }) {
@@ -158,7 +158,6 @@ const maps = [
       { id: "asymmetric", name: "Asymmetric Encryption" },
       { id: "KeyExchange", name: "Key Exchange" },
       { id: "signatures", name: "Digital Signatures" },
-      { id: "SymmetricAlgorithms", name: "Symmetric Algorithms" },
       { id: "BlockCiphers", name: "Block Ciphers" },
       { id: "StreamCiphers", name: "Stream Ciphers" },
       { id: "AEAD", name: "AEAD Schemes" },
@@ -503,11 +502,10 @@ Signature schemes are embedded in the trust architecture of the internet: from s
 Classical techniques (e.g., RSA-PSS, ECDSA) remain dominant in many standards, while post-quantum alternatives,including lattice- and hash-based designs, are emerging as credible successors in the face of quantum threat models.
   </p>
 
-  {/* Symmetric Algorithms */}
-<div id="SymmetricAlgorithms">
-  <AutoTreeDOM raw={SymmetricAlgorithms} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
+  {/* Block Ciphers */}
+<div id="BlockCiphers">
+  <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
 </div>
-
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
  Symmetric cryptography forms the backbone of most practical cryptographic systems, offering high-speed, low-latency operations essential for real-time encryption and authentication. 
   Symmetric cryptography relies on a shared secret key known to both communicating parties, for both encryption and message authentication. 
@@ -523,10 +521,7 @@ The Advanced Encryption Standard (AES), with its 128-bit block size and variable
 AES supports key sizes of 128, 192, and 256 bits, and can be used with many different modes of operation.
   </p>
 
-  {/* Block Ciphers */}
-<div id="BlockCiphers">
-  <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
-</div>
+
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
 Security of a block cipher rests on resisting a range of attacks: linear and differential cryptanalysis, related-key attacks, biclique methods, and more recently, side-channel leakage in physical implementations. 
