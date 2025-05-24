@@ -2,47 +2,119 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import CheatSheet from "./components/CheatSheet";
-import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, SecurityAssumptions, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
+import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, SymmetricAlgorithms, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps }) {
-  return (
-<aside className="h-screen sticky top-0 z-40 flex flex-col bg-gradient-to-b from-[#f8fbff] to-[#e2e8f0] dark:from-[#0f172a] dark:to-[#1e293b] border-r border-border shadow-lg backdrop-blur-md">
- 
+  const [searchQuery, setSearchQuery] = useState("");
 
-  <nav className="flex-1 overflow-y-auto px-2 py-4 space-y-1">
-{maps.map((m) => (
-  <div key={m.id}>
-    <button
-      onClick={() =>
-        document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })
-      }
-      className="group w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-node-text dark:text-white"
-    >
-      <FolderTree size={18} className="shrink-0" />
-      <span>{m.name}</span>
-    </button>
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Enter") {
+      const query = searchQuery.trim().toLowerCase();
+      if (!query) return;
 
-    {/* Render children if any */}
-    {m.children?.map((child) => (
-      <button
-        key={child.id}
-        onClick={() =>
-          document.getElementById(child.id)?.scrollIntoView({ behavior: "smooth" })
+      // Remove old highlights
+      document.querySelectorAll("mark.search-highlight").forEach((mark) => {
+        const parent = mark.parentNode;
+        parent.replaceChild(document.createTextNode(mark.textContent), mark);
+        parent.normalize();
+      });
+
+      // Search and highlight
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: (node) =>
+            node.nodeValue.toLowerCase().includes(query)
+              ? NodeFilter.FILTER_ACCEPT
+              : NodeFilter.FILTER_SKIP,
         }
-        className="ml-6 w-full flex items-center text-sm px-3 py-1 text-muted-foreground hover:text-primary dark:hover:text-white"
-      >
-        <ChevronRight size={14} className="mr-2" />
-        {child.name}
-      </button>
-    ))}
-  </div>
-))}
-  </nav>
-</aside>
+      );
 
+      const match = walker.nextNode();
+      if (match) {
+        const index = match.nodeValue.toLowerCase().indexOf(query);
+        const originalText = match.nodeValue;
+
+        const span = document.createElement("span");
+span.innerHTML = `
+  ${originalText.slice(0, index)}
+  <mark class="search-highlight bg-yellow-300 ring-2 ring-accent rounded-sm px-1 transition-all duration-500">
+    ${originalText.slice(index, index + query.length)}
+  </mark>
+  ${originalText.slice(index + query.length)}
+`;
+
+        match.parentNode.replaceChild(span, match);
+        span.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  };
+
+  const filteredMaps = maps
+    .map((section) => {
+      const matchedChildren = section.children?.filter((child) =>
+        child.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      const matchesSection = section.name.toLowerCase().includes(searchQuery.toLowerCase());
+      if (matchesSection || matchedChildren.length > 0) {
+        return {
+          ...section,
+          children: matchesSection ? section.children : matchedChildren,
+        };
+      }
+      return null;
+    })
+    .filter(Boolean);
+
+  return (
+    <aside className="h-screen sticky top-0 z-40 flex flex-col bg-gradient-to-b from-[#f8fbff] to-[#e2e8f0] dark:from-[#0f172a] dark:to-[#1e293b] border-r border-border shadow-lg backdrop-blur-md">
+      <div className="px-4 py-2">
+        <input
+          type="text"
+          placeholder="Search topics..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={handleSearchKeyDown}
+  className="mb-4 w-full px-3 py-2 pl-10 rounded-md border border-muted shadow-sm bg-white dark:bg-gray-800 text-sm text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
+       />
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-2 py-0 space-y-0">
+        {filteredMaps.map((m) => (
+          <div key={m.id}>
+            <button
+              onClick={() =>
+                document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })
+              }
+              className="group w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-node-text dark:text-white"
+            >
+              <FolderTree size={18} className="shrink-0" />
+              <span>{m.name}</span>
+            </button>
+
+            {m.children?.map((child) => (
+              <button
+                key={child.id}
+                onClick={() =>
+                  document.getElementById(child.id)?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="ml-6 w-full flex items-center text-sm px-3 py-1 text-muted-foreground hover:text-primary dark:hover:text-white"
+              >
+                <ChevronRight size={14} className="mr-2" />
+                {child.name}
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </aside>
   );
 }
+
+
+
 
 function App() {
   const [darkMode, setDarkMode] = useState(false);

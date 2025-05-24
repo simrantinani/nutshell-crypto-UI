@@ -63,15 +63,22 @@ function getCenteredChildren(children, selectedId) {
   return reordered;
 }
 function getSecurityColor(nodeId) {
-  const status = securityStatusMap[nodeId];
-  if (status === "green") return "bg-green-500 text-white border-green-600";
-  if (status === "yellow") return "bg-yellow-400 text-black border-yellow-600";
-  if (status === "red") return "bg-red-500 text-white border-red-600";
-  return ""; // default
+  const status = securityStatusMap[nodeId.toLowerCase()];
+  switch (status) {
+    case "green":
+      return "bg-green-500 text-white border-green-600 shadow-md";
+    case "yellow":
+      return "bg-yellow-400 text-black border-yellow-600 shadow-md";
+    case "red":
+      return "bg-red-500 text-white border-red-600 shadow-md";
+    default:
+return "bg-gray-50 text-node-text border border-gray-300 shadow-sm";
+  }
 }
 
+
 function getSecurityTooltip(id) {
-  const status = securityStatusMap[id];
+  const status = securityStatusMap[id.toLowerCase()]; // normalize casing
   if (status === "green") return "Secure and recommended.";
   if (status === "yellow") return "Deprecated or limited-use.";
   if (status === "red") return "Broken or insecure — do not use.";
@@ -199,19 +206,19 @@ useEffect(() => {
           <RippleButton
             onClick={handleNodeClick}
             rippleColor="rgba(124, 58, 237, 0.12)"
-            className={`
-              rounded-theme px-4 py-2.5
-              text-base font-medium text-node-text bg-node-bg
-              border border-node-border shadow-soft
-              hover:bg-node-hover hover:text-primary hover:border-primary
-              active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-node-ring/40
-              ${isActive ? `
-                bg-primary text-white
-                border-primary ring-2 ring-primary-dark/40 shadow-md
-              ` : ''}
-              ${isLeaf ? getSecurityColor(node.id) : ''}
+className={`rounded-theme px-4 py-2.5
+  text-base font-medium
+  border shadow-soft
+  active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-node-ring/40
+  ${isActive
+    ? "bg-primary text-white border-primary ring-2 ring-primary-dark/40 shadow-md"
+    : isLeaf
+      ? getSecurityColor(node.id)
+      : "bg-node-bg text-node-text border-node-border"
+  }
+  hover:bg-node-hover hover:text-primary hover:border-primary
+`}
 
-            `}
           >
     <span title={node.description || getSecurityTooltip(node.id)}>
   {node.name}
