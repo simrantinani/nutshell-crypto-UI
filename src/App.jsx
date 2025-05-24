@@ -280,6 +280,7 @@ const maps = [
 Cryptography comprises a layered system of concepts, constructions, and standards. Its design involves components from multiple disciplines, including algebra, complexity theory, information theory, and protocol engineering. These components are not interchangeable; rather, they serve distinct purposes in a secure system. Understanding how these parts relate—what they assume, what they provide, and what depends on them—is essential to applying cryptography correctly.
 The structure presented here organizes cryptographic mechanisms into conceptual layers. Each layer addresses a different stage in the transformation from abstract security goals to concrete, usable tools.    </p>
   </section>
+<div className="h-px bg-border my-12" />
 
 <section id="goals-threats" className="mb-12 scroll-mt-24 mb-12">
 
@@ -333,6 +334,7 @@ Threat models further classify adversaries based on their computational resource
   </p>
 </section>
 
+<div className="h-px bg-border my-12" />
 
   {/* Core building blocks */}
   <section id="primitives" className="mb-12">
@@ -376,6 +378,7 @@ Standardized parameter families facilitate interoperability and simplify deploym
 
   </section>
 
+<div className="h-px bg-border my-12" />
 
 
 <section id="modes-schemes" className="mb-12">
@@ -571,6 +574,8 @@ Internally, many stream ciphers rely on structures like linear-feedback shift re
 
 </section>
 
+<div className="h-px bg-border my-12" />
+
 {/* Protocols and Encodings*/}
 <section id="protocols" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Protocols and Encoding</h2>
@@ -600,7 +605,7 @@ Widely deployed cryptographic protocols include TLS for secure web traffic, SSH 
 At the infrastructure layer, VPNs use IPsec or WireGuard to secure traffic across untrusted networks.
 Identity systems rely on OAuth 2.0 and OpenID Connect to delegate access securely across domains. These protocols integrate cryptographic primitives into structured message flows designed to resist real-world threats.  
 Blockchain protocols like Bitcoin and Ethereum embed cryptographic consensus and digital signatures to enable decentralized trust. </p>
-</section>
+
   {/* Encoding Formats */}
 <div id="EncodingFormats">
   <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} cheatSheetNode={cheatSheetNode} />
@@ -619,9 +624,9 @@ In practical systems, these entities must be serialized into byte-level formats 
 Encoding also interacts with padding, randomness, and structural markers that may be required by cryptographic schemes. 
 In RSA encryption, for instance, standards like PKCS#1 v1.5 and OAEP define specific byte-level layouts for plaintexts, incorporating padding, hashes, and length fields in ways that are essential to resisting adaptive chosen-ciphertext attacks.
   </p>
+</section>
 
-
-<hr className="my-8 border-t border-black-300" />
+<div className="h-px bg-border my-12" />
 
 
 {/* Trust Models and Deployment Architectures*/}
@@ -655,7 +660,7 @@ Trust and deployment models specify the environment in which cryptographic syste
     In hardware-rooted architectures, cryptographic keys are stored and executed within secure hardware, such as Trusted Platform Modules (TPMs), secure elements, or Hardware Security Modules (HSMs).
 Decentralized systems like blockchans replace centralized roots of trust with consensus among distributed nodes, while systems like Key Transparency, Certificate Transparency, and Rekor introduce public logs that allow clients to verify key bindings and detect equivocation.
 </p>
-<hr className="my-8 border-t border-black-300" />
+<div className="h-px bg-border my-12" />
 
 {/* Libraries & Tools */}
 <section id="libraries" className="mb-12">
@@ -710,7 +715,7 @@ Some testing frameworks also incorporate dynamic analysis, observing how cryptog
 
 
 
-    <hr className="my-8 border-t border-black-300" />
+<div className="h-px bg-border my-12" />
 
   <section id="under-the-hood" className="mb-12 scroll-mt-24">
   <h2 className="text-2xl font-bold mb-2">Under the Hood: Assumptions and Proofs</h2>
