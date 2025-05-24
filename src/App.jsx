@@ -279,7 +279,7 @@ const maps = [
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models. These mechanisms are not interchangeable components; rather, they form a dependency hierarchy, where the strength and applicability of higher-level protocols depend on the correctness of lower-level primitives and assumptions.
 
-This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level—from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.   </p>
+This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level, from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.   </p>
   </section>
 <div className="h-px bg-border my-12" />
 
