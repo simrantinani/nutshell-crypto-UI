@@ -203,7 +203,7 @@ const maps = [
 
 
   return (
-<div className="relative flex min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
+<div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
   {/* Light mode only: tiled background + gradient */}
 {!darkMode && (
   <div className="fixed inset-0 -z-10 pointer-events-none select-none" aria-hidden="true">
@@ -786,7 +786,18 @@ Post-quantum candidates rely on problems like LWE, Ring-LWE, and code-based deco
 )}
       </div>
     </div>
+
+    <footer className="text-center text-xs text-muted-foreground py-6 border-t border-border bg-white dark:bg-[#0f172a] space-y-1">
+  <p>© {new Date().getFullYear()} Simran Tinani. All rights reserved.</p>
+ <p className="mt-1 text-[9px] text-muted-foreground">
+  All content and code are proprietary and may not be reused or redistributed without explicit permission.
+</p>
+
+
+</footer>
+
     </div>
+    
   );
 
 }
