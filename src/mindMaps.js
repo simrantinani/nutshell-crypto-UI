@@ -1,4 +1,4 @@
-import { trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -1174,242 +1174,256 @@ export const Protocols = {
   ],
 };
 export const Libraries = {
-  id: "crypto_libraries",
-  name: "Implementation Libraries",
+  id: "crypto_libraries", name: "Implementation Libraries",
   nodes: [
     {
-      id: "platform_crypto",
-      name: "Platform Cryptography",
+      id: "platform_crypto", name: "Platform APIs",
       nodes: [
-        { id: "corecrypto", name: "Apple CoreCrypto / CommonCrypto", nodes: [] },
-        { id: "cng", name: "Windows CNG / bcrypt", nodes: [] },
-        { id: "android_keystore", name: "Android Keystore", nodes: [] },
-        { id: "webcrypto", name: "WebCrypto API (browser)", nodes: [] },
+        toolDocs.cryptoKit,
+        toolDocs.swift,
+        toolDocs.cng,
+        { ...trustDocs.device, id: "android_keystore", name: "Android Keystore", description: "Keep keys in the platform keystore and request operations by alias. Hardware backing depends on the device and key." },
+        toolDocs.webcrypto,
       ],
     },
     {
-      id: "low_level",
-      name: "Low-Level Libraries",
-      nodes: [
-        { id: "openssl", name: "OpenSSL (C)", nodes: [] },
-        { id: "boringssl", name: "BoringSSL (Google, TLS-focused)", nodes: [] },
-        { id: "libressl", name: "LibreSSL (OpenBSD fork)", nodes: [] },
-        { id: "wolfssl", name: "WolfSSL (embedded)", nodes: [] },
-        { id: "mbedtls", name: "mbedTLS (ARM)", nodes: [] },
-        { id: "nss", name: "NSS (Mozilla)", nodes: [] },
-        { id: "botan", name: "Botan (C++)", nodes: [] },
-        { id: "crypto_pp", name: "Crypto++ (C++)", nodes: [] },
-        { id: "tinycrypt", name: "tinycrypt (IoT)", nodes: [] },
-        { id: "libgcrypt", name: "Libgcrypt (GNUPG)", nodes: [] },
-        { id: "nettle", name: "Nettle (GnuTLS)", nodes: [] },
-        { id: "liboqs", name: "liboqs (Post-Quantum)", nodes: [] },
-        { id: "rustcrypto", name: "RustCrypto crates", nodes: [] },
-        { id: "rustls", name: "rustls (TLS in Rust)", nodes: [] },
-        { id: "s2n_tls", name: "s2n-tls (AWS)", nodes: [] },
-      ],
-    },
-    {
-      id: "high_level",
-      name: "High-Level Libraries and Frameworks",
-      nodes: [
-        { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
-        { id: "tink", name: "Google Tink (multi-language)", nodes: [] },
-        { id: "ring", name: "Ring (Rust)", nodes: [] },
-        { id: "bouncycastle", name: "BouncyCastle (Java / C#)", nodes: [] },
-        { id: "pyca_cryptography", name: "cryptography (Python)", nodes: [] },
-        { id: "pynacl", name: "PyNaCl (Python)", nodes: [] },
-        { id: "fernet", name: "Fernet (Python symmetric encryption)", nodes: [] },
-        { id: "go_crypto", name: "crypto/* (Go standard library)", nodes: [] },
-        { id: "node_crypto", name: "Node.js crypto module", nodes: [] },
-        { id: "java_jca", name: "Java Cryptography Architecture (JCA)", nodes: [] },
-      ],
-    },
-    {
-      id: "format_helpers",
-      name: "Format / Protocol-Specific Helpers",
-      nodes: [
-        { id: "jose", name: "JOSE / JWT / JWE libraries", nodes: [] },
-        { id: "asn1_parsers", name: "ASN.1 Parsers (asn1crypto, asn1.js)", nodes: [] },
-        { id: "pem_tools", name: "PEM / DER encoders & decoders", nodes: [] },
-        { id: "saml_toolkits", name: "SAML Toolkits", nodes: [] },
-        { id: "acme_clients", name: "ACME Clients (Let's Encrypt, Certbot)", nodes: [] },
-      ],
-    },
-    {
-      id: "language_specific",
-      name: "Language-Specific Index",
+      id: "low_level", name: "Native libraries and TLS",
       nodes: [
         {
-          id: "python",
-          name: "Python",
+          id: "tls_implementations", name: "TLS implementations",
           nodes: [
-            { id: "pyca_cryptography_ref", name: "cryptography", nodes: [] },
-            { id: "pynacl_ref", name: "PyNaCl", nodes: [] },
-            { id: "fernet_ref", name: "Fernet", nodes: [] },
-            { id: "pyopenssl", name: "PyOpenSSL (OpenSSL wrapper)", nodes: [] },
+            toolDocs.openssl,
+            toolDocs.libressl,
+            toolDocs.wolfssl,
+            toolDocs.mbedtls,
+            toolDocs.nss,
+            toolDocs.rustls,
+            toolDocs.s2n,
+            toolDocs.boringssl,
           ],
         },
         {
-          id: "javascript",
-          name: "JavaScript / TypeScript",
+          id: "primitive_libraries", name: "Primitive libraries",
           nodes: [
-            { id: "node_crypto_ref", name: "Node.js crypto", nodes: [] },
-            { id: "tweetnacl_js", name: "TweetNaCl.js", nodes: [] },
-            { id: "jose_ref", name: "jose / JWT libs", nodes: [] },
-            { id: "cryptojs", name: "CryptoJS", nodes: [] },
-          ],
-        },
-        {
-          id: "go",
-          name: "Go",
-          nodes: [
-            { id: "go_crypto_ref", name: "crypto/* std lib", nodes: [] },
-            { id: "xcrypto_tls", name: "x/crypto/tls", nodes: [] },
-          ],
-        },
-        {
-          id: "rust",
-          name: "Rust",
-          nodes: [
-            { id: "ring_ref", name: "Ring", nodes: [] },
-            { id: "rustcrypto_ref", name: "RustCrypto", nodes: [] },
-            { id: "rustls_ref", name: "rustls", nodes: [] },
-            { id: "sodiumoxide", name: "sodiumoxide (libsodium wrapper)", nodes: [] },
-          ],
-        },
-        {
-          id: "java",
-          name: "Java",
-          nodes: [
-            { id: "bouncycastle_ref", name: "BouncyCastle", nodes: [] },
-            { id: "java_jca_ref", name: "JCA", nodes: [] },
-          ],
-        },
-        {
-          id: "csharp",
-          name: "C# / .NET",
-          nodes: [
-            { id: "dotnet_crypto", name: "System.Security.Cryptography", nodes: [] },
-            { id: "bouncycastle_dotnet", name: "BouncyCastle (C# port)", nodes: [] },
+            toolDocs.psa,
+            toolDocs.botan,
+            toolDocs.crypto_pp,
+            toolDocs.libgcrypt,
+            toolDocs.nettle,
+            toolDocs.rustcrypto,
+            toolDocs.ring,
+            toolDocs.awslc,
+            toolDocs.liboqs,
           ],
         },
       ],
     },
-  ],
-};
-
-export const TestingTools = {
-  id: "crypto_testing",
-  name: "Testing and Misuse Detection",
-  nodes: [
     {
-      id: "misuse_detection",
-      name: "Static Misuse Detection",
+      id: "high_level", name: "Application libraries and language APIs",
       nodes: [
-        { id: "wycheproof",     name: "Wycheproof (Google test suite)", nodes: [] },
-        { id: "cryptolint",     name: "CryptoLint (C static analyzer)", nodes: [] },
-        { id: "cryptoguard",    name: "CryptoGuard (Java analyzer)", nodes: [] },
-        { id: "semgrep_crypto", name: "Semgrep Crypto Rules", nodes: [] },
+        toolDocs.libsodium,
+        toolDocs.tink,
+        toolDocs.bc,
+        toolDocs.pyca,
+        toolDocs.pynacl,
+        toolDocs.fernet,
+        toolDocs.go,
+        toolDocs.node,
+        toolDocs.java,
       ],
     },
     {
-      id: "dynamic_analysis",
-      name: "Dynamic Analysis",
+      id: "tink_workflow", name: "Encrypting a record with Tink",
       nodes: [
-        { id: "crylogger", name: "CryLogger (dynamic misuse logger)", nodes: [] },
-        { id: "cifuzz",    name: "CIFuzz (CI fuzzing tool)", nodes: [] },
+        toolDocs.tinkjava,
+        toolDocs.tinkaead,
+        toolDocs.tinkhandle,
+        toolDocs.tinkrotate,
       ],
     },
     {
-      id: "fuzzing_tools",
-      name: "Fuzzing and Runtime Testing",
+      id: "format_helpers", name: "Formats and certificates",
       nodes: [
-        { id: "libfuzzer",    name: "libFuzzer", nodes: [] },
-        { id: "afl",          name: "AFL ", nodes: [] },
-        { id: "aflplusplus",  name: "AFL++", nodes: [] },
-        { id: "honggfuzz",    name: "honggfuzz", nodes: [] },
-        { id: "oss_fuzz",     name: "OSS-Fuzz ", nodes: [] },
-        { id: "tls_fuzzer",   name: "TLS-Fuzzer", nodes: [] },
-        { id: "boring_fuzz",  name: "BORING-Fuzz ", nodes: [] },
+        toolDocs.jose,
+        toolDocs.asn,
+        toolDocs.pem,
+        toolDocs.saml,
+        toolDocs.acme,
       ],
     },
     {
-      id: "side_channel_tools",
-      name: "Side-Channel Analysis",
+      id: "language_specific", name: "Find by language",
       nodes: [
-        { id: "ctgrind",     name: "ctgrind ", nodes: [] },
-        { id: "ct_fuzz",     name: "ct-fuzz ", nodes: [] },
-        { id: "maskverif",   name: "MaskVerif ", nodes: [] },
-        { id: "faude",       name: "Faude", nodes: [] },
+        {
+          id: "python", name: "Python",
+          nodes: [
+            { ...toolDocs.pyca, id: "pyca_cryptography_ref" },
+            { ...toolDocs.pynacl, id: "pynacl_ref" },
+            { ...toolDocs.fernet, id: "fernet_ref" },
+            toolDocs.pytls,
+            toolDocs.pyopenssl,
+          ],
+        },
+        {
+          id: "javascript", name: "JavaScript and TypeScript",
+          nodes: [
+            { ...toolDocs.webcrypto, id: "browser_crypto_ref" },
+            { ...toolDocs.node, id: "node_crypto_ref" },
+            { ...toolDocs.jose, id: "jose_ref" },
+            toolDocs.libsodiumjs,
+            toolDocs.tweetnacl,
+          ],
+        },
+        {
+          id: "go", name: "Go",
+          nodes: [
+            { ...toolDocs.go, id: "go_crypto_ref" },
+            toolDocs.gotls,
+          ],
+        },
+        {
+          id: "rust", name: "Rust",
+          nodes: [
+            { ...toolDocs.ring, id: "ring_ref" },
+            { ...toolDocs.rustcrypto, id: "rustcrypto_ref" },
+            { ...toolDocs.rustls, id: "rustls_ref" },
+            { ...toolDocs.awslc, id: "aws_lc_ref" },
+          ],
+        },
+        {
+          id: "java", name: "Java",
+          nodes: [
+            { ...toolDocs.bc, id: "bouncycastle_ref" },
+            { ...toolDocs.java, id: "java_jca_ref" },
+          ],
+        },
+        {
+          id: "csharp", name: "C# and .NET",
+          nodes: [
+            toolDocs.dotnet,
+            { ...toolDocs.bc, id: "bouncycastle_dotnet" },
+          ],
+        },
       ],
     },
     {
-      id: "randomness_tests",
-      name: "Randomness and Conformance Testing",
+      id: "retired_libraries", name: "Legacy libraries and migration",
       nodes: [
-        { id: "nist_sts",     name: "NIST STS", nodes: [] },
-        { id: "dieharder",    name: "DieHarder", nodes: [] },
-        { id: "practrand",    name: "PractRand", nodes: [] },
-        { id: "ent",          name: "ENT ", nodes: [] },
-        { id: "test_vectors", name: "Standard Test Vectors", nodes: [] },
+        toolDocs.tinycrypt,
+        toolDocs.cryptojs,
+        toolDocs.sodiumoxide,
       ],
     },
   ],
 };
 
 export const VerificationTools = {
-  id: "crypto_verification",
-  name: "Formal Verification and Analysis",
+  id: "crypto_verification", name: "Formal Verification and Analysis",
   nodes: [
     {
-      id: "theorem_provers",
-      name: "General Theorem Provers",
+      id: "theorem_provers", name: "Proof assistants and environments",
       nodes: [
-        { id: "coq",            name: "Coq / FCF / CertiCrypt", nodes: [] },
-        { id: "isabelle_hol",   name: "Isabelle/HOL (CryptoHOL)", nodes: [] },
-        { id: "pvs",            name: "PVS / SPARK", nodes: [] },
-        { id: "lean",           name: "Lean (Mathlib)", nodes: [] },
-        { id: "why3",           name: "Why3 / WhyML", nodes: [] },
+        toolDocs.rocq,
+        toolDocs.isabelle,
+        toolDocs.pvs,
+        toolDocs.lean,
+        toolDocs.why3,
       ],
     },
     {
-      id: "crypto_specific_frameworks",
-      name: "Crypto Proof Frameworks",
+      id: "crypto_specific_frameworks", name: "Proofs and program verification",
       nodes: [
-        { id: "easycrypt",          name: "EasyCrypt", nodes: [] },
-        { id: "cryptoverif",        name: "CryptoVerif", nodes: [] },
-        { id: "fstar",              name: "F* / EverCrypt", nodes: [] },
-        { id: "fiat_cryptography",  name: "Fiat Cryptography", nodes: [] },
+        toolDocs.easycrypt,
+        toolDocs.cryptoverif,
+        toolDocs.fstar,
+        toolDocs.fiat,
       ],
     },
     {
-      id: "symbolic_protocol_verifiers",
-      name: "Symbolic Verifiers",
+      id: "symbolic_protocol_verifiers", name: "Symbolic protocol models",
       nodes: [
-        { id: "proverif",    name: "ProVerif", nodes: [] },
-        { id: "tamarin",     name: "Tamarin Prover", nodes: [] },
-        { id: "scyther",     name: "Scyther", nodes: [] },
-        { id: "avispa",      name: "AVISPA (OFMC, CL-AtSe)", nodes: [] },
-        { id: "maude_npa",   name: "Maude-NPA", nodes: [] },
+        toolDocs.proverif,
+        toolDocs.tamarin,
+        toolDocs.scyther,
+        toolDocs.avispa,
+        toolDocs.maude,
       ],
     },
     {
-      id: "verified_implementations",
-      name: "Verified Implementations & Compilers",
+      id: "verified_implementations", name: "Verified code and extraction",
       nodes: [
-        { id: "kremlin",      name: "KreMLin", nodes: [] },
-        { id: "hacl_star",    name: "HACL*", nodes: [] },
-        { id: "evercrypt",    name: "EverCrypt", nodes: [] },
-        { id: "vale",         name: "Vale ", nodes: [] },
-        { id: "ct_verif",     name: "Ct-verif / Micromega ", nodes: [] },
-        { id: "klee",         name: "KLEE ", nodes: [] },
-        { id: "maskverif",    name: "MaskVerif ", nodes: [] },
+        toolDocs.karamel,
+        toolDocs.hacl,
+        { ...toolDocs.hacl, id: "evercrypt", name: "EverCrypt", description: "A cryptographic provider from the HACL* project that selects implementations for the target platform." },
+        toolDocs.vale,
+      ],
+    },
+    {
+      id: "implementation_checks", name: "Implementation analysis",
+      nodes: [
+        toolDocs.ctverif,
+        toolDocs.mask,
+        toolDocs.klee,
       ],
     },
   ],
 };
 
-
+export const TestingTools = {
+  id: "crypto_testing", name: "Testing and Misuse Detection",
+  nodes: [
+    {
+      id: "conformance", name: "Test vectors and conformance",
+      nodes: [
+        toolDocs.wycheproof,
+        toolDocs.testvectors,
+        toolDocs.nist,
+      ],
+    },
+    {
+      id: "misuse_detection", name: "Static checks",
+      nodes: [
+        toolDocs.lint,
+        toolDocs.guard,
+        toolDocs.semgrep,
+      ],
+    },
+    {
+      id: "dynamic_analysis", name: "Runtime checks",
+      nodes: [
+        toolDocs.crylogger,
+        toolDocs.tlsfuzzer,
+      ],
+    },
+    {
+      id: "fuzzing_tools", name: "Software testing infrastructure",
+      nodes: [
+        toolDocs.libfuzzer,
+        toolDocs.afl,
+        toolDocs.aflplus,
+        toolDocs.fuzz,
+        toolDocs.oss,
+        toolDocs.cifuzz,
+      ],
+    },
+    {
+      id: "randomness_tests", name: "Statistical tests",
+      nodes: [
+        toolDocs.stsrev,
+        toolDocs.diehard,
+        toolDocs.pract,
+        toolDocs.ent,
+      ],
+    },
+    {
+      id: "side_channel_tools", name: "Implementation timing checks",
+      nodes: [
+        toolDocs.ctgrind,
+        toolDocs.ctfuzz,
+      ],
+    },
+  ],
+};
 
 export const EncodingFormats = {
   id: "encoding_formats",

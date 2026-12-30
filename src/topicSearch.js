@@ -26,6 +26,10 @@ for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 const links = new Map(topics.map(topic => [topic.href, topic]));
 // Keep bookmarks working after a topic changes maps or duplicates are merged.
 const redirects = new Map([
+  // Retired labels land on the surrounding category. maskVerif has one canonical entry.
+  ["TestingTools/boring_fuzz", "TestingTools/fuzzing_tools"],
+  ["TestingTools/faude", "TestingTools/side_channel_tools"],
+  ["TestingTools/maskverif", "VerificationTools/maskverif"],
   ["AEAD/gcm_siv_repeat", "AEAD/gcm_siv"],
   ["BlockCiphers/sponge", "AEAD/sponge_based_aead"],
   ["BlockCiphers/ascon_aead128", "AEAD/ascon_aead128"],

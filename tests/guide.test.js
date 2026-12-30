@@ -167,7 +167,7 @@ test("each certificate lesson opens from its searchable map entry", () => {
   });
 });
 
-test("every protocol, encoding, trust and deployment leaf has a description and a catalogued source", () => {
+test("every chapter 5–7 leaf has a description and a catalogued source", () => {
   const records = StandardsByTopic.nodes.flatMap(group => group.nodes);
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
@@ -177,6 +177,9 @@ test("every protocol, encoding, trust and deployment leaf has a description and 
     assert.equal(node.reference, source.reference, node.name);
     assert.equal(node.reviewed, source.reviewed, node.name);
   }
+  check(maps.Libraries);
+  check(maps.VerificationTools);
+  check(maps.TestingTools);
   check(maps.DesignTrustModels);
   check(maps.DeploymentArchitectures);
   check(maps.Protocols);
@@ -193,4 +196,29 @@ test("ticket lessons follow searchable trust and deployment bookmarks", () => {
     assert.ok(searchTopics(node.name).some(result => result.node === node));
     assert.equal(node.source, path.lessons[i].source.source);
   });
+});
+
+test("retired libraries remain discoverable and separate from other tools", () => {
+  for (const id of ["cryptojs", "tinycrypt", "sodiumoxide"]) {
+    const topic = resolveTopic("#topic/Libraries/" + id);
+    assert.ok(topic.ancestors.includes("retired_libraries"));
+    assert.equal(topic.node.status, "legacy");
+    assert.equal(searchTopics(id)[0].node, topic.node);
+  }
+  assert.equal(resolveTopic("#topic/Libraries/liboqs").node.status, "research");
+  assert.equal(resolveTopic("#topic/Libraries/boringssl").node.status, "caution");
+  assert.equal(resolveTopic("#topic/Libraries/xcrypto_tls").node.source, "https://pkg.go.dev/crypto/tls");
+  assert.equal(resolveTopic("#topic/TestingTools/wycheproof").ancestors.at(-1), "conformance");
+  assert.equal(resolveTopic("#topic/TestingTools/maskverif").tree, "VerificationTools");
+  assert.equal(resolveTopic("#topic/TestingTools/faude").node.id, "side_channel_tools");
+  assert.equal(resolveTopic("#topic/TestingTools/boring_fuzz").node.id, "fuzzing_tools");
+});
+
+test("each booking lesson links to its own Tink source", () => {
+  const steps = lookupLesson("tink_record").path.lessons;
+  assert.equal(steps.length, 4);
+  for (const { id, source } of steps) {
+    assert.equal(resolveTopic("#topic/Libraries/" + id).node, source);
+    assert.ok(source.source.startsWith("https://developers.google.com/tink/"));
+  }
 });

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
+import LibraryPicker from "./components/LibraryPicker";
 import DeploymentComparison from "./components/DeploymentComparison";
 import PemLabels from "./components/PemLabels";
 import Standards from "./components/Standards";
@@ -248,6 +249,7 @@ const maps = [
     id: "libraries",
     name: "Libraries and Tools",
     children: [
+      { id: "library-picker", name: "Choose by Task" },
       { id: "Libraries", name: "Cryptographic Libraries" },
       { id: "VerificationTools", name: "Formal Verification Tools" },
       { id: "TestingTools", name: "Testing Tools" },
@@ -665,54 +667,42 @@ Start with the data, the people who should have access and the events the system
 <section id="libraries" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Libraries and Tools</h2>
 
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-   While cryptographic theory defines the foundations of secure computation, real-world deployment depends on robust, accessible implementations exposed to developers and users.
-  Cryptographic libraries abstract complex, low-level cryptographic operations into accessible, reusable interfaces, embedding decades of research, optimization, and engineering judgment into components that can be used with a few lines of code.   
-While cryptographic libraries bring theoretical constructs into software, verification and analysis tools are essential to ensuring their correctness, soundness, and resilience under adversarial scrutiny. 
-These tools operate at the intersection of cryptography and formal methods, enabling practitioners to prove that protocols and implementations uphold their intended security properties  </p>
-
-<div id="Libraries">
-  <AutoTreeDOM destination={destination} raw={Libraries} openCheatSheet={setCheatSheetNode} />
-</div>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-Implementation libraries form the operational backbone of applied cryptography. 
- At the foundational level, libraries such as OpenSSL, libsodium, and RustCrypto provide performant, battle-tested implementations of symmetric and asymmetric primitives, key management routines, and cryptographic protocols. These are often written in systems languages like C or Rust to maximize speed and control, and are hardened against a wide range of practical attack vectors.
-    These range from low-level toolkits like <strong>OpenSSL</strong>, <strong>libsodium</strong>, and <strong>RustCrypto</strong> to high-level frameworks such as <strong>PyCA</strong>, <strong>BouncyCastle</strong>, and <strong>Google Tink</strong>.
-</p>
-
-
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Most modern languages offer native or ecosystem-supported bindings for cryptography, enabling integration in production systems with minimal overhead. These language-specific libraries—such as <strong>Node.js crypto</strong>, <strong>Java JCA</strong>, or <strong>.NET</strong>’s cryptographic APIs—often wrap lower-level implementations while providing idiomatic usage patterns.
-    Alongside cryptographic engines, protocol and encoding libraries (e.g., <strong>JOSE</strong>, <strong>ASN.1</strong> parsers, <strong>JWT</strong> toolkits) handle the precise encoding, serialization, and decoding of keys, certificates, and tokens—critical for interoperability and standards compliance.
+  <p className="mb-5">
+    A ticket service needs TLS to contact the payment provider, encryption to store private bookings and tests to check that software updates can still read yesterday’s records. Each job calls for a different interface.
   </p>
+  <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+    onClick={() => setCheatSheetNode({ id: "tink_record" })}>
+    Protect a booking with Tink · 4 steps
+  </button>
+  <div id="library-picker">
+    <LibraryPicker />
+  </div>
 
-<div id="VerificationTools">
-  <AutoTreeDOM destination={destination} raw={VerificationTools} openCheatSheet={setCheatSheetNode} />
-</div>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Formal verification tools elevate confidence in cryptographic systems by enabling rigorous, logic-based analysis of correctness and security properties. 
-    Unlike testing, which examines particular executions, verification attempts to prove that a property holds across all possible executions within a formal model. 
-    Tools such as F*, EasyCrypt, Coq, Tamarin, and ProVerif support symbolic and computational proofs for primitives and protocols alike, ranging from memory safety to cryptographic soundness. 
-    These frameworks are especially valuable in high-assurance contexts, where vulnerabilities are unacceptable and manual review is infeasible. 
-    By encoding algorithms as mathematical objects and verifying them against adversarial models, formal methods bridge the gap between specification and implementation, offering strong, machine-checked guarantees.
-    
-    </p>
+  <h3 className="text-xl font-semibold">Choosing a library</h3>
+  <p className="my-4">
+    Check your platform, release support window and required file or message format. A library can be maintained while an older branch is already out of support.
+    The map keeps <strong>Legacy</strong> entries for migration, labels prototypes as <strong>Research</strong> and flags specific limitations with <strong>Caution</strong>. Unmarked entries are examples. Check the project’s current advisories before deployment.
+  </p>
+  <div id="Libraries">
+    <AutoTreeDOM destination={destination} raw={Libraries} openCheatSheet={setCheatSheetNode} />
+  </div>
+
+  <h3 className="mt-8 text-xl font-semibold">What does a proof cover?</h3>
+  <p className="my-4">
+    A proof can show that a routine satisfies a specification for every input covered by the model. Ask which version was verified, which assumptions the proof makes and whether the deployed application uses that routine in the same way.
+  </p>
+  <div id="VerificationTools">
+    <AutoTreeDOM destination={destination} raw={VerificationTools} openCheatSheet={setCheatSheetNode} />
+  </div>
+
+  <h3 className="mt-8 text-xl font-semibold">What do tests cover?</h3>
+  <p className="my-4">
+    A test vector pairs an input with an expected result. Keep examples of both valid and rejected records. Before a library upgrade, also check that the new reader can open a sample booking written by the previous release.
+  </p>
+  <div id="TestingTools">
+    <AutoTreeDOM destination={destination} raw={TestingTools} openCheatSheet={setCheatSheetNode} />
+  </div>
 </section>
-
-<div id="TestingTools">
-  <AutoTreeDOM destination={destination} raw={TestingTools} openCheatSheet={setCheatSheetNode} />
-</div>
-
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-  Cryptographic systems often fail on the software implementation level.
-  Side effects, edge cases, and accidental misuse regularly undermine otherwise sound constructions. 
-  To mitigate these risks, testing tools play a central role: they evaluate the behavior of cryptographic libraries and applications under conditions that reflect both intended use and adversarial manipulation. 
-Testing tools generally operate at two levels. Some focus on implementation-level correctness, validating that cryptographic primitives behave as specified across edge cases and malformed inputs. 
-Other tools address misuse detection, analyzing whether cryptographic APIs are invoked safely. 
-Some testing frameworks also incorporate dynamic analysis, observing how cryptographic functions behave at runtime.
-  </p>
-
-
 
 <div className="h-px bg-border my-12" />
 

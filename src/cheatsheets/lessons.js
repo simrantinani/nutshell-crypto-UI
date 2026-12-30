@@ -1,4 +1,4 @@
-import { trustDocs, docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { toolDocs, trustDocs, docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -203,6 +203,39 @@ export const paths = [
         answer: "Distribute the new verification key first. Switch issuance to the new key while retaining the old public key for outstanding tickets.",
         example: "A Sunday ticket still works on Monday because the gate can select the previous trusted public key by its identifier.",
         limit: "This assumes routine rotation. A suspected compromise requires a separate decision about revocation and outstanding tickets.",
+      },
+    ],
+  },
+  {
+    name: "Protect a booking with Tink",
+    lessons: [
+      {
+        id: "tink_record", title: "Record encryption", source: toolDocs.tinkjava,
+        question: "What should the booking service ask the library to do?",
+        answer: "Use authenticated encryption with associated data (AEAD) to keep the passenger details private and detect changes when reading them.",
+        example: "The app encodes the passenger details, encrypts them and saves the ciphertext in the booking row.",
+        limit: "Encryption protects the stored bytes. The service still decides who may read the passenger details.",
+      },
+      {
+        id: "tink_context", title: "Bind the booking ID", source: toolDocs.tinkaead,
+        question: "How can the app tell which booking the record belongs to?",
+        answer: "Supply the expected booking ID as associated data. Decryption requires exactly the same bytes that were used during encryption.",
+        example: "When reading booking 42, the app derives the ID from the requested row. A record encrypted for booking 43 fails the check.",
+        limit: "Associated data remains visible. Keep passenger names inside the encrypted record.",
+      },
+      {
+        id: "tink_storage", title: "Protect the keyset", source: toolDocs.tinkhandle,
+        question: "Where should the service keep the encryption keys?",
+        answer: "Tink can encrypt the collection of keys with a separate key managed by a key management service.",
+        example: "The service loads the encrypted keyset and uses its service identity to request access to the wrapping key.",
+        limit: "Control who can use the wrapping key and plan for outages. A backup of the encrypted keyset alone cannot restore access.",
+      },
+      {
+        id: "tink_rotation", title: "Rotate the primary key", source: toolDocs.tinkrotate,
+        question: "Can the service still read yesterday’s bookings?",
+        answer: "A Tink keyset has one primary key for new encryption. Older enabled keys can still decrypt existing records.",
+        example: "Give readers the new key before making it primary for writers. Test both a new booking and a sample from yesterday.",
+        limit: "Changing the primary key leaves stored ciphertext unchanged. Account for backups before retiring an old key.",
       },
     ],
   },
