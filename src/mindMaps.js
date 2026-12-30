@@ -1,4 +1,4 @@
-import { aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 const tripleDes = {
   id: "3des",
@@ -66,7 +66,7 @@ export const primitives = {
           id: "mac",
           name: "Message Authentication Codes",
           nodes: [
-            { id: "hmac", name: "HMAC", nodes: [] },
+            hmac,
             { id: "cmac", name: "CMAC", nodes: [] },
             { id: "gmac", name: "GMAC", nodes: [] },
             { id: "poly1305", name: "Poly1305", nodes: [] },
@@ -89,7 +89,7 @@ export const primitives = {
           nodes: [
             { id: "sha1", name: "SHA-1", status: "legacy" },
             { id: "sha224", name: "SHA-224" },
-            { id: "sha256", name: "SHA-256" },
+            sha256,
             { id: "sha384", name: "SHA-384" },
             { id: "sha512", name: "SHA-512" },
             { id: "sha3", name: "SHA-3 (Keccak)" }
@@ -558,7 +558,7 @@ export const modes = {
       nodes: [
         { id: "gcm", name: "GCM", description: "Galois/Counter Mode – widely used AEAD mode; efficient, parallelizable.", status: "recommended", nodes: [] },
         { id: "ccm", name: "CCM", description: "Counter with CBC-MAC – NIST AEAD mode for constrained devices.", status: "recommended", nodes: [] },
-        { id: "eax", name: "EAX", description: "Encrypt-then-authenticate AEAD mode; nonce misuse-resistant.", status: "recommended", nodes: [] },
+        { id: "eax", name: "EAX", description: "EAX combines encryption and authentication. Use a unique nonce for each encryption under a key.", status: "recommended", nodes: [] },
         { id: "cwc", name: "CWC", description: "Carter-Wegman + Counter Mode – AEAD similar to GCM but less common.", status: "legacy", nodes: [] },
         { id: "ocb", name: "OCB", description: "Offset Codebook Mode – efficient AEAD, but patented.", status: "patented", nodes: [] },
         { id: "aez", name: "AEZ", description: "Authenticated Encryption with Associated Data – flexible but complex.", status: "research", nodes: [] }
@@ -568,11 +568,11 @@ export const modes = {
     /*──────────────────────────── 3. DETERMINISTIC AEAD MODES ───────────────────────────*/
     {
       id: "deterministic_aead",
-      name: "Deterministic AEAD",
+      name: "SIV-based schemes",
       description: "Nonce misuse-resistant AEAD (SIV-style construction).",
       nodes: [
-        { id: "siv", name: "SIV", description: "Synthetic IV – AEAD secure under nonce reuse.", status: "recommended", nodes: [] },
-        { id: "gcm_siv", name: "GCM-SIV", description: "Deterministic GCM variant with SIV-style nonce-reuse safety.", status: "recommended", nodes: [] },
+        { id: "siv", name: "SIV", description: "Synthetic IV. Repeated inputs can reveal equality.", status: "recommended", nodes: [] },
+        { id: "gcm_siv", name: "GCM-SIV", description: "AES-GCM-SIV limits the impact of accidental nonce reuse. Repeated inputs can still reveal equality.", status: "recommended", nodes: [] },
         { id: "hs1_siv", name: "HS1-SIV", description: "High-speed SIV AEAD using Poly1305 & universal hashing.", status: "research", nodes: [] }
       ]
     },
@@ -992,7 +992,7 @@ export const StreamCiphers = {
 
 export const AEAD = {
   id: "aead_algorithms",
-  name: "AEAD ",
+  name: "AEAD",
   nodes: [
     {
       id: "block_based_aead",
@@ -1027,7 +1027,7 @@ export const AEAD = {
     },
     {
       id: "deterministic_aead",
-      name: "Deterministic (SIV-based)",
+      name: "SIV-based schemes",
       nodes: [
         { id: "siv", name: "SIV (Synthetic IV)", nodes: [] },
         { id: "hs1_siv", name: "HS1-SIV", nodes: [] },
@@ -2033,11 +2033,6 @@ export const DesignTrustModels = {
 
 
 
-/**
- * Compact + **complete** catalogue of formal cryptographic goals.
- * 34 leaf-level notions → 34 cheat-sheets.
- * “DoS-Resistance” has been merged into Robustness (not a separate sheet).
- */
 export const SecurityGoalsAndProperties = {
   id: "security_goals",
   name: "Security Goals and Properties",
@@ -2055,10 +2050,10 @@ export const SecurityGoalsAndProperties = {
           name: "Confidentiality",
           nodes: [
             { id: "ind_cpa", name: "IND-CPA", description: "Chosen-plaintext indistinguishability." },
-            { id: "ind_cca", name: "IND-CCA", description: "Adaptive chosen-ciphertext indistinguishability." },
-            { id: "perfect_secrecy", name: "Perfect Secrecy", description: "Shannon confidentiality (OTP)." },
-            { id: "forward_secrecy", name: "Forward Secrecy", description: "Past keys safe after compromise." },
-            { id: "post_compromise_security", name: "Post-Compromise Security", description: "Healing after state exposure." }
+            { id: "ind_cca", name: "IND-CCA", description: "Indistinguishability under chosen-ciphertext attack. The adaptive variant is often called IND-CCA2." },
+            { id: "perfect_secrecy", name: "Perfect Secrecy", description: "Observing the ciphertext gives no additional information about the message." },
+            { id: "forward_secrecy", name: "Forward Secrecy", description: "Later exposure of long-term keys leaves earlier session content protected when ephemeral secrets have been erased." },
+            { id: "post_compromise_security", name: "Post-Compromise Security", description: "Future messages can regain protection after the exposure ends and fresh secret material enters the protocol." }
           ]
         },
 
@@ -2070,9 +2065,9 @@ export const SecurityGoalsAndProperties = {
             { id: "euf_cma",  name: "EUF-CMA",  description: "Existential unforgeability of MACs/signatures." },
             { id: "suf_cma",  name: "SUF-CMA",  description: "Strong unforgeability." },
             /* hash-function trio */
-            { id: "collision_resistance",       name: "Collision Resistance",       description: "Find two equal digests." },
-            { id: "preimage_resistance",        name: "Pre-image Resistance",       description: "Invert a given digest." },
-            { id: "second_preimage_resistance", name: "Second-Pre-image Resistance", description: "Match a chosen digest." },
+            { id: "collision_resistance",       name: "Collision Resistance",       description: "It should be infeasible to find two distinct inputs with the same digest." },
+            { id: "preimage_resistance",        name: "Pre-image Resistance",       description: "Given a digest, it should be infeasible to find an input that hashes to it." },
+            { id: "second_preimage_resistance", name: "Second-Pre-image Resistance", description: "Given an input, it should be infeasible to find a different input with the same digest." },
             /* AEAD integrity */
             { id: "int_ctxt", name: "INT-CTXT", description: "Ciphertext integrity of AEAD schemes." }
           ]
@@ -2085,7 +2080,7 @@ export const SecurityGoalsAndProperties = {
           nodes: [
             { id: "nm_cpa",            name: "NM-CPA",            description: "Non-malleable under CPA." },
             { id: "nm_cca",            name: "NM-CCA",            description: "Non-malleable under CCA." },
-            { id: "misuse_resistance", name: "Misuse Resistance", description: "Nonce/IV re-use security (SIV, deterministic AEAD)." }
+            { id: "misuse_resistance", name: "Misuse Resistance", description: "Some schemes limit the damage of accidental nonce reuse. Their exact guarantees vary." }
           ]
         }
       ]

@@ -384,8 +384,7 @@ useEffect(() => {
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-x-auto min-wmax-content relative flex flex-col py-6 px-0.5"
-      style={{  minWidth: "900px" }} 
+      className="w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
     >
       <style>{`
         .ripple {

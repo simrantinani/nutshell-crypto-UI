@@ -1,16 +1,19 @@
-import { aes } from "../references.js";
-
 export default function AESCheatSheet() {
   return (
-    <div>
-      <h2 className="text-xl font-bold mb-2">AES (Advanced Encryption Standard)</h2>
-      <ul className="list-disc pl-5">
-        <li>Block cipher standardized by NIST in 2001</li>
-        <li>Key sizes: 128, 192, or 256 bits</li>
-        <li>Block size: 128 bits</li>
-        <li>Widely used for symmetric encryption</li>
-      </ul>
-      <a className="mt-3 inline-block underline" href={aes.source} target="_blank" rel="noopener noreferrer">Read {aes.reference} at NIST</a>
-    </div>
+    <table className="mt-4 w-full text-left text-sm">
+      <caption className="sr-only">AES key and block lengths in bytes</caption>
+      <thead>
+        <tr><th scope="col">Variant</th><th scope="col">Key</th><th scope="col">Block</th></tr>
+      </thead>
+      <tbody>
+        {[128, 192, 256].map(bits => (
+          <tr key={bits} className="border-t border-slate-300">
+            <th scope="row" className="py-1">AES-{bits}</th>
+            <td>{bits / 8} bytes</td>
+            <td>16 bytes</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

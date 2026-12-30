@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
+import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
@@ -8,10 +8,12 @@ import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,T
 
 // Sidebar component
 function Sidebar({ maps, onReferences }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const referencesMatch = searchQuery.trim() && filterReferences(searchQuery).length > 0;
   const showReferences = () => {
+    setMenuOpen(false);
     onReferences(referencesMatch ? searchQuery.trim() : "");
     document.getElementById("standards")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -40,6 +42,7 @@ function Sidebar({ maps, onReferences }) {
 
       const match = walker.nextNode();
       if (match) {
+        setMenuOpen(false);
         const index = match.nodeValue.toLowerCase().indexOf(query);
         // Select the match without replacing text nodes owned by React.
         const range = document.createRange();
@@ -70,9 +73,15 @@ function Sidebar({ maps, onReferences }) {
     .filter(Boolean);
 
   return (
-    <aside className="h-screen sticky top-0 z-40 flex flex-col bg-gradient-to-b from-[#f8fbff] to-[#e2e8f0] dark:from-[#0f172a] dark:to-[#1e293b] border-r border-border shadow-lg backdrop-blur-md">
+    <aside onKeyDown={event => { if (event.key === "Escape") setMenuOpen(false); }}
+      className="sticky top-0 z-40 w-full shrink-0 lg:h-screen lg:w-72 flex flex-col bg-gradient-to-b from-[#f8fbff] to-[#e2e8f0] dark:from-[#0f172a] dark:to-[#1e293b] border-r border-border shadow-lg backdrop-blur-md">
+      <button type="button" className="flex items-center gap-2 px-4 py-3 font-semibold lg:hidden"
+        aria-controls="topics-menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+        <FolderTree size={18} aria-hidden="true" />{menuOpen ? "Close topics" : "Browse topics"}
+      </button>
+      <div id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[75dvh] flex-col bg-white shadow-lg dark:bg-slate-900 lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:bg-transparent lg:shadow-none lg:dark:bg-transparent`}>
       <div className="px-4 py-2">
-        <input
+        <input aria-label="Search topics"
           type="text"
           placeholder="Search topics..."
           value={searchQuery}
@@ -82,7 +91,7 @@ function Sidebar({ maps, onReferences }) {
        />
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 py-0 space-y-0">
+      <nav onClick={() => setMenuOpen(false)} className="min-h-0 overflow-y-auto lg:flex-1 px-2 py-0 space-y-0">
         {filteredMaps.map((m) => (
           <div key={m.id}>
             <button
@@ -101,7 +110,7 @@ function Sidebar({ maps, onReferences }) {
                 onClick={() =>
                   document.getElementById(child.id)?.scrollIntoView({ behavior: "smooth" })
                 }
-                className="ml-6 w-full flex items-center text-sm px-3 py-1 text-muted-foreground hover:text-primary dark:hover:text-white"
+                className="pl-9 w-full flex items-center text-sm pr-3 py-1 text-muted-foreground hover:text-primary dark:hover:text-white"
               >
                 <ChevronRight size={14} className="mr-2" />
                 {child.name}
@@ -110,6 +119,7 @@ function Sidebar({ maps, onReferences }) {
           </div>
         ))}
       </nav>
+      </div>
     </aside>
   );
 }
@@ -219,12 +229,12 @@ const maps = [
 
 
      {/* 🔸 Foreground content above background */}
-    <div className="relative z-10 flex flex-1">
+    <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
       <Sidebar maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
-      <div className="flex-1 flex flex-col">
+      <div className="min-w-0 flex-1 flex flex-col">
         {/* Top Bar */}
         <header className="relative w-full h-[250px]">
   {/* Banner content */}
@@ -232,17 +242,17 @@ const maps = [
  <div className="relative w-full h-[250px]">
   <img
     src="/data/img6.png"
-    alt="Cryptography Hero Banner"
+    alt=""
     className="absolute inset-0 w-full h-full object-cover object-center z-0"
   />
   <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 to-[#1e293b]/50 z-10" />
-<div className="relative z-20 px-8 py-12 flex justify-between items-start">
+<div className="relative z-20 px-4 sm:px-8 py-8 sm:py-12 flex justify-between items-start">
         {/* Title + Subtitle container */}
       <div>
-        <h1 className="text-5xl font-extrabold tracking-tight text-white font-heading drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-heading drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
           Cryptography in a Nutshell
         </h1>
-        <p className="text-xl text-white font-medium font-heading mt-5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
+        <p className="text-base sm:text-xl text-white font-medium font-heading mt-5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
           Digestible Cryptography + Go-To Cheat Sheets
         </p>
       </div>
@@ -269,7 +279,7 @@ const maps = [
 
 
     <div className="flex-1 flex justify-start">
-<main className="relative w-full max-w-6xl py-10 lg:py-12 px-4 sm:px-8 lg:px-12 space-y-12 bg-transparent dark:bg-[#0f172a]">
+<main className="relative min-w-0 [overflow-wrap:anywhere] w-full max-w-6xl py-10 lg:py-12 px-4 sm:px-8 lg:px-12 space-y-12 bg-transparent dark:bg-[#0f172a]">
 
   {/* Tiled background image as a separate layer */}
   {/* Main content sits above it */}
@@ -280,9 +290,18 @@ const maps = [
   <section className="mb-10">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models. These mechanisms are not interchangeable components; rather, they form a dependency hierarchy, where the strength and applicability of higher-level protocols depend on the correctness of lower-level primitives and assumptions.
-
-This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level, from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.   </p>
+What happens when you open a train ticket in your browser? Follow the ticket from a security goal to a protected connection, or explore the maps below. Select an underlined topic to open its cheat sheet.
+    </p>
+    <div className="flex flex-wrap gap-3">
+      <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+        onClick={() => setCheatSheetNode({ id: "protection" })}>
+        From a train ticket to TLS · 5 steps
+      </button>
+      <button type="button" className="rounded-lg border border-violet-500 px-4 py-3 font-semibold hover:underline"
+        onClick={() => setCheatSheetNode({ id: "sha256" })}>
+        SHA-256, HMAC and HKDF · 3 steps
+      </button>
+    </div>
   </section>
 <div className="h-px bg-border my-12" />
 
@@ -291,11 +310,8 @@ This guide presents a systematic framework for navigating the field. It organize
   <h2 className="text-2xl font-bold mb-4">Security Goals and Threats</h2>
 
   <p className="mb-4 text-base text-gray-700 dark:text-gray-300">
-Every cryptographic mechanism is built to uphold a particular notion of security. Understanding cryptography requires comprehending both what security properties systems must guarantee and the conditions under which these guarantees hold. 
-
-
+Start with the data, the people who should have access and the events the system must detect. A railway wants passengers to read their own tickets, spot changes to a booking and know that they are talking to the real ticket service.
   </p>
-
   {/* Security Goals */}
 <div id="SecurityGoalsAndProperties">
   <AutoTreeDOM
@@ -305,19 +321,17 @@ Every cryptographic mechanism is built to uphold a particular notion of security
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-   Central to modern cryptography is the rigorous formalization of security properties.  Security goals define the essential protections a cryptographic mechanism must provide. 
-   
- 
-Confidentiality ensures that sensitive data remains inaccessible to unauthorized parties. Formally, confidentiality is typically captured through notions such as indistinguishability under chosen plaintext attacks (IND-CPA), which guarantees that an adversary cannot differentiate between ciphertexts of known messages, even when allowed to select plaintexts for encryption. Stronger formulations, such as IND-CCA2, further constrain adversaries who can manipulate ciphertexts adaptively.
+    <strong>Confidentiality</strong> keeps the ticket details private in transit. Someone watching the network may still see when data moves and roughly how much is sent.
   </p>
-  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-
-    Integrity complements confidentiality by ensuring the authenticity and correctness of data. It is formally expressed via existential unforgeability under chosen message attacks (EUF-CMA) for digital signatures and authentication codes, asserting that even extensive access to signatures or tags does not enable attackers to forge valid new messages.
-
-Beyond confidentiality and integrity, cryptographic goals include non-malleability, preventing adversaries from modifying ciphertexts to produce meaningful related plaintexts, and broader notions of privacy, encompassing anonymity, unlinkability, and indistinguishability across various protocols.
-
+  <p className="mb-4">
+    <strong>Integrity</strong> lets the receiver detect an unauthorized change to the departure time. If the railway issued the wrong time in the first place, the message can pass every cryptographic check and still be wrong.
   </p>
-
+  <p className="mb-4">
+    <strong>Authentication</strong> addresses who is on the other end. When a browser authenticates the server for the requested domain, the railway still needs to check whether the signed-in passenger may view that booking. That decision is <strong>authorization</strong>.
+  </p>
+  <p className="mb-6">
+    Formal definitions make these goals precise. IND-CPA concerns the confidentiality of encrypted messages, while EUF-CMA concerns the authenticity of new signed or tagged messages. A scheme can meet one goal without meeting the other.
+  </p>
   {/* Adversarial Capabilities */}
 <div id="AdversarialCapabilities">
   <AutoTreeDOM raw={AdversarialCapabilities} openCheatSheet={setCheatSheetNode} />
@@ -325,15 +339,10 @@ Beyond confidentiality and integrity, cryptographic goals include non-malleabili
 
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-  Cryptographic security definitions intrinsically rely on explicit assumptions about adversarial capabilities.  Adversarial models capture the assumptions about what an attacker can observe or manipulate.
-
-At the simplest level, adversaries are modeled as either passive, merely observing interactions, or active, capable of intercepting, altering, or inserting data into cryptographic exchanges. Crucially, modern cryptography emphasizes the resilience of systems under powerful adaptive adversaries, who may choose their strategies dynamically, informed by previous interactions and outcomes. 
-   
- Explicitly modeling adversaries clarifies the precise conditions under which cryptographic guarantees hold, enabling rigorous proofs of security claims. 
+    A <strong>passive observer</strong> can watch traffic. An <strong>active participant</strong> can also change, delay or replay messages. A ticket scanner may receive an authentic ticket twice. Detecting a second use requires a freshness or redemption check in addition to verifying authenticity.
   </p>
-
-  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-Threat models further classify adversaries based on their computational resources. Traditional models generally assume adversaries constrained by polynomial-time computation, reflecting realistic computational limitations. Increasingly, cryptographic research addresses scenarios involving quantum-enabled adversaries capable of exploiting quantum computing resources.
+  <p className="mt-3">
+    A threat model also names the trusted components. TLS protects the connection between endpoints. A compromised browser can still read the ticket once it has been decrypted. Keeping that risk separate makes it easier to see which part of the system needs protection.
   </p>
 </section>
 
@@ -345,40 +354,21 @@ Threat models further classify adversaries based on their computational resource
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
   
-Modern cryptography is constructed from several tightly coupled foundational abstractions: mathematical structures, cryptographic primitives, formal models, and hardness assumptions.  
-
-Mathematical structures supply the basis for cryptographic operations and time-tested difficult problems used to construct primitives. Primitives use these structures to realize functionalities like encryption, signing, hashing, or zero-knowledge proofs. 
-
-  
-Primitives are instantiated through carefully selected numerical parameters to realize practical, deployable cryptographic solutions.
-  
+    A primitive is a basic operation with a specific purpose. A hash function produces a digest. A message authentication code uses a shared secret to authenticate a message. A block cipher transforms one fixed-size block under a key.
     </p>
-
-    
 <div id="primitives">
   <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} />
 </div>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
-     Cryptographic primitives are core mathematical functions that realize basic security functionalities. Primitives provide rigorously defined behaviors (such as confidentiality, authenticity, or commitment) and can be composed into larger constructions. Their design and composition require careful alignment with both underlying mathematical domains and anticipated threat models.     Each primitive is designed under specific assumptions, serves well-defined security goals, and fits into a larger scheme and protocol. 
-
-        </p>    
-
-<p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-
-By themselves, primitives are abstract constructions and not directly usable for cryptographic operations. For example, the AES primitive is a function applicable only to messages of the length of its input block size. To be used, primitives must be combined with support mechanisms such as padding schemes, modes of operation, and secure key generation algorithms. They further require concrete instantiation through numerical parameters, which define the specific mathematical structures and security levels.  
-        </p>    
-
-
-
+      Compare AES with AES-GCM. AES transforms one 128-bit block at a time. GCM specifies how to use a block cipher to protect a message and authenticate associated data. AES-GCM accepts a message whose length is not a multiple of 16 bytes, so the application does not have to add block padding.
+    </p>
 <div id="GroupParametersTree">
   <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
 </div>
-To translate abstract cryptographic constructs into practical, usable implementations, specific numeric parameters must be defined. These include selections of elliptic curves, sizes of finite fields, and choices of group structures. 
-These parameter sets are chosen to meet security thresholds while enabling interoperable, efficient, standardized deployment across software and hardware systems.
-
-Standardized parameter families facilitate interoperability and simplify deployment across diverse software and hardware environments.
-
+  <p className="mb-6">
+    Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. Bit counts from different families measure different things.
+  </p>
   </section>
 
 <div className="h-px bg-border my-12" />
@@ -560,18 +550,11 @@ Internally, many stream ciphers rely on structures like linear-feedback shift re
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
     
-  Authenticated Encryption with Associated Data (AEAD) is a modern cryptographic abstraction that integrates confidentiality and integrity into a single operation. 
-  
-  Block and stream ciphers only provide confidentiality—they conceal the content of messages but do not protect against tampering. 
-  If an adversary alters a ciphertext encrypted using a plain block or stream cipher, the result may be accepted as valid, leading to incorrect or maliciously modified outputs.
-  Traditional designs often required pairing encryption with separate message authentication codes (MACs). However, such composed primitives have proven to be highly prone to implementation errors. 
-   </p> <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-  AEAD addresses the separation between encrypting a message and verifying its authenticity.
-  AEAD schemes produce both a ciphertext and a tag (or MAC), which must verify correctly during decryption; otherwise, the output is rejected entirely.
-  They also support associated data, information (like headers and metadata) that needs to stay visible to intermediate systems (like network routers), but must still be authenticated to detect tampering.
-  The output tag of the AEAD algorithm represents a cryptographic checksum over both the ciphertext and the plaintext associated data. 
-    </p>
-
+    Authenticated encryption with associated data (AEAD) protects the message and verifies any associated data that must remain visible. For example, a TLS 1.3 record header travels in the clear, but the receiver checks it along with the encrypted content.
+  </p>
+  <p className="mt-3">
+    Authenticated decryption returns the plaintext or reports failure. An application must only use the plaintext after successful verification. Replay protection is a separate protocol responsibility.
+  </p>
 </section>
 
 <div className="h-px bg-border my-12" />

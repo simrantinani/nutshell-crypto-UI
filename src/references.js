@@ -22,6 +22,10 @@ function draft(id, name, description, slug) {
   return publication(id, name, description, slug, "https://datatracker.ietf.org/doc/" + slug + "/", "Internet-Draft");
 }
 
+export const aead = rfc("aead", "Authenticated encryption with associated data", "An interface for encrypting a message while authenticating both the message and additional visible data.", 5116, "Proposed Standard");
+export const sha256 = nist("sha256", "SHA-256", "A SHA-2 hash function that produces a 256-bit digest.", "FIPS 180-4", "fips/180-4/upd1");
+export const hmac = rfc("hmac", "HMAC", "A message authentication code built from a hash function and a shared secret key.", 2104, "Informational");
+export const gcm = nist("nist800_38d", "GCM and GMAC", "GCM provides authenticated encryption with associated data. GMAC provides authentication only.", "SP 800-38D", "sp/800/38/d");
 export const aes = nist("aes", "AES", "Block cipher with a 128-bit block size. The 2023 editorial update preserves the algorithm.", "FIPS 197", "fips/197");
 export const mlkem = nist("mlkem", "ML-KEM", "NIST’s key encapsulation standard derived from Kyber.", "FIPS 203", "fips/203");
 export const mldsa = nist("mldsa", "ML-DSA", "NIST’s lattice-based signature standard derived from Dilithium.", "FIPS 204", "fips/204");
@@ -67,18 +71,18 @@ export const StandardsByTopic = {
     {
       id: "authenticated", name: "Authenticated encryption",
       nodes: [
-        nist("nist800_38d", "GCM and GMAC", "GCM provides authenticated encryption with associated data. GMAC provides authentication only.", "SP 800-38D", "sp/800/38/d"),
+        aead, gcm,
         iso("iso19772", "Authenticated encryption mechanisms", "International specification covering mechanisms for confidentiality and authenticity.", "19772:2020", 81550),
         ascon,
       ],
     },
     {
-      id: "derivation", name: "Randomness and key derivation",
+      id: "derivation", name: "Hashing, authentication and key derivation",
       nodes: [
         nist("nist800_90a", "Deterministic random bit generators", "DRBG mechanisms using cryptographic primitives.", "SP 800-90A Rev. 1", "sp/800/90/a/r1"),
         nist("nist800_108", "Key derivation functions", "Deriving key material with pseudorandom functions, including HMAC, CMAC and KMAC.", "SP 800-108 Rev. 1", "sp/800/108/r1/upd1"),
         nist("nist800_133", "Key generation", "Guidance on generating cryptographic keys.", "SP 800-133 Rev. 2", "sp/800/133/r2"),
-        hkdf,
+        sha256, hmac, hkdf,
         argon2,
       ],
     },

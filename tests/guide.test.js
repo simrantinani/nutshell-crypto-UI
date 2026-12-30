@@ -55,3 +55,30 @@ test("search separates draft proposals from published standards", () => {
   assert.deepEqual(ids("XTS"), ["nist800_38e"]);
   assert.deepEqual(ids("authenticated XTS"), []);
 });
+
+import { lookupLesson, paths } from "../src/cheatsheets/lessons.js";
+
+test("guided lessons have a catalogue source and stable navigation", () => {
+  const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
+  for (const path of paths) {
+    assert.ok(path.lessons.length > 1);
+    assert.ok(app.includes('setCheatSheetNode({ id: "' + path.lessons[0].id + '" })'));
+    path.lessons.forEach((lesson, index) => {
+      const entry = lookupLesson(lesson.id);
+      assert.equal(entry.path, path);
+      assert.equal(entry.index, index);
+      assert.ok(sources.includes(lesson.source), lesson.id);
+      assert.ok(lesson.title && lesson.question && lesson.answer && lesson.example && lesson.limit);
+    });
+  }
+});
+
+test("all AES-GCM leaves lead to the same lesson", () => {
+  function leaves(node) {
+    return node.nodes?.length ? node.nodes.flatMap(leaves) : [node];
+  }
+  const matches = Object.values(maps).flatMap(leaves).filter(node => ["AES-GCM", "GCM"].includes(node.name));
+  assert.ok(matches.length >= 3);
+  for (const node of matches) assert.equal(lookupLesson(node.id), lookupLesson("gcm"));
+  assert.equal(lookupLesson("gcm_siv"), undefined);
+});
