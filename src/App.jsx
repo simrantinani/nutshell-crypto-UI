@@ -546,6 +546,10 @@ Start with the data, the people who should have access and the events the system
     <strong>Public-key encryption</strong> lets a sender choose a message and encrypt it for the recipient. RSA-OAEP is one example. A <strong>key encapsulation mechanism</strong> (KEM) generates a shared secret together with a ciphertext. The recipient uses the corresponding private key to recover that secret. The protocol can then derive keys for encrypting longer messages.
   </p>
   <p className="mb-6">
+    In <a className="underline" href="#topic/asymmetric/hpke">Hybrid Public Key Encryption (HPKE)</a>, a sender encapsulates a secret for the recipient and derives a symmetric key to encrypt and authenticate the message.
+    Here “hybrid” refers to combining public-key and symmetric cryptography. In <a className="underline" href="#topic/KeyExchange/pq_tls">hybrid TLS key agreement</a>, it refers to combining a traditional exchange with a post-quantum KEM.
+  </p>
+  <p className="mb-6">
     FIPS 203 defines ML-KEM-512, ML-KEM-768 and ML-KEM-1024. Older material often refers to Kyber, the design from which ML-KEM was standardized. Check the exact specification when comparing implementations.
   </p>
     {/* Key Exchange */}

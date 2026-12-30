@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 71);
+  assert.ok(glossary.length >= 74);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -335,7 +335,7 @@ test("cipher, signature, mode, padding, key management and implementation maps c
   }
   [
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
-    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures,
+    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -366,4 +366,27 @@ test("threshold signing and secret recovery have separate searchable destination
   }
   assert.equal(resolveTopic("#topic/signatures/quartz").node.status, "legacy");
   assert.equal(resolveTopic("#topic/signatures/hfev").node.status, "research");
+});
+
+test("hybrid encryption and hybrid TLS point to different specifications", () => {
+  for (const [path, reference] of [["asymmetric/hpke", "RFC 9180"], ["KeyExchange/pq_tls", "RFC 10024"]]) {
+    const href = "#topic/" + path;
+    assert.ok(app.includes('href="' + href + '"'));
+    assert.equal(resolveTopic(href).node.reference, reference);
+  }
+  assert.equal(findTerms("HPKE")[0].topic.href, "#topic/asymmetric/hpke");
+});
+
+test("historical names keep their destinations and warnings", () => {
+  const topic = path => resolveTopic("#topic/" + path).node;
+  for (const path of ["asymmetric/sike", "KeyExchange/sidh", "GroupParametersTree/sike_p434", "GroupParametersTree/sidh_p751"]) {
+    assert.equal(topic(path).status, "broken");
+    assert.equal(topic(path).source, "https://sike.org/");
+  }
+  assert.equal(topic("primitives/elgamal_enc").source, topic("asymmetric/elgamal").source);
+  assert.equal(topic("asymmetric/elgamal").status, "legacy");
+  assert.equal(topic("asymmetric/ntru").reference, "NIST · PQC round one");
+  assert.equal(topic("primitives/ntru").reference, "NIST · PQC round three");
+  assert.match(topic("KeyExchange/curve3617").name, /Curve41417/);
+  assert.equal(topic("KeyExchange/threebears").reference, "NIST · PQC round two");
 });

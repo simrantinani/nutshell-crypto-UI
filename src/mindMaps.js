@@ -1,4 +1,4 @@
-import { signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -26,6 +26,9 @@ const tripleDes = related(algorithmDocs.td, "3des", "3DES", algorithmDocs.td.des
 // Shared leaves keep warnings, explanations and sources consistent across maps.
 // Alternate labels below preserve each map’s original URL.
 const shared = {
+  rabin: related(exchangeDocs.rabin, "rabin", "Rabin encryption", "A historical public-key construction from 1979. The original paper describes public-key functions. Modern encryption protocols also specify how messages are encoded.", "legacy"),
+  elgamal: related(docs.pgp, "elgamal", "ElGamal", "Older OpenPGP keys may use ElGamal. RFC 9580 prohibits encrypting new OpenPGP messages with these keys.", "legacy"),
+  csidh: related(exchangeDocs.csidh, "csidh", "CSIDH", "A research proposal for non-interactive key exchange. After publishing their keys, the parties can derive a shared secret without another exchange.", "research"),
   ecb: related(modeSpec.basic, "ecb", "ECB", "Electronic Codebook encrypts each block independently. Equal plaintext blocks under the same key give equal ciphertext blocks.", "legacy"),
   cbc: related(modeSpec.basic, "cbc", "CBC", "Cipher Block Chaining uses an unpredictable initialization vector. CBC provides confidentiality alone.", "legacy"),
   cfb: related(modeSpec.basic, "cfb", "CFB", "Cipher Feedback uses an unpredictable initialization vector and feeds ciphertext back into the next step. It provides no authentication.", "legacy"),
@@ -187,8 +190,8 @@ export const primitives = {
               name: "Classic",
               nodes: [
                 related(rsaSchemes, "rsa", "RSA", "A family of public key schemes. PKCS #1 defines distinct encodings for encryption and signatures."),
-                { id: "rabin", name: "Rabin", nodes: [] },
-                { id: "elgamal_enc", name: "ElGamal", nodes: [] }
+                shared.rabin,
+                { ...shared.elgamal, id: "elgamal_enc" }
               ]
             },
             {
@@ -251,8 +254,8 @@ export const primitives = {
       name: "Post-Quantum",
       nodes: [
         shared.newhope,
-        { id: "frodo", name: "Frodo key exchange", status: "research", nodes: [] },
-        { id: "csidh", name: "CSIDH", status: "research", nodes: [] },
+        related(exchangeDocs.frodo, "frodo", "Frodo key exchange (2016)", "The original Frodo paper described an unauthenticated key exchange. The later FrodoKEM specification calls that earlier protocol FrodoCCS.", "research"),
+        shared.csidh,
       ]
     }
   ]
@@ -359,6 +362,7 @@ export const asymmetric = {
   id: "asymmetric_full",
   name: "Asymmetric Encryption / KEM",
   nodes: [
+    { ...exchangeDocs.hpke, id: "hpke" },
     {
       id: "classical",
       name: "Classical",
@@ -377,17 +381,17 @@ export const asymmetric = {
           id: "other_classical",
           name: "Other classical schemes",
           nodes: [
-            { id: "rabin", name: "Rabin encryption", nodes: [] },
-            { id: "elgamal", name: "ElGamal", nodes: [] },
+            shared.rabin,
+            shared.elgamal,
           ],
         },
         {
           id: "ec_based",
           name: "Elliptic Curve-based",
           nodes: [
-            { id: "ecies", name: "ECIES", nodes: [] },
-            { id: "ecies_curve25519", name: "ECIES (Curve25519 variant)", nodes: [] },
-            { id: "ec_elgamal", name: "EC-ElGamal", nodes: [] },
+            related(exchangeDocs.sec1, "ecies", "ECIES", "The Elliptic Curve Integrated Encryption Scheme combines key agreement, key derivation, encryption and a message authentication code. Both ends must agree on each component."),
+            related(exchangeDocs.ecies, "ecies_curve25519", "ECIES with X25519", "The Rust ecies library offers X25519 for ephemeral key agreement. The curve name alone leaves the encryption settings and wire format unspecified.", "caution"),
+            related(exchangeDocs.jubjub, "ec_elgamal", "EC-ElGamal", "An elliptic curve form of ElGamal. For example, the jubjub_elgamal library encrypts curve points. A message must have a suitable representation.", "research"),
           ],
         },
       ],
@@ -415,7 +419,7 @@ export const asymmetric = {
               id: "lwe_based",
               name: "LWE-based",
               nodes: [
-                { id: "lwepke", name: "LWE PKE", nodes: [] },
+                related(exchangeDocs.frodo, "lwepke", "LWE public-key encryption (FrodoPKE)", "FrodoPKE encrypts fixed-length messages and serves as a component of FrodoKEM. The KEM has a different interface and produces a shared secret.", "research"),
                 { ...shared.frodokem, id: "frodo" },
                 shared.newhope,
               ],
@@ -424,7 +428,7 @@ export const asymmetric = {
               id: "svp_based",
               name: "NTRU and LWR families",
               nodes: [
-                { id: "ntru", name: "NTRUEncrypt", status: "research", nodes: [] },
+                related(exchangeDocs.first, "ntru", "NTRUEncrypt", "A first-round submission in the NIST process. Later rounds list NTRU under a different submission name. Check the version when reading test vectors.", "research"),
                 shared.ntruprime,
                 related(algorithmDocs.pqc3, "saber", "Saber", "A key encapsulation submission from NIST’s third round.", "research"),
               ],
@@ -444,14 +448,14 @@ export const asymmetric = {
           id: "isogeny_based",
           name: "Isogeny-based",
           nodes: [
-            { id: "sike", name: "SIKE", status: "broken", nodes: [] },
+            related(exchangeDocs.sike, "sike", "SIKE", "A historical key encapsulation mechanism based on SIDH. The project warns against using either construction.", "broken"),
           ],
         },
         {
           id: "hfe_based",
           name: "HFE-based (Multivariate)",
           nodes: [
-            { id: "hfe", name: "HFE", nodes: [] },
+            related(exchangeDocs.hfe, "hfe", "HFE encryption", "Hidden Field Equations (HFE) is a family of multivariate public-key constructions introduced by Jacques Patarin in 1996. HFE names the family, so it leaves the exact scheme unspecified.", "research"),
           ],
         },
       ],
@@ -469,8 +473,8 @@ export const KeyExchange = {
       name: "Finite Field DH",
       nodes: [
         shared.dh,
-        { id: "bd", name: "Burmester–Desmedt (BD)", nodes: [] },
-        { id: "x942", name: "X9.42-DH", nodes: [] },
+        related(exchangeDocs.bd, "bd", "Burmester–Desmedt (BD)", "A conference key protocol. Several participants cooperate to establish one group key instead of a separate key for each pair.", "research"),
+        related(exchangeDocs.dh, "x942", "X9.42-DH", "RFC 2631 describes a finite-field Diffie-Hellman method based on a draft of ANSI X9.42. It specifies how to derive keying material from the shared secret."),
       ],
     },
     {
@@ -479,27 +483,27 @@ export const KeyExchange = {
       nodes: [
         shared.ecdh,
         related(modeSpec.pairwise, "ecdh_p256", "ECDH with P-256", "Elliptic curve key agreement using the NIST P-256 group."),
-        { id: "ecdh_koblitz", name: "ECDH-Koblitz", nodes: [] },
+        related(algorithmDocs.nistcurves, "ecdh_koblitz", "ECDH with binary Koblitz curves", "Examples include K-233 and K-283. NIST has deprecated binary curves. The similarly named secp256k1 uses a prime field.", "legacy"),
         x25519,
-        { id: "x9_63", name: "X9.63-ECDH", nodes: [] },
-        { id: "curve1174", name: "ECDH over Curve1174", nodes: [] },
+        related(exchangeDocs.cms, "x9_63", "ECDH and the X9.63 KDF", "In the CMS profile in RFC 8418, ECDH produces a shared secret. The X9.63 key derivation function turns it into a key for wrapping another key."),
+        related(exchangeDocs.curves, "curve1174", "Curve1174", "An Edwards curve listed in an expired proposal for additional TLS groups. The proposal records a historical name and does not establish TLS support.", "research"),
         related(algorithmDocs.brainpool, "brainpool", "ECDH with Brainpool curves", "Brainpool names a family of curves. A protocol must specify the particular curve and how public keys are represented."),
-        { id: "curve3617", name: "ECDH over Curve3617", nodes: [] },
+        related(exchangeDocs.curves, "curve3617", "Curve41417 (Curve3617)", "An expired TLS proposal lists both names for the same curve. Treat them as aliases when comparing older documents.", "research"),
         related(x25519, "x448", "X448", "A second Diffie–Hellman function defined by RFC 7748."),
-        { id: "hmqv", name: "HMQV", nodes: [] },
-        { id: "fhmqv", name: "FHMQV", nodes: [] },
+        related(exchangeDocs.mqv, "hmqv", "HMQV", "Hashed MQV is a variant of the Menezes–Qu–Vanstone authenticated key agreement protocol. Check which variant a specification names.", "research"),
+        related(exchangeDocs.mqv, "fhmqv", "FHMQV", "Fully Hashed MQV is a related authenticated key agreement proposal. The fastd documentation distinguishes it from FHMQV-C, the variant used by fastd.", "research"),
       ],
     },
     {
       id: "isogeny",
       name: "Isogeny-based",
       nodes: [
-        { id: "sidh", name: "SIDH", status: "broken", nodes: [] },
-        { id: "csidh", name: "CSIDH", status: "research", nodes: [] },
-        { id: "bsidh", name: "B-SIDH", nodes: [] },
-        { id: "sidw", name: "SIDW (Supersingular Isogeny Walks)", nodes: [] },
-        { id: "csurf", name: "CSURF-DH", nodes: [] },
-        { id: "tacke", name: "TACKE", nodes: [] },
+        related(exchangeDocs.sike, "sidh", "SIDH", "A historical key agreement protocol used in the design of SIKE. The project advises against using either one.", "broken"),
+        shared.csidh,
+        { id: "bsidh", name: "B-SIDH", status: "caution", nodes: [] },
+        { id: "sidw", name: "SIDW (Supersingular Isogeny Walks)", status: "caution", nodes: [] },
+        { id: "csurf", name: "CSURF-DH", status: "research", nodes: [] },
+        { id: "tacke", name: "TACKE (unverified name)", status: "caution", nodes: [] },
       ],
     },
     {
@@ -513,15 +517,15 @@ export const KeyExchange = {
       id: "algebraic",
       name: "Algebraic",
       nodes: [
-        { id: "aedh", name: "Algebraic Eraser DH (AE-DH)", nodes: [] },
+        { id: "aedh", name: "Algebraic Eraser DH (AE-DH)", status: "caution", nodes: [] },
       ],
     },
     {
       id: "other",
       name: "Other proposals",
       nodes: [
-        { id: "titanium", name: "Titanium-DH", nodes: [] },
-        { id: "threebears", name: "ThreeBears-KE", nodes: [] },
+        related(exchangeDocs.first, "titanium", "Titanium", "A historical public-key encryption and key encapsulation submission from NIST’s first round. The archive lists the family as Titanium.", "research"),
+        related(algorithmDocs.pqc2, "threebears", "ThreeBears", "A family of key encapsulation mechanisms in the second round of the NIST process. The archive preserves the submission for historical reference.", "research"),
       ],
     },
   ],
@@ -1492,7 +1496,7 @@ export const MathematicalStructures = {
           id: "supersingular_isogenies",
           name: "Supersingular Isogeny Graphs",
           nodes: [
-            { id: "sidh_graphs", status: "broken", name: "SIDH Parameter Graphs", nodes: [] },
+            related(exchangeDocs.sike, "sidh_graphs", "SIDH Parameter Graphs", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
             { id: "csidh_graphs", status: "research", name: "CSIDH Parameter Sets", nodes: [] },
           ],
         },
@@ -1884,8 +1888,8 @@ export const GroupParametersTree = {
           id: "isogeny_family",
           name: "Supersingular Isogeny Curves",
           nodes: [
-            { id: "sike_p434", name: "SIKE P434", status: "broken", nodes: [] },
-            { id: "sidh_p751", name: "SIDH P751", status: "broken", nodes: [] },
+            related(exchangeDocs.sike, "sike_p434", "SIKE P434", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
+            related(exchangeDocs.sike, "sidh_p751", "SIDH P751", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
             { id: "csidh_512", name: "CSIDH-512", status: "research", nodes: [] }
           ]
         },

@@ -390,6 +390,24 @@ export const goalDocs = {
   liveness: publication("liveness_goal", "Proving Liveness Properties of Concurrent Programs", "Distinguishes eventual progress from properties that must always hold.", "Owicki and Lamport · Proving Liveness Properties", "https://lamport.azurewebsites.net/pubs/liveness.pdf", "Paper"),
 };
 
+export const exchangeDocs = {
+  hpke: rfc("rfc9180", "Hybrid Public Key Encryption (HPKE)", "Combines key encapsulation, key derivation and authenticated encryption. Hybrid here refers to public-key and symmetric techniques.", 9180, "Informational"),
+  dh: rfc("dh_ansi", "Finite-field DH in CMS", "Documents a Diffie-Hellman method based on an ANSI X9.42 draft.", 2631, "Proposed Standard"),
+  cms: rfc("dh_cms", "X25519 and X448 in CMS", "Describes ECDH and the X9.63 key derivation function in Cryptographic Message Syntax.", 8418, "Proposed Standard"),
+  rabin: publication("rabin_report", "Rabin public-key functions", "The 1979 MIT report introducing Rabin’s public-key construction.", "Rabin · MIT-LCS-TR-212", "https://dspace.mit.edu/entities/publication/15016449-ca26-4d45-82ea-7c200d82d777", "Archive"),
+  sec1: publication("sec1_ecies", "Elliptic curve cryptography", "Section 5.1 describes ECIES and its component choices.", "SEC 1 v2.0", "https://www.secg.org/sec1-v2.pdf", "Specification"),
+  ecies: publication("rust_ecies", "ECIES curve options", "Curve choices and ephemeral key encodings in the Rust ecies crate.", "Rust · ecies configuration", "https://docs.rs/ecies/latest/ecies/config/enum.EllipticCurve.html", "Documentation"),
+  jubjub: publication("jubjub_example", "ElGamal on JubJub", "An implementation example using points of the JubJub curve.", "Rust · jubjub_elgamal", "https://docs.rs/jubjub-elgamal/latest/jubjub_elgamal/index.html", "Documentation"),
+  curves: publication("expired_curves", "Additional curves proposed for TLS", "Historical names in an expired 2014 proposal, including Curve1174 and Curve41417.", "Josefsson and Pégourié-Gonnard · expired TLS proposal", "https://datatracker.ietf.org/doc/html/draft-josefsson-tls-additional-curves-01", "Expired"),
+  bd: publication("group_bd", "Conference key distribution", "Burmester and Desmedt describe a group key agreement protocol.", "Burmester and Desmedt · conference keys", "https://www.cs.fsu.edu/~burmeste/eurocrypt_plus_proof.pdf", "Paper"),
+  mqv: publication("mqv_context", "MQV protocol names", "The fastd documentation distinguishes HMQV, FHMQV and the variant used by fastd.", "fastd · FHMQV-C", "https://fastd.readthedocs.io/en/stable/crypto/fhmqvc.html", "Documentation"),
+  first: publication("pqc_first", "First-round submissions", "NIST’s original submission archive includes NTRUEncrypt and Titanium.", "NIST · PQC round one", "https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/Round-1-Submissions", "Archive"),
+  frodo: publication("frodo_history", "Frodo and FrodoKEM", "The 2019 specification distinguishes the 2016 exchange, the encryption component and the KEM.", "FrodoKEM · 2019 specification", "https://frodokem.org/files/FrodoKEM-specification-20190330.pdf", "Archive"),
+  hfe: publication("hfe_history", "Hidden Field Equations", "Bibliographic record of Patarin’s 1996 introduction of HFE and IP.", "Patarin · EUROCRYPT 1996", "https://dblp.dagstuhl.de/rec/conf/eurocrypt/Patarin96.html", "Archive"),
+  sike: publication("sike_notice", "SIKE and SIDH project warning", "The project advises against using either SIKE or SIDH.", "SIKE · project warning", "https://sike.org/", "Advisory"),
+  csidh: publication("csidh_project", "CSIDH project", "A research proposal for non-interactive key exchange.", "CSIDH · project overview", "https://csidh.isogeny.org/", "Research"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
@@ -647,6 +665,10 @@ export const StandardsByTopic = {
       ],
     },
     {
+      id: "encryption_exchange", name: "Public-key encryption and key exchange",
+      nodes: Object.values(exchangeDocs),
+    },
+    {
       id: "public-key", name: "Public keys and signatures",
       nodes: [
         x25519, ed25519, rsaSchemes, dss, stateful, lms,
@@ -724,7 +746,6 @@ export const StandardsByTopic = {
       nodes: [
         docs.certificate, docs.asn, docs.encoding, docs.pem, docs.base64, docs.pkcs8,
         docs.sshKey, docs.dnssec, docs.cbor, docs.cose,
-        rfc("rfc9180", "Hybrid Public Key Encryption (HPKE)", "Combines key encapsulation, key derivation and authenticated encryption. Hybrid here refers to public-key and symmetric techniques.", 9180, "Informational"),
       ],
     },
     {
