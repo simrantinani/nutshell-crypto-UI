@@ -1,4 +1,4 @@
-import { sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 const tripleDes = {
   id: "3des",
@@ -629,7 +629,8 @@ export const PaddingSchemes = {
         {
           id: "pkcs7",
           name: "PKCS#7",
-          description: "Appends *n* bytes, each of value *n* (1-to-blockSize).",
+          description: "Append N bytes, each with the value N. An aligned input receives a full block of padding.",
+          source: cms.source, reference: cms.reference,
           spec: "RFC 5652 §6.3",
           nodes: []
         },
@@ -664,7 +665,7 @@ export const PaddingSchemes = {
         {
           id: "zero_padding",
           name: "Zero Padding",
-          description: "Pads with 0x00 until block boundary (unsafe w/merkleised data).",
+          description: "Trailing zero bytes are ambiguous unless the original length is known.",
           nodes: []
         },
         {
@@ -681,7 +682,7 @@ export const PaddingSchemes = {
     {
       id: "public_key_padding",
       name: "Public-Key Encryption Padding",
-      description: "Encodings that make RSA/ECIES plaintexts semantically secure.",
+      description: "Message encodings used in RSA encryption schemes.",
       nodes: [
         {
           id: "pkcs1_v15_enc",
@@ -717,7 +718,7 @@ export const PaddingSchemes = {
     {
       id: "signature_padding",
       name: "Signature Padding / Encodings",
-      description: "Structures hashed-then-signed by RSA or mapped into ECDSA.",
+      description: "RSA message encodings and formats for representing ECDSA signatures.",
       nodes: [
         {
           id: "emsa_family",
@@ -748,8 +749,8 @@ export const PaddingSchemes = {
             {
               id: "ecdsa_der",
               name: "ECDSA (DER)",
-              description: "ASN.1 SEQUENCE of r‖s (default in FIPS 186-5).",
-              spec: "FIPS 186-5 §5.6.1",
+              description: "A DER-encoded ASN.1 sequence containing two INTEGER values, r and s.",
+              spec: "RFC 5759",
               nodes: []
             },
             {
@@ -773,35 +774,35 @@ export const PaddingSchemes = {
         {
           id: "iso9797_method1",
           name: "ISO 9797-1 Method 1",
-          description: "No padding (message length must be multiple of block).",
-          spec: "ISO/IEC 9797-1:2011 §5.2.1",
+          description: "Append zero bits to reach a block boundary. An empty input gets one zero block.",
+          spec: "ISO/IEC 9797-1:2011 §6.3.2",
           nodes: []
         },
         {
           id: "iso9797_method2",
           name: "ISO 9797-1 Method 2",
-          description: "Single 0x80 byte then zeros (like ISO 7816-4).",
-          spec: "ISO/IEC 9797-1:2011 §5.2.2",
+          description: "Append one bit set to 1, then enough zero bits to reach a block boundary.",
+          spec: "ISO/IEC 9797-1:2011 §6.3.3",
           nodes: []
         },
         {
           id: "iso9797_method3",
           name: "ISO 9797-1 Method 3",
-          description: "Like Method 2, but final block XORed with 0xFF mask.",
-          spec: "ISO/IEC 9797-1:2011 §5.2.3",
+          description: "Prefix a block encoding the original bit length and zero-pad the data to a block boundary. Empty data gets one zero block after the length block.",
+          spec: "ISO/IEC 9797-1:2011 §6.3.4",
           nodes: []
         },
         {
           id: "merkle_damgard",
           name: "Merkle–Damgård Padding",
-          description: "0x80 + zeros + 64-bit length; foundation of HMAC with SHA-1/2.",
-          spec: "FIPS 180-4 §5.1.1",
+          description: "SHA-256 and SHA-512 append a 1 bit, zeros and the original bit length. The length field occupies 64 and 128 bits respectively.",
+          spec: "FIPS 180-4 §5.1",
           nodes: []
         },
         {
           id: "pad101",
           name: "pad10*1 (Keccak)",
-          description: "Domain-separation padding for sponge family (SHA-3, KMAC).",
+          description: "Keccak multi-rate padding appends a 1 bit, zero or more 0 bits and a final 1 bit. Domain separation uses separate suffixes.",
           spec: "FIPS 202 §5.1",
           nodes: []
         }
@@ -2383,13 +2384,18 @@ export const ProofModelsAndTechniques = {
 export const KeyManagementEntropy = {
   id: "key_management_entropy",
   name: "Key Management",
-  description: "Generate, protect, and rotate keys using secure randomness and trusted storage.",
+  description: "Generate, protect and rotate keys using secure randomness and trusted storage.",
   nodes: [
+    {
+      id: "key_randomness",
+      name: "Entropy and randomness",
+      nodes: [entropy, randomBits],
+    },
     {
       id: "key_wrapping",
       name: "Key-Wrapping Algorithms",
       nodes: [
-        { id: "aes_kw", name: "AES-KW ", nodes: [] },
+        { id: "aes_kw", name: "AES-KW", nodes: [] },
         { id: "aes_kwp", name: "AES-KWP", nodes: [] },
         { id: "rsa_wrap", name: "RSA-Wrapping", nodes: [] },
       ],
@@ -2410,7 +2416,7 @@ export const KeyManagementEntropy = {
       nodes: [
         { id: "automated_rotation", name: "Automated Rotation (DevOps / Cloud)", nodes: [] },
         { id: "manual_rotation", name: "Manual / Scheduled Rotation", nodes: [] },
-        { id: "revocation_lists", name: "Revocation Lists (CRL, OCSP)", nodes: [] },
+        { id: "revocation_lists", name: "Certificate status (CRLs and OCSP)", nodes: [] },
         { id: "key_expiry", name: "Key Expiry Policies", nodes: [] },
       ],
     },
@@ -2428,8 +2434,8 @@ export const SideChannelProtections = {
       name: "Timing Attack Defenses",
       nodes: [
         { id: "constant_time_ops", name: "Constant-Time Primitives", nodes: [] },
-        { id: "ct_memcmp", name: "Safe memcmp / memeq (e.g., OpenSSL CRYPTO_memcmp)", nodes: [] },
-        { id: "avoid_branching", name: "Branchless Cryptographic Code", nodes: [] },
+        { id: "ct_memcmp", name: "Constant-time comparison (OpenSSL CRYPTO_memcmp)", nodes: [] },
+        { id: "avoid_branching", name: "Avoiding secret-dependent branches and memory access", nodes: [] },
       ],
     },
     {
@@ -2437,7 +2443,7 @@ export const SideChannelProtections = {
       name: "Masking and Blinding Techniques",
       nodes: [
         { id: "blinding", name: "RSA / ECC Blinding", nodes: [] },
-        { id: "secret_sharing_masks", name: "Masked Arithmetic (ZK, MPC)", nodes: [] },
+        { id: "secret_sharing_masks", name: "Masked intermediate values", nodes: [] },
       ],
     },
     {

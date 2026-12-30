@@ -1,4 +1,4 @@
-import { aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -67,6 +67,39 @@ export const paths = [
       },
     ],
   },
+  {
+    name: "A key’s life cycle",
+    lessons: [
+      {
+        id: "entropy_source", title: "Entropy sources", source: entropy,
+        question: "Where does unpredictability come from?",
+        answer: "An entropy source collects observations of a noisy process and checks its health. The useful quantity is how much of the result remains unpredictable.",
+        example: "A ticket service asks the operating system for cryptographic randomness. It does not have to measure hardware noise itself.",
+        limit: "A timestamp can be different for each ticket and still be predictable. Uniqueness and unpredictability are different requirements.",
+      },
+      {
+        id: "random_bits", title: "Random bit generators", source: randomBits,
+        question: "How can a service generate keys on demand?",
+        answer: "A deterministic random bit generator (DRBG) starts with secret state seeded from entropy. It updates that state as it produces output. Reseeding brings in new entropy.",
+        example: "A service uses a cryptographic library’s key-generation function to create a fresh key for each archive of bookings.",
+        limit: "Expanding a seed produces more bits. It cannot create fresh entropy by itself.",
+      },
+      {
+        id: "aes_kw", title: "Key wrapping", source: wrapping,
+        question: "How can the archive key travel with the encrypted archive?",
+        answer: "A key-encryption key protects a data key. AES-KW and AES-KWP provide confidentiality and integrity for the wrapped key material. KWP accommodates lengths that KW cannot handle directly.",
+        example: "The service stores a wrapped data key with the archive and keeps the wrapping key in a separate key-management service.",
+        limit: "Access to unwrap a key is sensitive. The service still needs to authorize that operation and record who requested it.",
+      },
+      {
+        id: "automated_rotation", title: "Key rotation", source: lifecycle,
+        question: "What happens to last year’s archives when a key changes?",
+        answer: "Rotation moves new operations to a replacement key. Each archive needs a way to identify which key version can recover its data key.",
+        example: "During a planned change, a service can rewrap the stored data keys under a new wrapping key and check that recovery still works before retiring the old one.",
+        limit: "A suspected compromise requires a separate response. Scheduled rotation alone cannot undo earlier disclosure.",
+      },
+    ],
+  },
 ];
 
 // Alternate tree labels for one lesson share its navigation and citation.
@@ -74,6 +107,7 @@ const byId = new Map();
 for (const path of paths) {
   path.lessons.forEach((lesson, index) => byId.set(lesson.id, { path, index }));
 }
+byId.set("aes_kwp", byId.get("aes_kw"));
 byId.set("aes_gcm", byId.get("gcm"));
 
 export function lookupLesson(id) {

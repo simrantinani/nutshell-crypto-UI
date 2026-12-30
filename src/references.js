@@ -22,6 +22,11 @@ function draft(id, name, description, slug) {
   return publication(id, name, description, slug, "https://datatracker.ietf.org/doc/" + slug + "/", "Internet-Draft");
 }
 
+export const entropy = nist("entropy_source", "Entropy sources", "How random bit generators obtain and assess unpredictable inputs.", "SP 800-90B", "sp/800/90/b");
+export const randomBits = nist("random_bits", "Random bit generators", "How entropy sources and deterministic generators work together.", "SP 800-90C", "sp/800/90/c");
+export const wrapping = nist("key_wrap", "Key wrapping", "AES-KW and AES-KWP protect the confidentiality and integrity of key material.", "SP 800-38F", "sp/800/38/f");
+export const lifecycle = nist("key_lifecycle", "Key management", "Guidance on how keys are used, protected, retired and recovered.", "SP 800-57 Part 1 Rev. 5", "sp/800/57/pt1/r5");
+export const cms = rfc("cms", "Cryptographic Message Syntax", "Section 6.3 defines the byte padding used with block-oriented encryption in CMS.", 5652, "Internet Standard");
 export const aead = rfc("aead", "Authenticated encryption with associated data", "An interface for encrypting a message while authenticating both the message and additional visible data.", 5116, "Proposed Standard");
 export const sha256 = nist("sha256", "SHA-256", "A SHA-2 hash function that produces a 256-bit digest.", "FIPS 180-4", "fips/180-4/upd1");
 export const hmac = rfc("hmac", "HMAC", "A message authentication code built from a hash function and a shared secret key.", 2104, "Informational");
@@ -53,7 +58,7 @@ export const StandardsByTopic = {
     {
       id: "encryption", name: "Encryption and storage",
       nodes: [
-        aes,
+        aes, cms,
         nist("nist800_38a", "Block cipher modes", "Confidentiality modes including CBC and CTR. This link points to the final edition.", "SP 800-38A", "sp/800/38/a"),
         nist("nist800_38e", "XTS-AES", "Protects the confidentiality of data on storage devices. XTS does not authenticate the data or its source.", "SP 800-38E", "sp/800/38/e"),
         iso("iso18033", "Encryption terminology", "General concepts and definitions for the encryption algorithms series.", "18033-1:2021", 76156),
@@ -77,9 +82,15 @@ export const StandardsByTopic = {
       ],
     },
     {
+      id: "keys", name: "Randomness and key management",
+      nodes: [
+        entropy, randomBits, wrapping, lifecycle,
+        nist("nist800_90a", "Deterministic random bit generators", "DRBG mechanisms using cryptographic primitives.", "SP 800-90A Rev. 1", "sp/800/90/a/r1"),
+      ],
+    },
+    {
       id: "derivation", name: "Hashing, authentication and key derivation",
       nodes: [
-        nist("nist800_90a", "Deterministic random bit generators", "DRBG mechanisms using cryptographic primitives.", "SP 800-90A Rev. 1", "sp/800/90/a/r1"),
         nist("nist800_108", "Key derivation functions", "Deriving key material with pseudorandom functions, including HMAC, CMAC and KMAC.", "SP 800-108 Rev. 1", "sp/800/108/r1/upd1"),
         nist("nist800_133", "Key generation", "Guidance on generating cryptographic keys.", "SP 800-133 Rev. 2", "sp/800/133/r2"),
         sha256, hmac, hkdf,

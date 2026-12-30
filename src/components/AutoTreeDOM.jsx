@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton";
 import { Minimize2 } from "lucide-react";
 import RippleButton from "./RippleButton";
+import * as maps from "../mindMaps.js";
 import { hasCheatSheet } from "./CheatSheet";
 
 // ────────────────────────────────────────────────────────────
@@ -88,9 +89,9 @@ function TreeNode({
   const hasChildren = Array.isArray(node.nodes) && node.nodes.length > 0;
   const isLeaf = !hasChildren;
   const expanded = expandedSet.has(node.id);
-  const isActive =
+  const isActive = !isLeaf && (
     (parentId && selectedNodes[parentId] === node.id) ||
-    (isRoot && expandedSet.has(node.id));
+    (isRoot && expandedSet.has(node.id)));
   const nodeRef = useRef(null);
 useEffect(() => {
   if (!isActive || !nodeRef.current || !containerRef.current) return;
@@ -98,7 +99,8 @@ useEffect(() => {
   const node = nodeRef.current;
   const container = containerRef.current;
 
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    if (container.contains(document.activeElement) && !node.contains(document.activeElement)) return;
     const nodeRect = node.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
     const nodeCenter = nodeRect.left + nodeRect.width / 2;
@@ -110,7 +112,8 @@ useEffect(() => {
       left: scrollLeft,
       behavior: "smooth",
     });
-  }, 20); // Adjust as needed
+  }, 20);
+  return () => clearTimeout(timer);
 }, [isActive]);
 
 
@@ -154,7 +157,7 @@ useEffect(() => {
 
   return (
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out min-w-0">
-      <div ref={nodeRef}>
+      <div ref={nodeRef} data-topic={node.id} tabIndex={-1} className="w-max max-w-[min(16rem,75vw)] rounded-xl focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2">
         {isRoot ? (
           <div className="
             rounded-3xl p-2 
@@ -237,7 +240,7 @@ className={`rounded-theme px-4 py-2.5
                       key={child.id}
                       variants={childVariants}
                       transition={{ duration: 0.0015, ease: "easeOut" }}
-                      className="flex flex-col items-center min-w-0"
+                      className="flex shrink-0 flex-col items-center"
                       style={{
                         zIndex: isSelected ? 2 : 1,
                       }}
@@ -305,7 +308,8 @@ function getNodeStyle(level = 0) {
 // ────────────────────────────────────────────────────────────
 // Main Component
 // ────────────────────────────────────────────────────────────
-export default function AutoTreeDOM({ raw, openCheatSheet}) {
+export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
+  const target = destination && maps[destination.tree] === raw ? destination : null;
   const containerRef = useRef(null);
   const treeRef = useRef(null);
   const [scale, setScale] = useState(1);
@@ -318,6 +322,30 @@ export default function AutoTreeDOM({ raw, openCheatSheet}) {
     setExpandedSet(new Set());
     setSelectedNodes({});
   }, [raw]);
+
+  // Reveal the entire path in one update, including previously collapsed maps.
+  const [pending, setPending] = useState(null);
+  const [pathKey, setPathKey] = useState("");
+  useEffect(() => {
+    if (!target) return;
+    const path = [...target.ancestors, target.node.id];
+    setExpandedSet(new Set(target.node.nodes?.length ? path : target.ancestors));
+    setSelectedNodes(Object.fromEntries(target.ancestors.map((id, index) => [id, path[index + 1]])));
+    setPathKey(target.href);
+    setPending(target);
+  }, [target]);
+
+  useEffect(() => {
+    if (!pending || pending !== target) return;
+    const label = treeRef.current.querySelector('[data-topic="' + CSS.escape(pending.node.id) + '"]');
+    if (!label) return;
+    const detail = label.querySelector("details");
+    if (detail) detail.open = true;
+    const focus = label.querySelector("button, summary") || label;
+    focus.focus({ preventScroll: true });
+    label.scrollIntoView({ block: "center", inline: "center" });
+    setPending(null);
+  }, [pending, target]);
 
   // Auto-scale logic
   useEffect(() => {
@@ -413,7 +441,7 @@ useEffect(() => {
 
       <div 
         ref={treeRef}
-        className="min-w-fit mx-auto"
+        className="w-max mx-auto"
         style={{
           transform: `scale(${scale})`,
           transformOrigin: "center left",
@@ -421,6 +449,7 @@ useEffect(() => {
         }}
       >
         <TreeNode
+          key={pathKey}
           node={raw}
           expandedSet={expandedSet}
           setExpandedSet={setExpandedSet}

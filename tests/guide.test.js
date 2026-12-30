@@ -82,3 +82,27 @@ test("all AES-GCM leaves lead to the same lesson", () => {
   for (const node of matches) assert.equal(lookupLesson(node.id), lookupLesson("gcm"));
   assert.equal(lookupLesson("gcm_siv"), undefined);
 });
+
+import { searchTopics, resolveTopic } from "../src/topicSearch.js";
+
+test("all map nodes round-trip through a unique link and ancestor path", () => {
+  for (const [tree, root] of Object.entries(maps)) {
+    function visit(node, ancestors) {
+      const topic = resolveTopic("#topic/" + encodeURIComponent(tree) + "/" + encodeURIComponent(node.id));
+      assert.equal(topic.node, node);
+      assert.deepEqual(topic.ancestors, ancestors);
+      node.nodes?.forEach(child => visit(child, [...ancestors, node.id]));
+    }
+    visit(root, []);
+  }
+  assert.equal(resolveTopic("#topic/unknown/aes"), undefined);
+});
+
+test("search ranks exact names first and preserves repeated topics", () => {
+  assert.equal(searchTopics(" SHA-256 ")[0].node.id, "sha256");
+  assert.equal(searchTopics("pkcs 7")[0].node.id, "pkcs7");
+  assert.deepEqual(searchTopics("aes gcm").slice(0, 2).map(t => t.tree), ["AEAD", "BlockCiphers"]);
+  assert.equal(searchTopics("aes gcm")[0].trail, "AEAD › Block Cipher-Based");
+  assert.equal(searchTopics("entropy source")[0].node.id, "entropy_source");
+  assert.deepEqual(searchTopics(" -- "), []);
+});

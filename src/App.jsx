@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
+import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
@@ -7,10 +8,18 @@ import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
-function Sidebar({ maps, onReferences }) {
+function Sidebar({ maps, onReferences, onTopic }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
+  const query = searchQuery.trim();
+  const results = searchTopics(query);
+  const [limit, setLimit] = useState(12);
+  const selectTopic = topic => {
+    setMenuOpen(false);
+    if (window.location.hash !== topic.href) window.history.pushState(null, "", topic.href);
+    onTopic({ ...topic });
+  };
   const referencesMatch = searchQuery.trim() && filterReferences(searchQuery).length > 0;
   const showReferences = () => {
     setMenuOpen(false);
@@ -23,6 +32,14 @@ function Sidebar({ maps, onReferences }) {
       const query = searchQuery.trim().toLowerCase();
       if (!query) return;
 
+      if (referencesMatch && /^(?:fips|rfc|sp|iso|nist|etsi|bsi)\b/i.test(query)) {
+        showReferences();
+        return;
+      }
+      if (results.length) {
+        selectTopic(results[0]);
+        return;
+      }
       if (referencesMatch && filteredMaps.every(section => section.id === "standards")) {
         showReferences();
         return;
@@ -82,16 +99,41 @@ function Sidebar({ maps, onReferences }) {
       <div id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[75dvh] flex-col bg-white shadow-lg dark:bg-slate-900 lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:bg-transparent lg:shadow-none lg:dark:bg-transparent`}>
       <div className="px-4 py-2">
         <input aria-label="Search topics"
-          type="text"
+          type="search"
           placeholder="Search topics..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => { setLimit(12); setSearchQuery(e.target.value); }}
           onKeyDown={handleSearchKeyDown}
-  className="mb-4 w-full px-3 py-2 pl-10 rounded-md border border-muted shadow-sm bg-white dark:bg-gray-800 text-sm text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
+  className="mb-1 w-full px-3 py-2 rounded-md border border-muted shadow-sm bg-white dark:bg-gray-800 text-sm text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
        />
       </div>
 
       <nav onClick={() => setMenuOpen(false)} className="min-h-0 overflow-y-auto lg:flex-1 px-2 py-0 space-y-0">
+        {query && (
+          <div className="px-2 pb-2">
+            <p role="status" className="mb-1 text-xs font-semibold">
+              {results.length} map {results.length === 1 ? "match" : "matches"}
+            </p>
+            {results.slice(0, limit).map(topic => (
+              <a key={topic.href} href={topic.href}
+                className="block rounded-lg px-2 py-2 text-sm hover:bg-violet-100 focus-visible:ring-2 dark:hover:bg-slate-800"
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  selectTopic(topic);
+                }}>
+                <span className="block font-semibold">{topic.title}</span>
+                <span className="block text-xs text-slate-600 dark:text-slate-300">{topic.trail || "Map overview"}</span>
+              </a>
+            ))}
+            {results.length > limit && (
+              <button type="button" className="p-2 text-sm underline" onClick={() => setLimit(limit + 12)}>
+                Show more matches
+              </button>
+            )}
+            {!results.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
+          </div>
+        )}
         {filteredMaps.map((m) => (
           <div key={m.id}>
             <button
@@ -128,6 +170,13 @@ function Sidebar({ maps, onReferences }) {
 
 
 function App() {
+  const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
+  useEffect(() => {
+    const restore = () => setDestination(resolveTopic(window.location.hash));
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
+
   const [referenceQuery, setReferenceQuery] = useState("");
   const [darkMode, setDarkMode] = useState(false);
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
@@ -231,7 +280,7 @@ const maps = [
      {/* 🔸 Foreground content above background */}
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
-      <Sidebar maps={maps} onReferences={setReferenceQuery} />
+      <Sidebar onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="min-w-0 flex-1 flex flex-col">
@@ -314,7 +363,7 @@ Start with the data, the people who should have access and the events the system
   </p>
   {/* Security Goals */}
 <div id="SecurityGoalsAndProperties">
-  <AutoTreeDOM
+  <AutoTreeDOM destination={destination}
     raw={SecurityGoalsAndProperties}
     openCheatSheet={setCheatSheetNode}
   />
@@ -334,7 +383,7 @@ Start with the data, the people who should have access and the events the system
   </p>
   {/* Adversarial Capabilities */}
 <div id="AdversarialCapabilities">
-  <AutoTreeDOM raw={AdversarialCapabilities} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={AdversarialCapabilities} openCheatSheet={setCheatSheetNode} />
 </div>
 
 
@@ -357,14 +406,14 @@ Start with the data, the people who should have access and the events the system
     A primitive is a basic operation with a specific purpose. A hash function produces a digest. A message authentication code uses a shared secret to authenticate a message. A block cipher transforms one fixed-size block under a key.
     </p>
 <div id="primitives">
-  <AutoTreeDOM raw={primitives} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={primitives} openCheatSheet={setCheatSheetNode} />
 </div>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
       Compare AES with AES-GCM. AES transforms one 128-bit block at a time. GCM specifies how to use a block cipher to protect a message and authenticate associated data. AES-GCM accepts a message whose length is not a multiple of 16 bytes, so the application does not have to add block padding.
     </p>
 <div id="GroupParametersTree">
-  <AutoTreeDOM raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mb-6">
     Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. Bit counts from different families measure different things.
@@ -378,64 +427,54 @@ Start with the data, the people who should have access and the events the system
   <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
   <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
   
-    Beyond the core primitives, cryptographic implementations require support layers that transform raw cryptographic functions to real-world algorithms. 
-    These support mechanisms include modes of operation, padding conventions, authenticated encryption schemes, key generation and wrapping mechanisms, and encoding formats. Each of these support mechanisms addresses constraints not covered by the primitive in isolation. 
-    In practice, much of the system’s robustness depends on how these surrounding mechanisms are configured and composed.  
-  
- 
-
- 
+    A ticket service needs to protect messages today and recover archived bookings years later. A mode of operation defines how to protect a message. Key management determines who can still open the archive and what happens when a key changes.
   </p>
 
   {/* Modes of Operation */}
 <div id="modes">
-  <AutoTreeDOM raw={modes} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={modes} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
   
-  Block ciphers process fixed-size inputs. Modes of operation define how such ciphers can encrypt longer or variably sized messages. Basic modes like ECB lack semantic security and are generally avoided. Others, such as CBC and CTR, offer different trade-offs with respect to parallelizability, error propagation, and ciphertext malleability.
-
-Authenticated modes such as GCM and CCM integrate encryption and integrity within a single construction. These modes are often preferred due to their performance and ease of use.
-  
+    <strong>CBC and CTR</strong> provide confidentiality. A protocol using either mode needs a separate way to check authenticity.
+    <strong> GCM and CCM</strong> combine encryption and authentication. Each has rules for nonces, the values that distinguish separate encryptions under a key. A library or protocol should manage those rules consistently.
   </p>
 
 
   {/* Padding Schemes */}
 <div id="PaddingSchemes">
-  <AutoTreeDOM raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={PaddingSchemes} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
 
-Padding schemes serve to align input data with the structural requirements of cryptographic algorithms to preserve correctness and, where necessary, contribute to security. 
-In block ciphers, padding extends plaintexts to match the block size.  
-In public-key encryption and signature schemes, padding adds structure and randomness, and encodes auxiliary information needed by security proofs.   
-
-The design of a padding method must account for unambiguous removal, resistance to oracle-based attacks, and compatibility with protocol framing.
-
-      </p>
+    <strong>Does the message need padding?</strong> In a format using AES-CBC with PKCS#7 padding, a 14-byte message needs two bytes to fill the 16-byte block. Both bytes have the value 2. A 16-byte message gets a full block of padding so the receiver can always tell what to remove.
+    AES-GCM accepts the original 14 bytes directly. RSA encryption and signature encodings serve different purposes and follow their own specifications.
+  </p>
 
 
 <div id="KeyManagementEntropy">
-  <AutoTreeDOM raw={KeyManagementEntropy} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={KeyManagementEntropy} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-Cryptographic security presumes that keys are unpredictable, securely generated, and carefully managed. Entropy sources include operating system interfaces, hardware generators, and deterministic constructions like DRBGs. These are typically used to seed cryptographically secure pseudorandom generators.
-
-Key wrapping formats standardize the encrypted storage of symmetric keys, while key storage often relies on hardware-backed modules or secure enclaves. Practical deployments also require support for key rotation, expiration, and revocation, all of which contribute to maintaining system security over time.
-
+    An <strong>entropy source</strong> supplies unpredictable input. A deterministic random bit generator (DRBG) uses that input to seed its internal state and produces a stream of pseudorandom bits. Applications normally request keys from an operating system or cryptographic library.
   </p>
+  <p className="mb-4">
+    A data key protects an archive. A wrapping key protects the data key. Keeping their roles separate lets the service change how it protects keys without necessarily encrypting each archive again.
+  </p>
+  <button type="button" className="mb-4 rounded-lg border border-violet-500 px-4 py-3 font-semibold hover:underline"
+    onClick={() => setCheatSheetNode({ id: "entropy_source" })}>
+    A key’s life cycle · 4 steps
+  </button>
 
-   {/* Side Channel Protections */}
+     {/* Side Channel Protections */}
 <div id="SideChannelProtections">
-  <AutoTreeDOM raw={SideChannelProtections} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={SideChannelProtections} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-Security proofs typically model adversaries as computationally bounded but otherwise passive.
-Real cryptographic implementations must also consider threats from side-channel attacks, which exploit information leaked via physical characteristics such as timing, power consumption, or electromagnetic emissions. 
-These attacks often bypass theoretical cryptographic assumptions entirely.
-
-Mitigations include constant-time algorithms, masking techniques, and blinding of intermediate values. Some libraries incorporate these defenses directly; in other cases, they must be explicitly applied.  </p>
+    A security proof states which observations and interactions its model allows. A real implementation can reveal extra information through timing, memory access or power consumption.
+    For instance, OpenSSL’s <a className="underline" href="https://docs.openssl.org/master/man3/CRYPTO_memcmp/">CRYPTO_memcmp</a> compares equal-length buffers in time independent of their contents. The running time can still depend on the length. This guarantee covers the comparison itself. The surrounding code needs its own review.
+  </p>
 
 
 </section>
@@ -465,7 +504,7 @@ These enable the establishment of shared keys for symmetric encryption, direct a
     onClick={() => setCheatSheetNode({ id: "asymmetric-overview", name: "Asymmetric algorithms" })}>
     Compare encryption, key encapsulation and signatures
   </button>
-  <AutoTreeDOM raw={asymmetric} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={asymmetric} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
@@ -481,7 +520,7 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 
   {/* Key Exchange */}
 <div id="KeyExchange">
-  <AutoTreeDOM raw={KeyExchange} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={KeyExchange} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
@@ -493,7 +532,7 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 
   {/* Signatures */}
 <div id="signatures">
-  <AutoTreeDOM raw={signatures} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={signatures} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
   
@@ -504,7 +543,7 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 
   {/* Block Ciphers */}
 <div id="BlockCiphers">
-  <AutoTreeDOM raw={BlockCiphers} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={BlockCiphers} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
  Symmetric cryptography forms the backbone of most practical cryptographic systems, offering high-speed, low-latency operations essential for real-time encryption and authentication. 
@@ -529,7 +568,7 @@ Achieving strong diffusion and nonlinearity is critical, as is rigorous vetting 
 
   {/* Stream Ciphers */}
 <div id="StreamCiphers">
-  <AutoTreeDOM raw={StreamCiphers} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={StreamCiphers} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
@@ -545,7 +584,7 @@ Internally, many stream ciphers rely on structures like linear-feedback shift re
 
  {/* AEAD */}
 <div id="AEAD">
-  <AutoTreeDOM raw={AEAD} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={AEAD} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
@@ -573,7 +612,7 @@ Equally important as the message flow is the encoding, which defines how abstrac
 Encoding formats like ASN.1, DER, CBOR, and TLS record layers serve to serialize cryptographic state into transportable structures, ensuring consistency across platforms and implementations. 
  </p>
 <div id="Protocols">
-  <AutoTreeDOM raw={Protocols} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={Protocols} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
     
@@ -591,7 +630,7 @@ Blockchain protocols like Bitcoin and Ethereum embed cryptographic consensus and
 
   {/* Encoding Formats */}
 <div id="EncodingFormats">
-  <AutoTreeDOM raw={EncodingFormats} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={EncodingFormats} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
@@ -622,7 +661,7 @@ In particular, the question of which public key corresponds to which entity, and
 Trust and deployment models specify the environment in which cryptographic systems are instantiated. They define how public keys are bound to identities, how credentials are verified, and what assumptions users and systems are expected to accept. 
  </p>
 <div id="DesignTrustModels">
-  <AutoTreeDOM raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
   Trust models govern how entities in a system establish and evaluate the authenticity of cryptographic credentials. 
@@ -655,7 +694,7 @@ While cryptographic libraries bring theoretical constructs into software, verifi
 These tools operate at the intersection of cryptography and formal methods, enabling practitioners to prove that protocols and implementations uphold their intended security properties  </p>
 
 <div id="Libraries">
-  <AutoTreeDOM raw={Libraries} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={Libraries} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
 Implementation libraries form the operational backbone of applied cryptography. 
@@ -670,7 +709,7 @@ Implementation libraries form the operational backbone of applied cryptography.
   </p>
 
 <div id="VerificationTools">
-  <AutoTreeDOM raw={VerificationTools} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={VerificationTools} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
     Formal verification tools elevate confidence in cryptographic systems by enabling rigorous, logic-based analysis of correctness and security properties. 
@@ -683,7 +722,7 @@ Implementation libraries form the operational backbone of applied cryptography.
 </section>
 
 <div id="TestingTools">
-  <AutoTreeDOM raw={TestingTools} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={TestingTools} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
@@ -707,7 +746,7 @@ Cryptographic systems derive their strength from explicit mathematical foundatio
 At every level—from primitives to protocols—rigorous analysis connects practical functionality to underlying theoretical guarantees. 
 This section outlines the structural underpinnings of modern cryptography: the mathematical domains in which cryptographic schemes operate, the formal models used to define security, and the computational assumptions on which proofs of security are built.
 <div id="MathematicalStructures">
-  <AutoTreeDOM raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} />
 </div>
 
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
@@ -732,7 +771,7 @@ that proofs can offer.
     
     
 <div id="FormalSecurityModels">
-  <AutoTreeDOM raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} />
 </div>
 
       <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
@@ -740,7 +779,7 @@ To evaluate the security of a construction, cryptography employs formal models t
  These models articulate notions such as indistinguishability under chosen-plaintext attack (IND-CPA), unforgeability under chosen-message attack (UF-CMA), and forward secrecy. 
  Security definitions are typically framed using game-based approaches or simulation-based frameworks such as Universal Composability (UC), which ensure that a construction behaves indistinguishably from an ideal functionality under a specified threat model.    </p>  
 <div id="ProofModelsAndTechniques">
-  <AutoTreeDOM raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} />
 </div>
         <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
  
@@ -748,7 +787,7 @@ To evaluate the security of a construction, cryptography employs formal models t
      These proofs may be tight (quantifying a direct relationship between adversarial advantage and problem hardness) or asymptotic (bounding adversarial success in probabilistic terms). 
      Proofs also vary by model strength: standard model proofs avoid idealizations, while random oracle model proofs assume ideal hash functions to simplify analysis. </p>  
 <div id="HardnessAssumptions">
-  <AutoTreeDOM raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} />
+  <AutoTreeDOM destination={destination} raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} />
 </div>
 Security reductions ultimately rest on computational hardness assumptions—beliefs that specific mathematical problems cannot be efficiently solved. 
 Classic assumptions include integer factorization, discrete logarithms, and elliptic curve discrete logarithms. 
