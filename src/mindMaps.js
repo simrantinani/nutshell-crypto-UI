@@ -1,4 +1,4 @@
-import { toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -1512,25 +1512,25 @@ export const MathematicalStructures = {
           name: "Finite Fields",
           nodes: [
             { id: "gf_p256", name: "GF(p) for NIST P-256", nodes: [] },
-            { id: "gf_q25519", name: "GF(p) for Curve25519", nodes: [] },
+            related(x25519, "gf_q25519", "Prime field for Curve25519", "The field contains integers modulo the prime 2²⁵⁵ − 19. Curve25519 is a curve defined over that field."),
             { id: "gf_2n", name: "Binary Fields (GF(2^n))", nodes: [] },
-            { id: "modp_arithmetic", name: "Integers mod p (Finite Field Arithmetic)", nodes: [] },
+            related(proofDocs.course, "modp_arithmetic", "Arithmetic modulo a prime", "In a prime field, arithmetic wraps around. Modulo 7, adding 5 and 4 gives 2. Every nonzero element has a multiplicative inverse."),
           ],
         },
         {
           id: "ring_structures",
           name: "Rings and Modules",
           nodes: [
-            { id: "modn_arithmetic", name: "Integers mod n (Ring Arithmetic)", nodes: [] },
+            related(proofDocs.course, "modn_arithmetic", "Arithmetic modulo n", "Integers modulo n form a ring. For a composite modulus, some nonzero elements have no multiplicative inverse."),
             { id: "poly_ring_mod_fx", name: "Polynomial Rings (mod f(x))", nodes: [] },
             { id: "module_over_zq", name: "Modules over Z_q[x]/(f(x))", nodes: [] },
           ],
         },
         {
           id: "groups",
-          name: "Groups (Cyclic / Abelian / Pairings)",
+          name: "Groups and pairings",
           nodes: [
-            { id: "z_star_n", name: "Z*_n (Multiplicative Modulo n)", nodes: [] },
+            related(proofDocs.course, "z_star_n", "Units modulo n", "The residues that have multiplicative inverses form a group under multiplication modulo n."),
             { id: "ffdhe2048", name: "FFDHE2048", nodes: [] },
             { id: "ffdhe4096", name: "FFDHE4096", nodes: [] },
             { id: "bn254", name: "BN254 Pairing Group", nodes: [] },
@@ -1545,7 +1545,7 @@ export const MathematicalStructures = {
             { id: "secp256k1", name: "secp256k1", nodes: [] },
             { id: "nistp256", name: "NIST P-256", nodes: [] },
             { id: "curve25519", name: "Curve25519", nodes: [] },
-            { id: "ed25519", name: "Ed25519", nodes: [] },
+            related(ed25519, "ed25519", "Edwards25519 and Ed25519", "Edwards25519 is the curve used by the Ed25519 signature scheme."),
             { id: "curve448", name: "Curve448", nodes: [] },
             { id: "bls12381", name: "BLS12-381", nodes: [] },
           ],
@@ -1554,8 +1554,8 @@ export const MathematicalStructures = {
           id: "supersingular_isogenies",
           name: "Supersingular Isogeny Graphs",
           nodes: [
-            { id: "sidh_graphs", name: "SIDH Parameter Graphs", nodes: [] },
-            { id: "csidh_graphs", name: "CSIDH Parameter Sets", nodes: [] },
+            { id: "sidh_graphs", status: "broken", name: "SIDH Parameter Graphs", nodes: [] },
+            { id: "csidh_graphs", status: "research", name: "CSIDH Parameter Sets", nodes: [] },
           ],
         },
         {
@@ -1579,9 +1579,9 @@ export const MathematicalStructures = {
           nodes: [
             { id: "lwe_lattice", name: "LWE Lattices", nodes: [] },
             { id: "ring_lwe", name: "Ring-LWE Lattices", nodes: [] },
-            { id: "kyber_lattice", name: "Kyber Parameters", nodes: [] },
-            { id: "dilithium_lattice", name: "Dilithium Parameters", nodes: [] },
-            { id: "saber_lattice", name: "Saber Parameters", nodes: [] },
+            related(mlkem, "kyber_lattice", "ML-KEM and Kyber", "FIPS 203 specifies ML-KEM, derived from Kyber. Use the standard’s parameter names for new implementations."),
+            related(mldsa, "dilithium_lattice", "ML-DSA and Dilithium", "FIPS 204 specifies ML-DSA, derived from Dilithium. Check which specification an implementation follows."),
+            { id: "saber_lattice", status: "research", name: "Saber Parameters", nodes: [] },
             { id: "noise_linear_algebra", name: "Noise-Augmented Linear Algebra", nodes: [] },
           ],
         },
@@ -1593,6 +1593,7 @@ export const MathematicalStructures = {
       nodes: [
         { id: "goppa_codes", name: "Goppa Codes (McEliece)", nodes: [] },
         { id: "qc_mdpc", name: "QC-MDPC Codes", nodes: [] },
+        related(proofDocs.amd, "algebraic_manipulation_detection", "Algebraic manipulation detection (AMD)", "An error-detecting code designed for a specified class of changes to encoded data. Its guarantee depends on the allowed changes."),
       ],
     },
     {
@@ -1600,18 +1601,18 @@ export const MathematicalStructures = {
       name: "Multivariate Systems",
       nodes: [
         { id: "mq_systems", name: "Multivariate Quadratic Systems", nodes: [] },
-        { id: "rainbow_mq", name: "Rainbow Parameters", nodes: [] },
-        { id: "gemss", name: "GeMSS Parameters", nodes: [] },
+        { id: "rainbow_mq", status: "legacy", name: "Rainbow Parameters", nodes: [] },
+        { id: "gemss", status: "research", name: "GeMSS Parameters", nodes: [] },
       ],
     },
     {
       id: "protocol_structures",
-      name: "Interactive Protocol Structures",
+      name: "Protocol building blocks",
       nodes: [
-        { id: "zero_knowledge_structure", name: "ZK Protocol Structures (e.g., Sigma Protocols)", nodes: [] },
-        { id: "commitment_schemes", name: "Commitment Scheme Models", nodes: [] },
-        { id: "proof_system_models", name: "Proof Systems (e.g., SNARKs, STARKs)", nodes: [] },
-        { id: "coin_flipping", name: "Coin Flipping / Random Beacon Structures", nodes: [] },
+        related(proofDocs.zk, "zero_knowledge_structure", "Sigma protocols", "A common three-message pattern has a first message, a challenge and a response. The definition specifies which verifier the proof covers."),
+        related(proofDocs.course, "commitment_schemes", "Commitment schemes", "A sender commits to a value now and opens it later. The receiver checks the opening against the original commitment."),
+        related(proofDocs.zk, "proof_system_models", "Statements and witnesses", "The statement is the public claim. A witness is information that satisfies the relation expressed by that claim."),
+        related(proofDocs.beacon, "coin_flipping", "Public randomness beacons", "A beacon publishes time-stamped random values that many parties can reference. The output is public and unsuitable as a private key."),
       ],
     },
   ],
@@ -1621,104 +1622,91 @@ export const FormalSecurityModels = {
   name: "Formal Security Models",
   nodes: [
     {
-      id: "encryption",
-      name: "Encryption",
+      id: "authenticated_encryption", name: "Authenticated encryption",
       nodes: [
-        { id: "ind_cpa",      name: "IND-CPA", nodes: [] },
-        { id: "ind_cca1",     name: "IND-CCA1", nodes: [] },
-        { id: "ind_cca2",     name: "IND-CCA2", nodes: [] },
-        { id: "ind_cpa_kem",  name: "IND-CPA-KEM", nodes: [] },
-        { id: "ind_cca2_kem", name: "IND-CCA2-KEM", nodes: [] },
-        { id: "nm_cpa",       name: "NM-CPA", nodes: [] },
-        { id: "nm_cca",       name: "NM-CCA", nodes: [] }
+        related(aead, "record_correctness", "Correctness", "An honestly encrypted record should decrypt to the original message with the same key, nonce and associated data."),
+        related(proofDocs.properties, "record_privacy", "Record confidentiality", "An observer should learn no more about the plaintext than the model permits. Its length may still be visible."),
+        related(proofDocs.properties, "ae_ind_cpa_int_ctxt", "Ciphertext integrity (INT-CTXT)", "Producing a fresh ciphertext that passes authentication should be infeasible. A common authenticated encryption definition pairs this with IND-CPA privacy."),
+        related(aead, "record_replay", "Replay protection", "A valid old record can pass authentication again. The receiving system needs a separate way to check freshness or prior use."),
       ],
     },
     {
-      id: "authenticated_encryption",
-      name: "AEAD",
+      id: "encryption", name: "Encryption and encapsulation",
       nodes: [
-        { id: "ae_ind_cpa_int_ctxt", name: "AE-IND-CPA + INT-CTXT", nodes: [] }
+        related(proofDocs.relations, "ind_cpa", "IND-CPA", "Chosen-plaintext indistinguishability asks whether an efficient observer can distinguish encryptions of two equal-length messages it selected."),
+        related(proofDocs.relations, "ind_cca1", "IND-CCA1", "The model also permits decryption queries before the challenge ciphertext is issued."),
+        related(proofDocs.relations, "ind_cca2", "IND-CCA2", "The model permits decryption queries before and after the challenge, excluding the challenge ciphertext itself."),
+        related(proofDocs.kem, "ind_cpa_kem", "IND-CPA for a KEM", "Given an encapsulation, the shared secret should look like an independent uniform key. This version gives no decapsulation service."),
+        related(proofDocs.kem, "ind_cca2_kem", "IND-CCA for a KEM", "The key must still look random when the model allows decapsulation queries on ciphertexts other than the challenge."),
+        related(proofDocs.relations, "nm_cpa", "NM-CPA", "Non-malleability concerns meaningful relations between the plaintexts of a challenge and a different ciphertext. This version assumes chosen-plaintext access."),
+        related(proofDocs.relations, "nm_cca", "NM-CCA", "Non-malleability with decryption queries. Check which phase permits those queries and which ciphertexts are excluded."),
       ],
     },
     {
-      id: "message_authentication",
-      name: "MAC",
+      id: "message_authentication", name: "Message authentication",
       nodes: [
-        { id: "uf_cma_mac", name: "UF-CMA (MACs)", nodes: [] }
+        related(proofDocs.course, "uf_cma_mac", "UF-CMA for MACs", "Even after seeing tags on selected messages, an outsider should be unable to supply a valid tag for a new message. The verifier shares the secret key."),
       ],
     },
     {
-      id: "signature_models",
-      name: "Digital Signature",
+      id: "signature_models", name: "Digital signatures",
       nodes: [
-        { id: "euf_cma", name: "EUF-CMA", nodes: [] },
-        { id: "suf_cma", name: "SUF-CMA", nodes: [] }
+        related(proofDocs.course, "euf_cma", "EUF-CMA", "Existential unforgeability requires that producing a valid signature on a new message remains infeasible after signatures on selected messages are available."),
+        related(proofDocs.course, "suf_cma", "Strong unforgeability (SUF-CMA)", "The stronger definition also counts a new valid signature on a previously signed message. Repeating an identical pair is a separate replay issue."),
       ],
     },
     {
-      id: "pseudorandomness",
-      name: "Pseudorandomness",
+      id: "pseudorandomness", name: "Pseudorandomness",
       nodes: [
-        { id: "prf_security", name: "PRF Security", nodes: [] },
-        { id: "prp_security", name: "PRP Security", nodes: [] },
-        { id: "prg_security", name: "PRG Security", nodes: [] }
+        related(proofDocs.joy, "prf_security", "Pseudorandom function (PRF)", "An efficient observer making queries should see behavior indistinguishable from a randomly chosen function with the same domain and range."),
+        related(proofDocs.joy, "prp_security", "Pseudorandom permutation (PRP)", "The comparison object is a random permutation. Each input has a distinct output and the mapping is invertible."),
+        related(proofDocs.joy, "prg_security", "Pseudorandom generator (PRG)", "A deterministic generator expands a short uniform seed into a longer string that should look uniform to efficient observers."),
       ],
     },
     {
-      id: "idealized_models",
-      name: "Idealized Assumption",
+      id: "key_exchange", name: "Key exchange and channels",
       nodes: [
-        { id: "random_oracle_model", name: "Random Oracle Model", nodes: [] }
+        related(proofDocs.ck, "ake_security", "Authenticated key exchange (AKE)", "The parties want agreement on a secret session key and the intended peer. The definition specifies which sessions and identities receive those guarantees."),
+        related(proofDocs.ck, "ck_model", "Canetti–Krawczyk (CK) model", "A session-based model for key exchange. The theorem specifies which disclosures are allowed while a tested session remains fresh."),
+        related(proofDocs.acce, "acce_model", "Authenticated and confidential channel establishment (ACCE)", "A channel model considers handshake authentication together with protection of the records exchanged afterward."),
       ],
     },
     {
-      id: "key_exchange",
-      name: "Key Exchange",
+      id: "commitment_models", name: "Commitments",
       nodes: [
-        { id: "ake_security", name: "AKE Security", nodes: [] },
-        { id: "ck_model", name: "Canetti–Krawczyk (CK) Model", nodes: [] },
-        { id: "acce_model", name: "ACCE Model", nodes: [] },
-        { id: "weak_dh_model", name: "Weak DH Security Model", nodes: [] }
+        related(proofDocs.course, "commit_hiding", "Hiding", "Before opening, the commitment should conceal the selected value. Think of a sealed prediction published before a draw."),
+        related(proofDocs.course, "commit_binding", "Binding", "After committing, the sender should be unable to open the same commitment to two different values. Hiding and binding are separate requirements."),
+        related(proofDocs.poly, "kzg_opening", "Polynomial commitment opening (KZG)", "An opening can demonstrate a claimed polynomial value at a specified point against an earlier commitment. KZG is one construction."),
       ],
     },
     {
-      id: "commitment_models",
-      name: "Commitment Security",
+      id: "zk_models", name: "Proofs and zero knowledge",
       nodes: [
-        { id: "ind_coa", name: "IND-COA (Chosen Opening Attacks)", nodes: [] }
+        related(proofDocs.zk, "zk_completeness", "Completeness", "With a true statement and a valid witness, an honest prover should convince the honest verifier with the probability the definition specifies."),
+        related(proofDocs.zk, "zk_soundness", "Soundness", "False statements should be accepted only within a specified error bound. An argument limits this requirement to computationally bounded provers."),
+        related(proofDocs.zk, "zk_aok", "Argument of knowledge", "The definition calls for an extractor that can obtain a witness from a sufficiently successful prover under stated conditions."),
+        related(proofDocs.zk, "zk_statistical", "Statistical zero knowledge", "The verifier’s real and simulated views are close in statistical distance, even for an observer with unlimited computation."),
+        related(proofDocs.zk, "zk_computational", "Computational zero knowledge", "Efficient observers should be unable to distinguish the simulated view from a real one with more than negligible advantage."),
+        related(proofDocs.zk, "zk_simulation", "Simulation soundness", "An additional condition asks for soundness on fresh false claims even after exposure to simulated proofs. Zero knowledge alone does not include it."),
       ],
     },
     {
-      id: "zk_models",
-      name: "Zero-Knowledge",
+      id: "composability_models", name: "Composition",
       nodes: [
-        { id: "zk_simulation",    name: "Zero-Knowledge Simulation Soundness", nodes: [] },
-        { id: "zk_aok",           name: "ZK Argument of Knowledge (AoK)", nodes: [] },
-        { id: "zk_statistical",   name: "Statistical Zero-Knowledge", nodes: [] },
-        { id: "zk_computational", name: "Computational Zero-Knowledge", nodes: [] }
+        related(proofDocs.uc, "uc_model", "Universal composability (UC)", "A real protocol should emulate a specified ideal service for an environment that can also interact with other protocols."),
+        related(proofDocs.guc, "guc_model", "Generalized UC (GUC)", "Models global resources such as shared setup that other participants and protocols can access too."),
+        related(proofDocs.rsim, "rsim_model", "Reactive simulatability (RSIM)", "Compares interactive systems over time using an ideal system and a simulator. The definition states which interfaces are observable."),
       ],
     },
     {
-      id: "composability_models",
-      name: "Protocol Composability",
+      id: "leakage_privacy", name: "Privacy of data access",
       nodes: [
-        { id: "uc_model",     name: "UC Model (Universal Composability)", nodes: [] },
-        { id: "guc_model",    name: "GUC Model (Generalized UC)", nodes: [] },
-        { id: "fuc_model",    name: "F-UC Model (Functional UC)", nodes: [] },
-        { id: "rsim_model",   name: "Reactive Simulatability (RSIM)", nodes: [] }
+        related(proofDocs.oram, "priv_oram", "Oblivious RAM (ORAM)", "Conceals which logical memory locations are accessed. The model may still reveal how many operations occurred."),
+        related(proofDocs.pir, "private_retrieval", "Private information retrieval (PIR)", "Hides the requested index from database servers under specified assumptions about cooperation among servers."),
       ],
     },
-    {
-      id: "leakage_privacy",
-      name: "Leakage & Privacy",
-      nodes: [
-        { id: "priv_oram", name: "PRIV (Privacy for ORAM/PIR)", nodes: [] }
-        // Future: add differential privacy, leakage resilience
-      ],
-    }
   ],
 };
-
 
 export const HardnessAssumptions = {
   id: "hardness_assumptions",
@@ -1809,9 +1797,9 @@ export const HardnessAssumptions = {
       id: "isogeny_based",
       name: "Isogeny-Based",
       nodes: [
-        { id: "sidh", name: "Supersingular Isogeny Problem (SIDH)", nodes: [] },
+        { id: "sidh", name: "SIDH (historical protocol)", status: "broken", nodes: [] },
         { id: "sscdh", name: "Supersingular CDH (SSCDH)", nodes: [] },
-        { id: "csidh", name: "CSIDH Class Group Action", nodes: [] },
+        { id: "csidh", name: "CSIDH Class Group Action", status: "research", nodes: [] },
         { id: "isogeny_path", name: "Isogeny Path Problem", nodes: [] }
       ]
     },
@@ -1833,23 +1821,6 @@ export const HardnessAssumptions = {
         { id: "one_way_hash", name: "One-Wayness", nodes: [] },
         { id: "nm_hash", name: "Non-Malleability", nodes: [] },
         { id: "aowf", name: "Almost One-Wayness", nodes: [] }
-      ]
-    },
-    {
-      id: "idealized_models",
-      name: "Idealized Models",
-      nodes: [
-        { id: "random_oracle", name: "Random Oracle Model (ROM)", nodes: [] },
-        { id: "ideal_cipher", name: "Ideal Cipher Model", nodes: [] },
-        { id: "generic_group", name: "Generic Group Model", nodes: [] }
-      ]
-    },
-    {
-      id: "zk_commitments",
-      name: "Commitments and Proof Systems",
-      nodes: [
-        { id: "zk_soundness", name: "Zero-Knowledge Proof Soundness", nodes: [] },
-        { id: "kzg_opening", name: "Polynomial Commitment Opening (KZG)", nodes: [] }
       ]
     },
     {
@@ -2396,63 +2367,60 @@ export const ProofModelsAndTechniques = {
   name: "Proof Models and Techniques",
   nodes: [
     {
-      id: "reduction_styles",
-      name: "Reduction Styles",
+      id: "proof_techniques", name: "Following a proof",
       nodes: [
-        { id: "tight_reduction", name: "Tight Reduction", nodes: [] },
-        { id: "loose_reduction", name: "Loose Reduction", nodes: [] },
-        { id: "black_box", name: "Black-Box Reduction", nodes: [] },
-        { id: "non_black_box", name: "Non-Black-Box Techniques", nodes: [] },
-        { id: "reduction_to_hardness", name: "Reduction to Assumption (e.g. LWE)", nodes: [] },
-        { id: "reduction_to_model", name: "Reduction to Idealized Model (e.g. ROM)", nodes: [] },
+        related(proofDocs.games, "sequence_of_games", "Sequence of games", "Write the real experiment first and the target experiment last. Justify each change in between and account for its effect on the event being measured."),
+        related(proofDocs.joy, "hybrid_arguments", "Hybrid argument", "Use intermediate distributions to compare two endpoints. For example, a proof might change one component of a record at a time."),
+        related(proofDocs.fork, "forking_lemma", "Forking lemma", "A probability lemma used in some signature proofs to reason about related executions. Its applicability depends on the proof model."),
       ],
     },
     {
-      id: "idealized_models",
-      name: "Idealized Models",
+      id: "reduction_styles", name: "How a reduction uses a program",
       nodes: [
-        { id: "random_oracle", name: "Random Oracle Model (ROM)", nodes: [] },
-        { id: "generic_group", name: "Generic Group Model", nodes: [] },
-        { id: "ideal_cipher_model", name: "Ideal Cipher Model", nodes: [] },
-        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
-        { id: "algebraic_group_model", name: "Algebraic Group Model", nodes: [] },
+        related(proofDocs.course, "reduction_to_hardness", "Conditional security reduction", "A reduction connects a security claim to an explicit assumption. Read the assumptions separately from the conclusion and check the resources in the statement."),
+        related(proofDocs.box, "black_box", "Black-box reduction", "The proof uses another program by calling its interface and observing its responses."),
+        related(proofDocs.box, "non_black_box", "Non-black-box reasoning", "The proof may also use the description of a program, such as its code. This is a distinction about access in the proof."),
       ],
     },
     {
-      id: "simulation_frameworks",
-      name: "Simulation-Based Proofs",
+      id: "proof_bounds", name: "Reading a security bound",
       nodes: [
-        { id: "simulation_soundness", name: "Simulation Soundness", nodes: [] },
-        { id: "zero_knowledge_simulation", name: "Zero-Knowledge Simulation", nodes: [] },
-        { id: "simulatability", name: "Simulatability in UC Framework", nodes: [] },
-        { id: "straight_line_extractor", name: "Straight-Line Extractor", nodes: [] },
-        { id: "rewinding", name: "Rewinding Techniques", nodes: [] },
+        related(proofDocs.bounds, "concrete_bound", "Concrete security", "A concrete statement gives a bound in terms of specific resources such as time, message counts and query limits."),
+        related(proofDocs.joy, "asymptotic_bound", "Asymptotic security", "An asymptotic statement describes how a quantity behaves as a security parameter grows. Negligible means eventually smaller than every inverse polynomial."),
+        related(proofDocs.bounds, "tight_reduction", "Tight reduction", "A tight reduction preserves resources and success probability closely. Check which parameters the comparison holds fixed."),
+        related(proofDocs.bounds, "loose_reduction", "Loose reduction", "A larger loss makes the resulting bound less informative. This describes the proof and does not by itself establish a flaw in the system."),
       ],
     },
     {
-      id: "composability_models",
-      name: "Composability Models",
+      id: "idealized_models", name: "Models and setup assumptions",
       nodes: [
-        { id: "uc_model", name: "Universal Composability (UC)", nodes: [] },
-        { id: "guc_model", name: "Generalized UC (GUC)", nodes: [] },
-        { id: "juc_model", name: "Joint UC (JUC)", nodes: [] },
-        { id: "bn_model", name: "BN Model (Ben-Or–Nissim)", nodes: [] },
+        related(proofDocs.course, "random_oracle", "Random oracle model (ROM)", "All parties can query the same ideal random function. Repeating an input gives the same answer. The theorem is conditional on that idealization."),
+        related(proofDocs.course, "generic_group", "Generic group model", "The model represents group elements with opaque labels. Participants interact through specified operations on those labels."),
+        related(proofDocs.course, "ideal_cipher_model", "Ideal cipher model", "Each key selects an independent random permutation. The model gives access to forward and inverse operations."),
+        related(trustDocs.setup, "crs_model", "Common reference string (CRS)", "Participants share a public string sampled by a specified setup procedure. The proof states what parties can know about its generation."),
+        related(proofDocs.agm, "algebraic_group_model", "Algebraic group model", "Programs that output group elements must supply representations in terms of group elements they received. This is a restriction on the modeled programs."),
       ],
     },
     {
-      id: "proof_techniques",
-      name: "Common Proof Techniques",
+      id: "simulation_frameworks", name: "Simulation and extraction",
       nodes: [
-        { id: "hybrid_arguments", name: "Hybrid Argument", nodes: [] },
-        { id: "sequence_of_games", name: "Sequence of Games", nodes: [] },
-        { id: "forking_lemma", name: "Forking Lemma", nodes: [] },
-        { id: "rewinding_extractor", name: "Rewinding Extractor", nodes: [] },
-        { id: "algebraic_manipulation_detection", name: "Algebraic Manipulation Detection (AMD)", nodes: [] },
+        related(proofDocs.zk, "zero_knowledge_simulation", "Zero-knowledge simulation", "A simulator reproduces what the verifier sees using the allowed information, without being given the private witness."),
+        related(proofDocs.uc, "simulatability", "Real and ideal executions", "Compare the real protocol with an ideal service and a simulator. List the information the ideal service reveals before interpreting the claim."),
+        related(proofDocs.extraction, "straight_line_extractor", "Straight-line extractor", "An extractor that works without restarting an earlier point in the prover’s execution. Its access is specified by the definition."),
+        related(proofDocs.extraction, "rewinding", "Rewinding in a proof", "A proof may give a simulator access to an earlier state of a modeled computation. A live conversation does not automatically provide that access."),
+        related(proofDocs.extraction, "rewinding_extractor", "Rewinding extractor", "An extractor may rely on revisiting earlier states in a formal proof of knowledge. The model determines whether that is allowed."),
+      ],
+    },
+    {
+      id: "composability_models", name: "Composing protocols",
+      nodes: [
+        related(proofDocs.uc, "uc_model", "Universal composition theorem", "A subprotocol can replace an ideal service in a larger protocol when the theorem’s emulation and composition conditions hold."),
+        related(proofDocs.guc, "guc_model", "Global setup in GUC", "Check whether outside protocols can also use the setup resource. A private instance and an externally shared instance give different environments."),
+        related(proofDocs.joint, "juc_model", "Joint state composition (JUC)", "Multiple sessions may share state such as a long-lived key. A joint-state theorem specifies when such sharing preserves the desired guarantees."),
       ],
     },
   ],
 };
-
 
 export const KeyManagementEntropy = {
   id: "key_management_entropy",

@@ -1,4 +1,4 @@
-import { toolDocs, trustDocs, docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { proofDocs, toolDocs, trustDocs, docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -236,6 +236,39 @@ export const paths = [
         answer: "A Tink keyset has one primary key for new encryption. Older enabled keys can still decrypt existing records.",
         example: "Give readers the new key before making it primary for writers. Test both a new booking and a sample from yesterday.",
         limit: "Changing the primary key leaves stored ciphertext unchanged. Account for backups before retiring an old key.",
+      },
+    ],
+  },
+  {
+    name: "Read a security claim",
+    lessons: [
+      {
+        id: "record_correctness", title: "Correctness", source: aead,
+        question: "What should happen to a valid record?",
+        answer: "Authenticated encryption should return the original message when the receiver decrypts the unchanged ciphertext with the correct key, nonce and associated data.",
+        example: "The railway encrypts a passenger name and authenticates a visible route ID. The gate supplies that same ID and recovers the name.",
+        limit: "A successful round trip checks one example. It tells us little about what a bystander could learn.",
+      },
+      {
+        id: "record_privacy", title: "Confidentiality", source: proofDocs.properties,
+        question: "Which details does a bystander learn?",
+        answer: "A confidentiality claim describes what the encrypted message hides under the stated assumptions. It may allow the message length to be visible.",
+        example: "The passenger name is encrypted. The route ID is associated data, so anyone reading the ticket can still see the route.",
+        limit: "List visible fields separately before making a privacy claim about the whole ticket.",
+      },
+      {
+        id: "ae_ind_cpa_int_ctxt", title: "Ciphertext integrity", source: proofDocs.properties,
+        question: "What does the gate check before using the name?",
+        answer: "Authenticated decryption checks the ciphertext and associated data together. If authentication fails, the application must reject the record.",
+        example: "A reader supplies a different route ID by mistake. The authentication check should fail and the gate should discard the record.",
+        limit: "The guarantee depends on the specified key and nonce rules. It also leaves open whether the same record has been presented before.",
+      },
+      {
+        id: "record_replay", title: "Replay protection", source: aead,
+        question: "Has this ticket already been used?",
+        answer: "The original record remains authentic on a second presentation. Enforcing a single journey requires the ticket system to track use separately.",
+        example: "The gate asks a shared service to mark the ticket as redeemed only if it was previously unused. The service performs the check and update together.",
+        limit: "An offline gate may lack recent redemption information. The railway needs an explicit policy for that situation.",
       },
     ],
   },

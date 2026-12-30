@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
+import ClaimCheck from "./components/ClaimCheck";
 import LibraryPicker from "./components/LibraryPicker";
 import DeploymentComparison from "./components/DeploymentComparison";
 import PemLabels from "./components/PemLabels";
@@ -259,10 +260,11 @@ const maps = [
     id: "under-the-hood",
     name: "Under the Hood",
     children: [
-      { id: "MathematicalStructures", name: "Mathematical Structures" },
       { id: "trust-assumptions", name: "Trust Assumptions" },
       { id: "FormalSecurityModels", name: "Formal Security Models" },
+      { id: "claim-check", name: "Check Your Understanding" },
       { id: "ProofModelsAndTechniques", name: "Proof Techniques" },
+      { id: "MathematicalStructures", name: "Mathematical Structures" },
       { id: "HardnessAssumptions", name: "Hardness Assumptions" },
     ],
   },
@@ -706,63 +708,63 @@ Start with the data, the people who should have access and the events the system
 
 <div className="h-px bg-border my-12" />
 
-  <section id="under-the-hood" className="mb-12 scroll-mt-24">
-  <h2 className="text-2xl font-bold mb-2">Under the Hood: Assumptions and Proofs</h2>
+<section id="under-the-hood" className="mb-12 scroll-mt-24">
+  <h2 className="text-2xl font-bold mb-4">Under the Hood: Assumptions and Proofs</h2>
+  <p className="mb-5">
+    A gate accepts an encrypted ticket record. Did the railway issue it? Is the passenger’s name private? Has anyone used the ticket before?
+    A security proof answers a specific question. Start by identifying the claim, the assumptions and what the system still needs to check.
+  </p>
+  <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+    onClick={() => setCheatSheetNode({ id: "record_correctness" })}>
+    Read a security claim · 4 steps
+  </button>
 
+  <h3 id="trust-assumptions" className="mb-2 text-xl font-semibold">Trust assumptions</h3>
+  <p className="mb-3">
+    Suppose the railway and all its gates share an authentication key. A valid tag gives evidence that someone with the key created the record.
+    Every gate also holds that key, so the tag alone cannot identify the particular machine that issued it.
+  </p>
+  <a className="inline-block mb-5 underline" href="#DesignTrustModels">Review the trust models in Chapter 6</a>
 
-Cryptographic systems derive their strength from explicit mathematical foundations. 
-At every level—from primitives to protocols—rigorous analysis connects practical functionality to underlying theoretical guarantees. 
-This section outlines the structural underpinnings of modern cryptography: the mathematical domains in which cryptographic schemes operate, the formal models used to define security, and the computational assumptions on which proofs of security are built.
-<div id="MathematicalStructures">
-  <AutoTreeDOM destination={destination} raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} />
-</div>
+  <h3 className="mb-2 text-xl font-semibold">What does the model promise?</h3>
+  <p className="mb-4">
+    A <strong>security definition</strong> states what information an observer receives, which actions are allowed and what counts as success.
+    A game describes an experiment with a measurable outcome. A simulation compares what someone sees in the real protocol with what an ideal service would reveal.
+  </p>
+  <div id="FormalSecurityModels">
+    <AutoTreeDOM destination={destination} raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} />
+  </div>
+  <div id="claim-check"><ClaimCheck /></div>
 
-    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-At the core lie the mathematical structures that give shape to cryptographic operations. Finite fields, elliptic curves, cyclic groups, lattices, and error-correcting codes constitute the algebraic environments within which keys, operations, and security properties are defined. 
-These structures govern both the efficiency and security of a system. 
-For example, the group structure of elliptic curves underpins the hardness of the discrete logarithm problem in ECC, while lattices support emerging post-quantum constructions through problems like Learning With Errors (LWE).  </p>
-    <h3 id="trust-assumptions" className="mb-2 text-xl font-semibold">Trust assumptions</h3>
-    <a className="inline-block mb-3 underline" href="#DesignTrustModels">Review the design and trust models map</a>
-    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+  <h3 className="mt-8 mb-2 text-xl font-semibold">How to read a proof</h3>
+  <p className="mb-3">
+    Look for the precise conclusion first. Then list the conditions it depends on. A proof about a correctly used encryption scheme leaves questions about key storage, software bugs and access policy to the implementation review.
+  </p>
+  <p className="mb-4">
+    A <strong>concrete bound</strong> tracks quantities such as time and the number of messages. An <strong>asymptotic statement</strong> describes behavior as a parameter grows.
+    <strong> Tightness</strong> asks a different question. How much does the proof lose when it relates one guarantee to another?
+  </p>
+  <div id="ProofModelsAndTechniques">
+    <AutoTreeDOM destination={destination} raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} />
+  </div>
 
-Cryptographic design is inseparable from the assumptions it makes about its operating 
-environment. Trust models articulate the boundaries within which a system is expected to 
-function securely: which entities are honest, which components are adversarial, and what 
-behaviors are assumed or guaranteed. These models may be implicit—baked into protocol logic—or
-explicit, shaping system design at every layer. A protocol assuming a trusted third party, 
-for instance, encodes different failure modes than one built for peer-to-peer anonymity. 
-Design models go further, embedding architectural assumptions about identity management, 
-key distribution, or device integrity. The interplay between trust and design informs
-the threat models adopted, the formal guarantees sought, and the level of assurance 
-that proofs can offer.
- </p>  
-    
-    
-<div id="FormalSecurityModels">
-  <AutoTreeDOM destination={destination} raw={FormalSecurityModels} openCheatSheet={setCheatSheetNode} />
-</div>
+  <h3 className="mt-8 mb-2 text-xl font-semibold">Mathematical structures</h3>
+  <p className="mb-4">
+    A structure defines the objects and operations a scheme uses. For example, in the field of integers modulo 7, adding 5 and 4 gives 2.
+    Start with finite fields to see how a mathematical rule differs from a security claim.
+  </p>
+  <div id="MathematicalStructures">
+    <AutoTreeDOM destination={destination} raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} />
+  </div>
 
-      <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-To evaluate the security of a construction, cryptography employs formal models that describe both the capabilities of an adversary and the desired security guarantees of a scheme.
- These models articulate notions such as indistinguishability under chosen-plaintext attack (IND-CPA), unforgeability under chosen-message attack (UF-CMA), and forward secrecy. 
- Security definitions are typically framed using game-based approaches or simulation-based frameworks such as Universal Composability (UC), which ensure that a construction behaves indistinguishably from an ideal functionality under a specified threat model.    </p>  
-<div id="ProofModelsAndTechniques">
-  <AutoTreeDOM destination={destination} raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} />
-</div>
-        <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
- 
-     Security proofs within these models take the form of reductions: arguments showing that if an adversary could break the cryptographic scheme, then they could also solve a known hard problem. 
-     These proofs may be tight (quantifying a direct relationship between adversarial advantage and problem hardness) or asymptotic (bounding adversarial success in probabilistic terms). 
-     Proofs also vary by model strength: standard model proofs avoid idealizations, while random oracle model proofs assume ideal hash functions to simplify analysis. </p>  
-<div id="HardnessAssumptions">
-  <AutoTreeDOM destination={destination} raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} />
-</div>
-Security reductions ultimately rest on computational hardness assumptions—beliefs that specific mathematical problems cannot be efficiently solved. 
-Classic assumptions include integer factorization, discrete logarithms, and elliptic curve discrete logarithms. 
-Post-quantum candidates rely on problems like LWE, Ring-LWE, and code-based decoding.
-   The cryptographic community continually evaluates these assumptions based on algorithmic advances and empirical scrutiny. 
-   While these assumptions can seldom be proven absolutely hard, their resilience under decades of analysis anchors the broader trust in cryptographic security.
-
+  <h3 className="mt-8 mb-2 text-xl font-semibold">Where assumptions enter</h3>
+  <p className="mb-4">
+    A conditional theorem takes an assumption as a premise. The map below is a vocabulary index for reading those premises.
+    A topic’s inclusion gives no deployment recommendation. For implementation choices, consult the <a className="underline" href="#standards">standards and references</a>.
+  </p>
+  <div id="HardnessAssumptions">
+    <AutoTreeDOM destination={destination} raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} />
+  </div>
 </section>
 
 <Standards query={referenceQuery} onQuery={setReferenceQuery} />

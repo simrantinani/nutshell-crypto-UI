@@ -241,10 +241,37 @@ export const toolDocs = {
   ctfuzz: { ...publication("ct_fuzz", "ct-fuzz", "The research repository was archived in March 2024. This entry is for interpreting older literature.", "ct-fuzz · project page", "https://github.com/michael-emmi/ct-fuzz", "Legacy"), status: "legacy" },
 };
 
+export const proofDocs = {
+  properties: rfc("aead_properties", "Properties of authenticated encryption", "Terminology for confidentiality, data integrity and other AEAD properties.", 9771, "Informational"),
+  kem: nist("kem_guidance", "Key encapsulation mechanisms", "Definitions and guidance for secure key establishment with a KEM.", "SP 800-227", "sp/800/227"),
+  joy: publication("proof_joy", "The Joy of Cryptography", "A first course on security definitions, pseudorandomness and hybrid arguments.", "Rosulek", "https://joyofcryptography.com/", "Textbook"),
+  course: publication("proof_course", "A Graduate Course in Applied Cryptography", "Definitions of encryption, signature security, commitments and proof systems.", "Boneh and Shoup", "https://toc.cryptobook.us/", "Textbook"),
+  relations: publication("proof_relations", "Privacy and non-malleability", "Compares security definitions for public-key encryption under different models of access.", "Bellare et al. · CRYPTO 1998", "https://cseweb.ucsd.edu/~mihir/papers/relations.pdf", "Paper"),
+  ck: publication("proof_ck", "Authenticated key exchange", "How key exchange and secure channels relate in a session-based model.", "Canetti and Krawczyk · 2001", "https://web.cs.wpi.edu/~cs564/f12/papers/canetti_krawczyk.pdf", "Paper"),
+  acce: publication("proof_acce", "Authenticated and confidential channel establishment", "Introduces a channel security model in the context of earlier TLS handshakes.", "ACCE · 2011/219", "https://eprint.iacr.org/2011/219", "Paper"),
+  zk: publication("proof_zk", "ZKProof Community Reference", "Definitions for statements, witnesses, soundness, knowledge and simulation.", "ZKProof", "https://docs.zkproof.org/reference.pdf", "Reference"),
+  poly: publication("proof_poly", "Polynomial commitments", "Section 2 describes openings of committed polynomials at evaluation points.", "ZKProof · Aggregation proposal", "https://docs.zkproof.org/pages/standards/accepted-workshop4/proposal-aggregation.pdf", "Workshop proposal"),
+  uc: publication("proof_uc", "Universal composability", "Defines a simulation framework and the conditions for composing protocol instances.", "Canetti · 2000/067", "https://eprint.iacr.org/2000/067.pdf", "Paper"),
+  guc: publication("proof_guc", "Global setup", "Models setup resources that are also accessible outside the protocol under study.", "GUC · 2006/432", "https://eprint.iacr.org/2006/432.pdf", "Paper"),
+  joint: publication("proof_joint", "Universal composition with joint state", "How to reason about protocol instances that share state.", "Canetti and Rabin · 2003", "https://www.iacr.org/cryptodb/archive/2003/CRYPTO/1067/1067.pdf", "Paper"),
+  rsim: publication("proof_rsim", "Reactive simulatability", "Compares real and ideal interactive systems over time.", "RSIM · 2004/082", "https://eprint.iacr.org/2004/082.pdf", "Paper"),
+  oram: publication("proof_oram", "Path ORAM", "A storage scheme that conceals logical access patterns from the storage server.", "Stefanov et al. · Path ORAM", "https://people.csail.mit.edu/devadas/pubs/PathORam.pdf", "Paper"),
+  pir: publication("proof_pir", "Private information retrieval", "How a reader can keep a requested index private from database servers.", "Chor et al. · PIR", "https://www.wisdom.weizmann.ac.il/~oded/PSX/pir.pdf", "Paper"),
+  games: publication("proof_games", "Sequences of games", "How to organize a proof into intermediate experiments and justify each transition.", "Shoup · 2004/332", "https://eprint.iacr.org/2004/332.pdf", "Paper"),
+  bounds: publication("proof_bounds", "Concrete security", "Expressing security in terms of explicit resources and success probabilities.", "Bellare et al. · FOCS 1997", "https://seclab.cs.ucdavis.edu/papers/pdfs/mb-da-97.pdf", "Paper"),
+  box: publication("proof_box", "Black-box and non-black-box reasoning", "Distinguishes using a program through its interface from using its description.", "Barak · Princeton talk", "https://www.cs.princeton.edu/events/event/opening-black-box-new-techniques-cryptography", "Talk"),
+  extraction: publication("proof_extraction", "Extraction and simulation", "Discusses straight-line extraction and rewinding in proofs of knowledge.", "Pass · Zero-knowledge variants", "https://www.cs.cornell.edu/~rafael/papers/raf-lic.pdf", "Thesis"),
+  fork: publication("proof_fork", "Forking lemmas", "Background on the role of forking lemmas in signature proofs.", "IACR · 2024/2023", "https://eprint.iacr.org/2024/2023.pdf", "Paper"),
+  agm: publication("proof_agm", "Algebraic group model", "Defines the representation requirement for group elements in an algebraic model.", "IACR · 2023/1004, p. 4", "https://eprint.iacr.org/2023/1004.pdf#page=4", "Paper"),
+  beacon: publication("proof_beacon", "Public randomness beacons", "How a public service publishes time-stamped random values.", "NIST · Randomness beacons", "https://beacon.nist.gov/home", "Project"),
+  amd: publication("proof_amd", "Algebraic manipulation detection", "Background on error-detecting codes for algebraic changes to encoded data.", "IACR · 2017/157", "https://eprint.iacr.org/2017/157.pdf", "Paper"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    { id: "proof_sources", name: "Security definitions and proofs", nodes: Object.values(proofDocs) },
     {
       id: "sources_Libraries", name: "Implementation Libraries",
       nodes: [

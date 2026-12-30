@@ -26,6 +26,23 @@ for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 const links = new Map(topics.map(topic => [topic.href, topic]));
 // Keep bookmarks working after a topic changes maps or duplicates are merged.
 const redirects = new Map([
+  // Keep old links when a definition moves. Ambiguous labels open their broader topic.
+  ["HardnessAssumptions/idealized_models", "ProofModelsAndTechniques/idealized_models"],
+  ["HardnessAssumptions/random_oracle", "ProofModelsAndTechniques/random_oracle"],
+  ["HardnessAssumptions/ideal_cipher", "ProofModelsAndTechniques/ideal_cipher_model"],
+  ["HardnessAssumptions/generic_group", "ProofModelsAndTechniques/generic_group"],
+  ["HardnessAssumptions/zk_commitments", "FormalSecurityModels/commitment_models"],
+  ["HardnessAssumptions/zk_soundness", "FormalSecurityModels/zk_soundness"],
+  ["HardnessAssumptions/kzg_opening", "FormalSecurityModels/kzg_opening"],
+  ["FormalSecurityModels/idealized_models", "ProofModelsAndTechniques/idealized_models"],
+  ["FormalSecurityModels/random_oracle_model", "ProofModelsAndTechniques/random_oracle"],
+  ["FormalSecurityModels/weak_dh_model", "FormalSecurityModels/key_exchange"],
+  ["FormalSecurityModels/ind_coa", "FormalSecurityModels/commitment_models"],
+  ["FormalSecurityModels/fuc_model", "FormalSecurityModels/composability_models"],
+  ["ProofModelsAndTechniques/bn_model", "ProofModelsAndTechniques/composability_models"],
+  ["ProofModelsAndTechniques/reduction_to_model", "ProofModelsAndTechniques/idealized_models"],
+  ["ProofModelsAndTechniques/simulation_soundness", "FormalSecurityModels/zk_simulation"],
+  ["ProofModelsAndTechniques/algebraic_manipulation_detection", "MathematicalStructures/algebraic_manipulation_detection"],
   // Retired labels land on the surrounding category. maskVerif has one canonical entry.
   ["TestingTools/boring_fuzz", "TestingTools/fuzzing_tools"],
   ["TestingTools/faude", "TestingTools/side_channel_tools"],

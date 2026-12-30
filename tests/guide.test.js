@@ -167,7 +167,7 @@ test("each certificate lesson opens from its searchable map entry", () => {
   });
 });
 
-test("every chapter 5–7 leaf has a description and a catalogued source", () => {
+test("chapter 5–7 maps and both security definition and proof maps cite their leaves", () => {
   const records = StandardsByTopic.nodes.flatMap(group => group.nodes);
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
@@ -177,6 +177,8 @@ test("every chapter 5–7 leaf has a description and a catalogued source", () =>
     assert.equal(node.reference, source.reference, node.name);
     assert.equal(node.reviewed, source.reviewed, node.name);
   }
+  check(maps.FormalSecurityModels);
+  check(maps.ProofModelsAndTechniques);
   check(maps.Libraries);
   check(maps.VerificationTools);
   check(maps.TestingTools);
@@ -221,4 +223,28 @@ test("each booking lesson links to its own Tink source", () => {
     assert.equal(resolveTopic("#topic/Libraries/" + id).node, source);
     assert.ok(source.source.startsWith("https://developers.google.com/tink/"));
   }
+});
+
+test("the security claim path separates correctness, privacy, integrity and replay", () => {
+  const ids = ["record_correctness", "record_privacy", "ae_ind_cpa_int_ctxt", "record_replay"];
+  const { path } = lookupLesson(ids[0]);
+  assert.deepEqual(path.lessons.map(step => step.id), ids);
+  for (const step of path.lessons) {
+    const { node } = resolveTopic("#topic/FormalSecurityModels/" + step.id);
+    assert.equal(step.source.source, node.source);
+    assert.ok(searchTopics(node.name).some(result => result.node === node));
+  }
+});
+
+test("older proof categories point to the appropriate model or property", () => {
+  for (const [old, target] of [
+    ["HardnessAssumptions/random_oracle", "ProofModelsAndTechniques/random_oracle"],
+    ["HardnessAssumptions/zk_soundness", "FormalSecurityModels/zk_soundness"],
+    ["HardnessAssumptions/kzg_opening", "FormalSecurityModels/kzg_opening"],
+    ["ProofModelsAndTechniques/algebraic_manipulation_detection", "MathematicalStructures/algebraic_manipulation_detection"],
+    ["FormalSecurityModels/ind_coa", "FormalSecurityModels/commitment_models"],
+  ]) {
+    assert.equal(resolveTopic("#topic/" + old)?.href, "#topic/" + target);
+  }
+  assert.equal(resolveTopic("#topic/ProofModelsAndTechniques/tight_reduction").ancestors.at(-1), "proof_bounds");
 });
