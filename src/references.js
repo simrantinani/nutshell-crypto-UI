@@ -376,6 +376,20 @@ export const implementationDocs = {
   helix: publication("implementation_helix", "Helix", "An earlier stream cipher design that also computes a message authentication code. Its combined interface differs from an encryption-only stream cipher.", "Helix · designers’ paper", "https://www.schneier.com/wp-content/uploads/2016/02/paper-helix.pdf", "Paper"),
 };
 
+export const signingDocs = {
+  frost: rfc("frost", "FROST threshold signatures", "A group of signers produces one Schnorr signature in two rounds. Each signer uses a private share. The verifier checks the result with the group public key.", 9591, "Informational"),
+  fdh: publication("fdh_paper", "Full-domain hash signatures", "Section 3 describes the RSA full-domain hash construction.", "Bellare and Rogaway · FDH", "https://seclab.cs.ucdavis.edu/papers/Rogaway/exactsigs.pdf", "Paper"),
+  quartz: publication("quartz_paper", "Quartz and HFEv−", "Historical background on the relationship between the Quartz signature scheme and the HFEv− family.", "Courtois · Quartz", "https://www.nicolascourtois.com/papers/quartzbounds.pdf", "Paper"),
+  ramp: publication("sharing_thresholds", "Secret sharing thresholds", "Compares Shamir’s threshold scheme with ramp schemes that allow a gap between privacy and reconstruction.", "Lin et al. · Secret Sharing with Binary Shares", "https://arxiv.org/abs/1808.02974", "Preprint"),
+};
+
+export const goalDocs = {
+  privacy: rfc("privacy_terms", "Privacy considerations for Internet protocols", "Defines anonymity and unlinkability from the perspective of an observer.", 6973, "Informational"),
+  covert: publication("covert_channel_goal", "Steganography", "What it means for an observer to be unable to tell whether a hidden message is present.", "Hopper · Carnegie Mellon", "https://csd.cs.cmu.edu/academics/doctoral/degrees-conferred/nicholas-j-hopper", "Thesis abstract"),
+  availability: publication("availability_goal", "Availability", "Timely and reliable access to information and services.", "NIST glossary · Availability", "https://csrc.nist.gov/glossary/term/Availability", "Glossary"),
+  liveness: publication("liveness_goal", "Proving Liveness Properties of Concurrent Programs", "Distinguishes eventual progress from properties that must always hold.", "Owicki and Lamport · Proving Liveness Properties", "https://lamport.azurewebsites.net/pubs/liveness.pdf", "Paper"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
@@ -636,6 +650,7 @@ export const StandardsByTopic = {
       id: "public-key", name: "Public keys and signatures",
       nodes: [
         x25519, ed25519, rsaSchemes, dss, stateful, lms,
+        signingDocs.frost, signingDocs.fdh, signingDocs.quartz, signingDocs.ramp,
         modeSpec.pairwise,
         modeSpec.transport,
         iso("iso14888", "Digital signatures with appendix", "General framework for signatures where the verifier also receives the message.", "14888-1:2008", 44226),
@@ -687,6 +702,10 @@ export const StandardsByTopic = {
       nodes: [
         docs.asn1_per, docs.asn1_xer, docs.xdr, docs.bencode, docs.capnp,
       ],
+    },
+    {
+      id: "privacy_progress", name: "Privacy, availability and progress",
+      nodes: Object.values(goalDocs),
     },
     {
       id: "messaging", name: "Email and messaging",

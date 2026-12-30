@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 66);
+  assert.ok(glossary.length >= 71);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -328,14 +328,14 @@ test("shared mode labels retain the same source and warning across chapters", ()
   assert.equal(resolveTopic("#topic/PaddingSchemes/pkcs1_v15_enc").node.status, "legacy");
 });
 
-test("cipher, mode, padding, key management and implementation maps cite every leaf", () => {
+test("cipher, signature, mode, padding, key management and implementation maps cite every leaf", () => {
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
     assert.ok(node.description?.trim() && node.reference && node.source, node.id);
   }
   [
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
-    maps.StreamCiphers, maps.modes, maps.SideChannelProtections,
+    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -352,4 +352,18 @@ test("cipher search preserves publication details and historical warnings", () =
   const kasumi = ["primitives", "BlockCiphers"].map(tree => resolveTopic("#topic/" + tree + "/kasumi").node);
   assert.equal(kasumi[0].source, kasumi[1].source);
   assert.ok(kasumi.every(node => node.status === "legacy"));
+});
+
+test("threshold signing and secret recovery have separate searchable destinations", () => {
+  const frost = resolveTopic("#topic/signatures/frost");
+  assert.equal(searchTopics("FROST")[0].href, frost.href);
+  assert.equal(frost.node.reference, "RFC 9591");
+  assert.equal(frost.node.stage, "Informational");
+  for (const id of ["shamir", "vss", "ramp"]) {
+    const topic = resolveTopic("#topic/primitives/" + id);
+    assert.ok(topic.node.description && topic.node.source);
+    assert.equal(searchTopics(topic.title)[0].href, topic.href);
+  }
+  assert.equal(resolveTopic("#topic/signatures/quartz").node.status, "legacy");
+  assert.equal(resolveTopic("#topic/signatures/hfev").node.status, "research");
 });

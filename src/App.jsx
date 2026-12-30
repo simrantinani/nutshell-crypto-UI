@@ -568,6 +568,10 @@ Start with the data, the people who should have access and the events the system
   <p className="mb-6">
     Ed25519 and X25519 have similar names but different jobs. Ed25519 signs messages. X25519 establishes shared secrets. Other signature families include RSA-PSS, ECDSA, ML-DSA and SLH-DSA.
   </p>
+  <p className="mb-6">
+    Suppose two of three maintainers must approve a release. With <a className="underline" href="#topic/primitives/shamir">Shamir’s secret sharing</a>, two maintainers could reconstruct a signing key.
+    With <a className="underline" href="#topic/signatures/frost">FROST</a>, they can sign together while keeping their shares separate. A user downloading the release checks one signature with the group public key.
+  </p>
     {/* Block Ciphers */}
 <div id="BlockCiphers">
   <AutoTreeDOM destination={destination} raw={BlockCiphers} openCheatSheet={setCheatSheetNode} />

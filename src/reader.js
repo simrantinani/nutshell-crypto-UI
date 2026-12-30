@@ -12,6 +12,11 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("FROST", "Flexible Round-Optimized Schnorr Threshold", "signatures/frost"),
+  term("KCI", "Key-compromise impersonation resistance", "SecurityGoalsAndProperties/kci_resistance"),
+  term("VSS", "Verifiable secret sharing", "primitives/vss"),
+  term("Unlinkability", "Privacy across actions", "SecurityGoalsAndProperties/unlinkability"),
+  term("Shamir’s secret sharing", "Threshold recovery", "primitives/shamir"),
   term("Nonce", "Number used once", "AEAD/gcm",
     "An input used alongside the key and message. AES-GCM requires a different nonce for every encryption under the same key. The nonce can be public."),
   term("KEM", "Key encapsulation mechanism", "FormalSecurityModels/ind_cpa_kem",

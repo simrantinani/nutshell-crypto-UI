@@ -1,4 +1,4 @@
-import { implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -333,9 +333,9 @@ export const primitives = {
       name: "Secret Sharing",
       description: "Distribute a secret so it can only be reconstructed by a qualified set.",
       nodes: [
-        { id: "shamir", name: "Shamir's Secret Sharing" },
-        { id: "ramp", name: "Ramp Schemes" },
-        { id: "vss", name: "Verifiable Secret Sharing" }
+        related(signingDocs.frost, "shamir", "Shamir’s Secret Sharing", "In a two-of-three scheme, any two shares recover the secret. One share alone reveals no information about it. RFC 9591 uses this idea to distribute a signing key."),
+        related(signingDocs.ramp, "ramp", "Ramp schemes", "A ramp scheme separates the privacy and recovery thresholds. Intermediate sets of shares may reveal some information without allowing full recovery."),
+        related(signingDocs.frost, "vss", "Verifiable Secret Sharing (VSS)", "Participants can check whether their shares agree with a common commitment. In the trusted-dealer example in RFC 9591, each participant checks its own share before using it.")
       ]
     },
     {
@@ -538,7 +538,7 @@ export const signatures = {
       nodes: [
         rsaPss,
         related(rsaSchemes, "rsa_pkcs1", "RSASSA-PKCS1-v1_5", "A signature scheme for compatibility with existing protocols. The similarly named RSAES scheme is for encryption.", "legacy"),
-        { id: "rsa_fdh", name: "RSA-FDH", nodes: [] },
+        related(signingDocs.fdh, "rsa_fdh", "RSA-FDH", "Full Domain Hash maps the message into the domain of the RSA operation. This textbook signature construction uses a different encoding from RSA-PSS.", "research"),
         related(algorithmDocs.blind, "blind_rsa", "Blind RSA signatures", "A client blinds an input before requesting a signature. The client can later obtain a signature verifiable under the signer’s public key."),
       ],
     },
@@ -574,7 +574,7 @@ export const signatures = {
         lms,
         related(lms, "hss_hierarchical", "HSS (Hierarchical Signature System)", "HSS organizes LMS trees into a hierarchy. XMSSMT belongs to the separate XMSS family."),
         related(lms, "lm_ots", "LM-OTS", "The one-time signature scheme used in LMS."),
-        { id: "merkle_orig", name: "Merkle Signature Scheme (original)", nodes: [] },
+        related(lms, "merkle_orig", "Merkle Signature Scheme (original)", "A tree connects many one-time verification keys to one public root. A signature includes the path needed to check the selected key against that root. LMS builds on this idea.", "legacy"),
       ],
     },
     {
@@ -584,9 +584,14 @@ export const signatures = {
         shared.rainbow,
         related(algorithmDocs.pqc3, "gemss", "GeMSS", "A multivariate signature submission listed among NIST’s third-round alternate candidates.", "research"),
         related(algorithmDocs.pqc2, "mqdss", "MQDSS", "A historical signature submission in the second round of the NIST process.", "research"),
-        { id: "hfev", name: "HFEv- family", status: "research", nodes: [] },
-        { id: "quartz", name: "Quartz", status: "legacy", nodes: [] },
+        related(signingDocs.quartz, "hfev", "HFEv− family", "A family of multivariate functions used in signature research. Quartz is one historical scheme built from this family.", "research"),
+        related(signingDocs.quartz, "quartz", "Quartz", "A historical multivariate signature proposal based on HFEv−. Quartz names a specific scheme within that broader line of research.", "legacy"),
       ],
+    },
+    {
+      id: "threshold_signatures",
+      name: "Threshold signatures",
+      nodes: [signingDocs.frost],
     },
     {
       id: "other_sig",
@@ -2080,8 +2085,8 @@ export const SecurityGoalsAndProperties = {
             definitions.ake_security,
             related(tls13, "mutual_authentication", "Mutual authentication", "Both endpoints authenticate their peer. For example, a TLS service can request a client certificate as well as presenting its own."),
             related(modeSpec.pairwise, "key_confirmation", "Key confirmation", "One party obtains evidence that its peer computed the same keying material. A protocol may provide this in one direction or both."),
-            { id: "kci_resistance",        name: "KCI Resistance",        description: "Key-compromise impersonation resistance." },
-            { id: "identity_protection",   name: "Identity Protection",   description: "Hide identities during handshake." }
+            related(tls13, "kci_resistance", "Key-compromise impersonation (KCI) resistance", "Suppose Alice’s long-term signing key is exposed. KCI resistance means that knowing Alice’s key alone still does not let someone pose as Bob to Alice."),
+            related(tls13, "identity_protection", "Identity protection", "Which identity is hidden, and from whom? TLS 1.3 encrypts the server certificate during a typical handshake. A passive observer may still see a server name in the ClientHello.")
           ]
         },
 
@@ -2090,10 +2095,10 @@ export const SecurityGoalsAndProperties = {
           id: "privacy_and_anonymity",
           name: "Privacy and Anonymity",
           nodes: [
-            { id: "endpoint_anonymity", name: "Endpoint Anonymity", description: "Sender / receiver indistinguishability." },
-            { id: "unlinkability",      name: "Unlinkability",      description: "Sessions cannot be correlated." },
-            { id: "deniability",        name: "Deniability",        description: "Transcripts not verifiable proof." },
-            { id: "covertness",         name: "Covertness",         description: "Communication undetectable (steganographic sec.)." }
+            related(goalDocs.privacy, "endpoint_anonymity", "Endpoint anonymity", "An observer cannot tell which member of a set sent or received a message. Specify the observer, the set and which end of the conversation is protected."),
+            related(goalDocs.privacy, "unlinkability", "Unlinkability", "Can an observer tell that two actions belong to the same person? A stable pseudonym can link visits even when it hides the visitor’s real name."),
+            related(docs.otr, "deniability", "Deniability", "In Off-the-Record Messaging, a participant can authenticate messages during a chat. The transcript alone cannot prove to a third party who wrote them."),
+            related(goalDocs.covert, "covertness", "Covertness", "The goal is to hide the very presence of a secret message. Ordinary encryption can leave the fact that a message was sent visible.")
           ]
         }
       ]
@@ -2143,8 +2148,8 @@ export const SecurityGoalsAndProperties = {
           name: "Availability and Robustness",
           description: "Robustness sheet now includes DoS-resistance aspects.",
           nodes: [
-            { id: "availability", name: "Availability", description: "Service reachable for honest users." },
-            { id: "liveness",     name: "Liveness",     description: "Desired events eventually occur." },
+            related(goalDocs.availability, "availability", "Availability", "Authorized users can access a service reliably and in time. A signing service that misses every release deadline has an availability problem even if its keys stay safe."),
+            related(goalDocs.liveness, "liveness", "Liveness", "A protocol eventually makes the promised progress under its stated assumptions. For example, every accepted signing request eventually receives a response. This alone sets no deadline."),
             related(trustDocs.threshold, "robustness", "Robustness", "Specify which faults a system can tolerate while still completing the operation correctly.")
           ]
         }
