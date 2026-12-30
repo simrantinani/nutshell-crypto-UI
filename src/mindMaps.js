@@ -1,3 +1,23 @@
+// Reuse the same reference wherever a standard appears in the guide.
+function standard(id, name, description, reference, path) {
+  return { id, name, description, reference, source: "https://csrc.nist.gov/pubs/" + path + "/final", nodes: [] };
+}
+
+const mlkem = standard("mlkem", "ML-KEM", "NIST’s key encapsulation standard derived from Kyber.", "FIPS 203", "fips/203");
+const mldsa = standard("mldsa", "ML-DSA", "NIST’s lattice-based signature standard derived from Dilithium.", "FIPS 204", "fips/204");
+const slhdsa = standard("slhdsa", "SLH-DSA", "NIST’s stateless hash-based signature standard derived from SPHINCS+.", "FIPS 205", "fips/205");
+const ascon = standard("ascon_aead128", "Ascon-AEAD128", "The standardized lightweight authenticated encryption scheme. Ascon-128a is an earlier version.", "SP 800-232", "sp/800/232");
+
+const tripleDes = {
+  id: "3des",
+  name: "3DES",
+  status: "legacy",
+  description: "NIST disallows new protection with 3DES. For previously protected data it permits decryption, key unwrapping and MAC verification.",
+  reference: "NIST withdrawal notice",
+  source: "https://csrc.nist.gov/news/2023/nist-to-withdraw-sp-800-67-rev-2",
+  nodes: [],
+};
+
 export const primitives = {
   id: "primitives",
   name: "Primitives",
@@ -23,7 +43,7 @@ export const primitives = {
               id: "block_legacy",
               name: "Legacy",
               nodes: [
-                { id: "3des", name: "3DES", status: "legacy", nodes: [] },
+                tripleDes,
                 { id: "blowfish", name: "Blowfish", status: "legacy", nodes: [] },
                 { id: "rc5", name: "RC5", status: "legacy", nodes: [] },
                 { id: "rc6", name: "RC6", status: "legacy", nodes: [] },
@@ -122,7 +142,8 @@ export const primitives = {
               id: "postquantum_kem",
               name: "Post-Quantum",
               nodes: [
-                { id: "kyber", name: "Kyber (ML-KEM)", nodes: [] },
+                mlkem,
+                { id: "kyber", name: "Kyber", nodes: [] },
                 { id: "frodokem", name: "FrodoKEM", nodes: [] },
                 { id: "ntru", name: "NTRU", nodes: [] },
                 { id: "hqc", name: "HQC (Hamming Quasi-Cyclic)", nodes: [] },
@@ -149,8 +170,10 @@ export const primitives = {
               id: "postquantum_sig",
               name: "Post-Quantum",
               nodes: [
+                mldsa,
                 { id: "dilithium", name: "Dilithium", nodes: [] },
                 { id: "falcon", name: "Falcon", nodes: [] },
+                slhdsa,
                 { id: "sphincs", name: "SPHINCS+", nodes: [] },
                 { id: "rainbow", name: "Rainbow", nodes: [] },
                 { id: "picnic", name: "Picnic", nodes: [] }
@@ -320,12 +343,12 @@ export const asymmetric = {
           nodes: [
             {
               id: "kyber_family",
-              name: "Kyber Family",
+              name: "Kyber and ML-KEM",
               nodes: [
                 { id: "kyber512", name: "Kyber-512", nodes: [] },
                 { id: "kyber768", name: "Kyber-768", nodes: [] },
                 { id: "kyber1024", name: "Kyber-1024", nodes: [] },
-                { id: "mlkem", name: "ML-KEM", nodes: [] },
+                mlkem,
               ],
             },
             {
@@ -361,7 +384,7 @@ export const asymmetric = {
           id: "isogeny_based",
           name: "Isogeny-based",
           nodes: [
-            { id: "sike", name: "SIKE", nodes: [] },
+            { id: "sike", name: "SIKE", status: "broken", nodes: [] },
             { id: "csidh", name: "CSIDH", nodes: [] },
           ],
         },
@@ -476,18 +499,20 @@ export const signatures = {
       id: "lattice_based",
       name: "Lattice-based",
       nodes: [
+        mldsa,
         { id: "dilithium", name: "Dilithium", nodes: [] },
         { id: "falcon", name: "Falcon", nodes: [] },
-        { id: "sphincs_plus", name: "SPHINCS+", nodes: [] },
-        { id: "sphincs_haraka", name: "SPHINCS+ (Haraka)", nodes: [] },
-        { id: "xmss", name: "XMSS", nodes: [] },
-        { id: "lms_hss", name: "LMS / HSS", nodes: [] },
       ],
     },
     {
       id: "hash_based",
       name: "Hash-based",
       nodes: [
+        slhdsa,
+        { id: "sphincs_plus", name: "SPHINCS+", nodes: [] },
+        { id: "sphincs_haraka", name: "SPHINCS+ (Haraka)", nodes: [] },
+        { id: "xmss", name: "XMSS", nodes: [] },
+        { id: "lms_hss", name: "LMS / HSS", nodes: [] },
         { id: "merkle_orig", name: "Merkle Signature Scheme (original)", nodes: [] },
         { id: "hashlms", name: "HASHLMS / Stateless Merkle Trees", nodes: [] },
       ],
@@ -578,7 +603,8 @@ export const modes = {
       name: "Sponge-Based AEAD",
       description: "Lightweight AEAD schemes built on sponge or permutation constructions.",
       nodes: [
-        { id: "ascon_128a", name: "Ascon-128a", description: "NIST standard lightweight AEAD based on sponge construction.", status: "recommended", nodes: [] },
+        ascon,
+        { id: "ascon_128a", name: "Ascon-128a", nodes: [] },
         { id: "xoodyak", name: "Xoodyak AEAD", description: "Sponge-based AEAD with low memory footprint.", status: "recommended", nodes: [] },
         { id: "drygascon", name: "DryGASCON", description: "Sponge AEAD with strong side-channel resistance.", status: "research", nodes: [] }
       ]
@@ -868,22 +894,23 @@ export const BlockCiphers = {
       id: "legacy",
       name: "Legacy",
       nodes: [
-        { id: "des", name: "DES", nodes: [] },
-        { id: "3des", name: "3DES", nodes: [] },
-        { id: "blowfish", name: "Blowfish", nodes: [] },
+        { id: "des", name: "DES", status: "legacy", nodes: [] },
+        tripleDes,
+        { id: "blowfish", name: "Blowfish", status: "legacy", nodes: [] },
         { id: "idea", name: "IDEA", nodes: [] },
         { id: "cast128", name: "CAST-128", nodes: [] },
         { id: "rc5", name: "RC5", nodes: [] },
         { id: "tea", name: "TEA", nodes: [] },
         { id: "xtea", name: "XTEA", nodes: [] },
         { id: "misty1", name: "MISTY1", nodes: [] },
-        { id: "kasumi", name: "KASUMI", nodes: [] },
+        { id: "kasumi", name: "KASUMI", status: "legacy", nodes: [] },
       ],
     },
     {
       id: "sponge",
       name: "Sponge / Permutation-based AEAD",
       nodes: [
+        ascon,
         { id: "ascon_128a", name: "Ascon-128a", nodes: [] },
         { id: "xoodyak", name: "Xoodyak AEAD", nodes: [] },
         { id: "drygascon", name: "DryGASCON", nodes: [] },
@@ -959,7 +986,7 @@ export const StreamCiphers = {
       id: "legacy_stream",
       name: "Legacy",
       nodes: [
-        { id: "rc4",   name: "RC4",            nodes: [] },
+        { id: "rc4",   name: "RC4",            status: "legacy", nodes: [] },
         { id: "a5_1",  name: "A5/1 (GSM)",     nodes: [] },
         { id: "a5_2",  name: "A5/2 (GSM)", nodes: [] },
         { id: "e0",    name: "E0 (Bluetooth)", nodes: [] },
@@ -999,6 +1026,7 @@ export const AEAD = {
       id: "sponge_based_aead",
       name: "Sponge / Permutation-based",
       nodes: [
+        ascon,
         { id: "ascon128a", name: "Ascon-128a", nodes: [] },
         { id: "xoodyak", name: "Xoodyak", nodes: [] },
         { id: "drygascon", name: "DryGASCON", nodes: [] },
@@ -1739,7 +1767,7 @@ export const HardnessAssumptions = {
           ]
         },
         {
-          id: "subset_sum",
+          id: "subset_sum_family",
           name: "Knapsack-Type",
           nodes: [
             { id: "subset_sum", name: "Subset Sum Problem", nodes: [] }
@@ -2474,7 +2502,6 @@ export const StandardsByTopic = {
       nodes: [
         { id: "nist800_56a", name: "NIST SP 800-56A (Finite Field and ECC Key Exchange)", nodes: [] },
         { id: "nist800_56b", name: "NIST SP 800-56B (RSA Encryption)", nodes: [] },
-        { id: "rfc9180", name: "RFC 9180 (HPKE)", nodes: [] },
         { id: "iso14888", name: "ISO/IEC 14888 (Digital Signatures)", nodes: [] },
         { id: "iso18033_2", name: "ISO/IEC 18033-2 (Asymmetric Ciphers)", nodes: [] },
       ],
@@ -2505,6 +2532,7 @@ export const StandardsByTopic = {
         { id: "rfc7515", name: "RFC 7515 (JWS)", nodes: [] },
         { id: "rfc7516", name: "RFC 7516 (JWE)", nodes: [] },
         { id: "rfc7517", name: "RFC 7517 (JWK)", nodes: [] },
+        { id: "rfc9180", name: "RFC 9180 (Hybrid Public Key Encryption)", nodes: [] },
         { id: "rfc8446", name: "RFC 8446 (TLS 1.3)", nodes: [] },
       ],
     },
@@ -2512,8 +2540,9 @@ export const StandardsByTopic = {
       id: "post_quantum",
       name: "Post-Quantum Cryptography",
       nodes: [
-        { id: "nist_pqc_draft", name: "NIST PQC Finalists / Drafts (FIPS 203–206)", nodes: [] },
-        { id: "rfc9180_pq", name: "RFC 9180 (PQ-HPKE Hybrid)", nodes: [] },
+        mlkem,
+        mldsa,
+        slhdsa,
         { id: "etsi_qsc", name: "ETSI Quantum-Safe Cryptography (QSC)", nodes: [] },
       ],
     },

@@ -3,26 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton";
 import { Minimize2 } from "lucide-react";
 import RippleButton from "./RippleButton";
-import CheatSheet from "./CheatSheet";
-
-const securityStatusMap = {
-  sha1: "red",
-  rc4: "red",
-  "3des": "yellow",
-  blowfish: "yellow",
-  pbkdf2: "yellow",
-  dual_ec_drbg: "red",
-  des: "red",
-  // Good
-  sha256: "green",
-  chacha20: "green",
-  aes: "green",
-  hkdf: "green",
-  ed25519: "green",
-  x25519: "green",
-  // Add more as needed...
-};
-
+import { hasCheatSheet } from "./CheatSheet";
 
 // ────────────────────────────────────────────────────────────
 // Animation variants
@@ -62,29 +43,30 @@ function getCenteredChildren(children, selectedId) {
   reordered.splice(centerIndex, 0, selected);
   return reordered;
 }
-function getSecurityColor(nodeId) {
-  const status = securityStatusMap[nodeId.toLowerCase()];
-  switch (status) {
-    case "green":
-      return "bg-green-500 text-white border-green-600 shadow-md";
-    case "yellow":
-      return "bg-yellow-400 text-black border-yellow-600 shadow-md";
-    case "red":
-      return "bg-red-500 text-white border-red-600 shadow-md";
-    default:
-return "bg-gray-50 text-node-text border border-gray-300 shadow-sm";
-  }
+
+function TopicLabel({ node }) {
+  const warning = {
+    broken: "Do not use",
+    legacy: "Legacy",
+    caution: "Caution",
+    research: "Research",
+  }[node.status];
+  const label = (
+    <>
+      {node.name}
+      {warning && <span className="ml-2 rounded bg-amber-100 px-1 text-xs font-semibold text-amber-950">{warning}</span>}
+    </>
+  );
+  const style = "rounded-theme border border-node-border bg-node-bg px-4 py-2.5 text-node-text";
+  if (!node.description) return <span className={style + " inline-block"}>{label}</span>;
+  return (
+    <details className={style + " max-w-xs"}>
+      <summary className="cursor-pointer">{label}</summary>
+      <p className="mt-2 whitespace-normal text-left text-sm">{node.description}</p>
+      {node.source && <a className="text-sm underline" href={node.source}>{node.reference}</a>}
+    </details>
+  );
 }
-
-
-function getSecurityTooltip(id) {
-  const status = securityStatusMap[id.toLowerCase()]; // normalize casing
-  if (status === "green") return "Secure and recommended.";
-  if (status === "yellow") return "Deprecated or limited-use.";
-  if (status === "red") return "Broken or insecure — do not use.";
-  return "";
-}
-
 
 // ────────────────────────────────────────────────────────────
 // Tree Node with per-level selected state
@@ -131,11 +113,6 @@ useEffect(() => {
 }, [isActive]);
 
 
-
-  // You can use a theme color for ripple if you want, but keeping your logic here.
-  let rippleColor = "rgb(251, 207, 232, 0.5)";
-  if (expanded) rippleColor = "rgba(236, 72, 153, 0.4)";
-  else if (!isLeaf) rippleColor = "rgba(192, 132, 252, 0.4)";
 
   const handleNodeClick = () => {
     if (isLeaf) {
@@ -202,6 +179,8 @@ useEffect(() => {
 
             </RippleButton>
           </div>
+        ) : isLeaf && !hasCheatSheet(node.id) ? (
+          <TopicLabel node={node} />
         ) : (
           <RippleButton
             onClick={handleNodeClick}
@@ -213,14 +192,14 @@ className={`rounded-theme px-4 py-2.5
   ${isActive
     ? "bg-primary text-white border-primary ring-2 ring-primary-dark/40 shadow-md"
     : isLeaf
-      ? getSecurityColor(node.id)
+      ? "bg-node-bg text-node-text border-node-border underline"
       : "bg-node-bg text-node-text border-node-border"
   }
   hover:bg-node-hover hover:text-primary hover:border-primary
 `}
 
           >
-    <span title={node.description || getSecurityTooltip(node.id)}>
+    <span title={node.description || ""}>
   {node.name}
 </span>
 
