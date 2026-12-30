@@ -38,7 +38,10 @@ export const slhdsa = nist("slhdsa", "SLH-DSA", "NIST’s stateless hash-based s
 export const ascon = nist("ascon_aead128", "Ascon-AEAD128", "Lightweight authenticated encryption for constrained devices. Ascon-128a is an earlier version.", "SP 800-232", "sp/800/232");
 export const argon2 = rfc("argon2", "Argon2", "Memory-hard password hashing, including Argon2id.", 9106, "Informational");
 export const hkdf = rfc("hkdf", "HKDF", "Key derivation using HMAC in extract and expand steps.", 5869, "Informational");
-export const tls13 = rfc("tls13", "TLS 1.3", "The core handshake and record protocol for Transport Layer Security version 1.3.", 8446, "Proposed Standard");
+export const tls13 = {
+  ...rfc("tls13", "TLS 1.3", "The current TLS 1.3 specification replaces RFC 8446 and also updates TLS 1.2 requirements.", 9846, "Proposed Standard"),
+  supersedes: ["RFC 8446"],
+};
 export const hybridTls = rfc("pq_tls", "Hybrid key agreement for TLS 1.3", "Combines an elliptic-curve exchange with ML-KEM in the TLS handshake.", 10024, "Proposed Standard");
 export const mlkemTls = draft("mlkem_tls", "Standalone ML-KEM for TLS 1.3", "Proposes ML-KEM groups without a traditional exchange. See RFC 10024 for hybrid groups.", "draft-ietf-tls-mlkem");
 export const mlkemIke = draft("pq_ikev2", "ML-KEM for IKEv2", "Proposes ML-KEM key exchange for Internet Key Exchange version 2.", "draft-ietf-ipsecme-ikev2-mlkem");
@@ -53,6 +56,76 @@ export const chacha = rfc("chacha20_poly1305", "ChaCha20-Poly1305", "Combines th
 export const gcmSiv = rfc("gcm_siv", "AES-GCM-SIV", "A distinct AEAD construction designed to limit the impact of accidental nonce reuse. Use a fresh nonce for each encryption.", 8452, "Informational");
 export const rc4Policy = rfc("rc4_policy", "RC4 in TLS", "TLS clients and servers must not negotiate RC4 cipher suites.", 7465, "Proposed Standard");
 export const hqcSelection = nist("hqc_selection", "HQC selection report", "NIST selected HQC for standardization in 2025. This report records the decision and does not specify an implementation.", "NIST IR 8545", "ir/8545");
+
+// The same records feed the catalogue, maps and lessons. A document may
+// describe multiple formats, each with its own bookmark in the guide.
+export const docs = {
+  tlsUse: rfc("tls_use", "TLS and DTLS deployment", "Guidance for deployments that support TLS 1.2 alongside TLS 1.3.", 9325, "Best Current Practice"),
+  oldTls: rfc("old_tls", "TLS 1.0 and 1.1", "Deprecates these versions and their use in IETF protocols.", 8996, "Best Current Practice"),
+  ssl: rfc("old_ssl", "SSL 3.0", "Prohibits negotiation of SSL version 3.0.", 7568, "Proposed Standard"),
+  dtls: rfc("dtls", "DTLS 1.3", "Protects datagrams while allowing for loss and reordering.", 9147, "Proposed Standard"),
+  quic: rfc("quic", "QUIC and TLS", "QUIC uses the TLS handshake for keys and authentication. QUIC protects its own packets instead of using TLS records.", 9001, "Proposed Standard"),
+  ssh: rfc("ssh2", "SSH-2", "SSH separates the secure transport, user authentication and multiplexed connections.", 4251, "Proposed Standard"),
+  sshTransport: rfc("ssh_packets", "SSH transport and binary packets", "The SSH transport layer authenticates the server host and protects packets.", 4253, "Proposed Standard"),
+  sshAuth: rfc("ssh_auth", "SSH user authentication", "The server authenticates the user over the protected SSH transport.", 4252, "Proposed Standard"),
+  sshKey: publication("ssh_pub", "OpenSSH public key format", "An authorized_keys entry contains a key type and Base64 key data. Options and a comment may also appear.", "OpenSSH sshd(8)", "https://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT", "Manual"),
+  ike: rfc("ikev2", "IKEv2", "Authenticates peers and sets up security associations for IPsec.", 7296, "Internet Standard"),
+  oldIke: rfc("ikev1", "IKEv1", "Moves the earlier Internet Key Exchange specification to Historic status.", 9395, "Proposed Standard"),
+  pgp: rfc("openpgp", "OpenPGP", "Specifies messages, keys, signatures and packet formats. Replaces RFC 4880.", 9580, "Proposed Standard"),
+  smime: rfc("s_mime", "S/MIME 4.0", "Uses CMS to sign or encrypt MIME messages.", 8551, "Proposed Standard"),
+  mls: rfc("mls", "Messaging Layer Security (MLS)", "Manages shared cryptographic state as members join or leave an encrypted group.", 9420, "Proposed Standard"),
+  signal: publication("signal", "Signal Protocol", "The Signal specifications describe session setup, message key updates and multiple devices.", "Signal specifications", "https://signal.org/docs/", "Documentation"),
+  dane: rfc("dane", "DANE and TLSA", "Uses DNSSEC-authenticated TLSA records to associate a service with a certificate or public key.", 6698, "Proposed Standard"),
+  dnssec: rfc("dnssec_format", "DNSSEC resource records", "Defines the DNSKEY, RRSIG, NSEC and DS record formats.", 4034, "Proposed Standard"),
+  oauth: rfc("oauth2", "OAuth 2.0", "A framework for authorizing a client to access protected resources. See RFC 9700 for current security guidance.", 6749, "Proposed Standard"),
+  oauthGuidance: rfc("oauth_security", "OAuth 2.0 security", "Updates the security guidance for OAuth deployments and client applications.", 9700, "Best Current Practice"),
+  oidc: publication("openid_connect", "OpenID Connect", "Adds an identity layer to OAuth 2.0. An ID token carries claims about the authenticated user.", "OpenID Connect Core 1.0", "https://openid.net/specs/openid-connect-core-1_0.html", "Final"),
+  webauthn: publication("webauthn", "WebAuthn Level 2", "A web API for creating and using public-key credentials scoped to a relying party.", "W3C WebAuthn 2", "https://www.w3.org/TR/webauthn-2/", "Recommendation"),
+  identity: rfc("service_identity", "Service identity in TLS", "How a client checks an expected service identity against the identifiers in a certificate.", 9525, "Proposed Standard"),
+  certificate: rfc("rfc5280", "X.509 certificates", "The Internet certificate profile defines public key information, validity, extensions and certificate path validation.", 5280, "Proposed Standard"),
+  asn: publication("asn1", "ASN.1 (Abstract Syntax Notation One)", "A notation for specifying types and values independently of the encoding used to transmit them.", "ITU-T X.680", "https://www.itu.int/rec/T-REC-X.680", "Recommendation"),
+  encoding: publication("x690", "ASN.1 encoding rules", "BER, CER and DER specify how to turn ASN.1 values into bytes.", "ITU-T X.690", "https://www.itu.int/rec/T-REC-X.690", "Recommendation"),
+  pem: rfc("pem", "PEM textual encoding", "Labels and Base64 text carry certificates, public keys or private key structures. The label identifies the expected object.", 7468, "Proposed Standard"),
+  base64: rfc("base64", "Base64, Base64url and Base16", "Reversible text representations of bytes. The enclosing format specifies the alphabet and padding rules.", 4648, "Proposed Standard"),
+  pkcs8: rfc("pkcs8", "PKCS #8 and asymmetric key packages", "Defines OneAsymmetricKey and describes the relationship to PrivateKeyInfo. Handle private key material as confidential.", 5958, "Proposed Standard"),
+  cbor: rfc("cbor", "CBOR", "A compact binary representation for structured values such as maps, arrays and byte strings.", 8949, "Internet Standard"),
+  cose: rfc("cose", "COSE", "Defines CBOR structures for signed, encrypted and MAC-protected content.", 9052, "Internet Standard"),
+  jwt: rfc("jwt", "JSON Web Token (JWT)", "A claims format carried in a JWS or JWE. Its contents may be readable even when signed.", 7519, "Proposed Standard"),
+  jws: rfc("rfc7515", "JSON Web Signature (JWS)", "Represents signed or MAC-protected content.", 7515, "Proposed Standard"),
+  jwe: rfc("rfc7516", "JSON Web Encryption (JWE)", "Represents encrypted content using JSON-based structures.", 7516, "Proposed Standard"),
+  jwk: rfc("rfc7517", "JSON Web Key (JWK)", "Represents cryptographic keys in JSON. A JWK may include private or symmetric key material.", 7517, "Proposed Standard"),
+  jwtGuidance: rfc("jwt_security", "JWT validation", "Guidance on validating algorithms, issuers, recipients and token types in context.", 8725, "Best Current Practice"),
+  noise: publication("noise", "Noise Protocol Framework", "A framework for describing secure-channel handshakes with different peer authentication properties.", "Noise specification", "https://noiseprotocol.org/noise.html", "Specification"),
+  srtp: rfc("srtp", "Secure RTP (SRTP)", "Protects real-time media traffic, including audio and video carried by RTP.", 3711, "Proposed Standard"),
+  openvpn: publication("openvpn", "OpenVPN", "A VPN protocol with separate control and data channels.", "OpenVPN protocol", "https://openvpn.net/community-docs/openvpn-protocol.html", "Documentation"),
+  wireguard: publication("wireguard", "WireGuard", "A VPN protocol that carries IP packets inside a protected UDP tunnel between peers.", "WireGuard protocol", "https://www.wireguard.com/protocol/", "Documentation"),
+  l2tp_ipsec: rfc("l2tp_ipsec", "L2TP/IPsec", "L2TP carries tunnelled traffic. IPsec provides protection for the tunnel.", 3193, "Proposed Standard"),
+  sslvpn: publication("sslvpn", "SSL VPN terminology", "Historical name for remote access VPNs using browser or client connections. The name alone does not identify the protocol version.", "NIST SP 800-113", "https://csrc.nist.gov/pubs/sp/800/113/final", "2008 guide"),
+  pptp: rfc("pptp", "PPTP", "Historical protocol for tunnelling PPP sessions over an IP network.", 2637, "Informational"),
+  softether: publication("softether", "SoftEther VPN", "VPN software supporting several protocols, including its own tunnelling protocol.", "SoftEther features", "https://www.softether.org/1-features/1._Ultimate_Powerful_VPN_Connectivity", "Documentation"),
+  otr: publication("otr", "Off-the-Record Messaging (OTR)", "The version 3 specification describes encrypted conversations with authentication and deniability.", "OTR v3", "https://otr.cypherpunks.ca/Protocol-v3-4.1.1.html", "Specification"),
+  matrix: publication("matrix", "Matrix messaging", "Matrix distinguishes device-to-device Olm sessions from Megolm group messaging.", "Matrix encryption guide", "https://matrix.org/docs/matrix-concepts/end-to-end-encryption/", "Documentation"),
+  briar: publication("briar", "Briar", "Messaging application that can synchronize directly between devices over local connections or via Tor.", "How Briar works", "https://briarproject.org/how-it-works/", "Documentation"),
+  autocrypt: publication("autocrypt", "Autocrypt", "Uses email headers to distribute OpenPGP public keys and communicate encryption preferences.", "Autocrypt Level 1", "https://docs.autocrypt.org/level1.html", "Specification"),
+  kerberos: rfc("kerberos", "Kerberos V5", "Uses tickets issued by a trusted key distribution service for network authentication.", 4120, "Proposed Standard"),
+  saml: publication("saml", "SAML 2.0", "Defines XML assertions about subjects, including authentication statements and attributes.", "SAML Core 2.0", "https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf", "OASIS Standard"),
+  bitcoin: publication("bitcoin", "Bitcoin", "The original proposal describes a peer-to-peer electronic cash system with a proof-of-work ledger.", "Bitcoin paper", "https://bitcoin.org/bitcoin.pdf", "White paper"),
+  ethereum: publication("ethereum", "Ethereum", "A distributed platform where transactions can transfer assets or invoke smart contracts.", "Ethereum developer guide", "https://ethereum.org/en/developers/docs/", "Documentation"),
+  lightning: publication("lightning", "Lightning Network", "Payment channels let participants update balances off-chain and route payments across channels.", "Lightning BOLTs", "https://github.com/lightning/bolts", "Specifications"),
+  tendermint: publication("tendermint", "Tendermint Core", "A consensus and networking engine for replicating an application across multiple machines.", "Tendermint overview", "https://docs.tendermint.com/master/introduction/what-is-tendermint.html", "Documentation"),
+  libp2p: publication("libp2p", "libp2p", "A modular peer-to-peer networking stack. Applications can use it independently of any ledger.", "libp2p project", "https://libp2p.io/", "Documentation"),
+  pq_noise: publication("pq_noise", "Hybrid Noise proposals", "An early proposal for combining key agreements in Noise. Consult the exact extension and version for interoperability.", "Noise HFS proposal", "https://git.zx2c4.com/noise/tree/extensions/ext_hybrid_forward_secrecy.md?h=v32&id=5c59b26ab27e0d882ab21ecf255cbf1d7b765475", "Historical proposal"),
+  ssh1: publication("ssh1", "SSH-1", "An earlier generation of Secure Shell. Use the SSH-2 entries for the standardized architecture.", "OpenSSH release notes", "https://www.openssh.org/releasenotes.html", "Release notes"),
+  wpa1: publication("wpa1", "WPA and TKIP", "An earlier generation of Wi-Fi security using the Temporal Key Integrity Protocol.", "NIST SP 800-48 Rev. 1", "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-48r1.pdf", "Historical guide"),
+  eap_md5: rfc("eap_md5", "EAP and the MD5-Challenge method", "EAP is an authentication framework. Its historical MD5-Challenge method authenticates only one side.", 3748, "Proposed Standard"),
+  mschapv2: rfc("mschapv2", "MS-CHAPv2", "A Microsoft challenge-response authentication method originally specified for PPP.", 2759, "Informational"),
+  macaroons: publication("macaroons", "Macaroons", "Authorization tokens whose caveats restrict when or where a delegated permission applies.", "Macaroons paper", "https://research.google/pubs/macaroons-cookies-with-contextual-caveats-for-decentralized-authorization-in-the-cloud/", "Research paper"),
+  asn1_per: publication("asn1_per", "ASN.1 PER", "Packed Encoding Rules use information from the ASN.1 type definition for compact representations.", "ITU-T X.691", "https://www.itu.int/rec/T-REC-X.691", "Recommendation"),
+  asn1_xer: publication("asn1_xer", "ASN.1 XER", "XML Encoding Rules represent ASN.1 values using XML.", "ITU-T X.693", "https://www.itu.int/rec/T-REC-X.693", "Recommendation"),
+  xdr: rfc("xdr", "XDR", "External Data Representation specifies a portable binary format used in remote procedure calls.", 4506, "Internet Standard"),
+  bencode: publication("bencode", "Bencode", "BitTorrent uses byte strings, integers, lists and dictionaries to encode metadata.", "BitTorrent BEP 3", "https://www.bittorrent.org/beps/bep_0003.html", "Specification"),
+  capnp: publication("capnp", "Cap’n Proto", "A binary serialization format organized into segments and words for direct access to structured messages.", "Cap’n Proto encoding", "https://capnproto.org/encoding.html", "Specification"),
+};
 
 export const StandardsByTopic = {
   id: "standards",
@@ -110,20 +183,51 @@ export const StandardsByTopic = {
       ],
     },
     {
-      id: "protocols", name: "Protocols and encoding",
+      id: "protocols", name: "Transport and tunnelling",
       nodes: [
-        tls13, rc4Policy,
-        rfc("rfc5280", "X.509 certificates", "Internet profile for certificates and certificate revocation lists.", 5280, "Proposed Standard"),
-        rfc("rfc7515", "JSON Web Signature (JWS)", "Represents signed or MAC-protected content.", 7515, "Proposed Standard"),
-        rfc("rfc7516", "JSON Web Encryption (JWE)", "Represents encrypted content using JSON-based structures.", 7516, "Proposed Standard"),
-        rfc("rfc7517", "JSON Web Key (JWK)", "Represents cryptographic keys and key sets in JSON.", 7517, "Proposed Standard"),
+        tls13, docs.tlsUse, docs.oldTls, docs.ssl, rc4Policy, docs.dtls, docs.quic,
+        docs.ssh, docs.sshTransport, docs.sshAuth, docs.noise, docs.srtp,
+        docs.ike, docs.oldIke, docs.openvpn, docs.wireguard, docs.l2tp_ipsec, docs.softether,
+      ],
+    },
+    {
+      id: "historical", name: "Historical protocols and terminology",
+      nodes: [docs.ssh1, docs.wpa1, docs.eap_md5, docs.mschapv2, docs.sslvpn, docs.pptp],
+    },
+    {
+      id: "distributed", name: "Peer-to-peer networks and ledgers",
+      nodes: [docs.bitcoin, docs.ethereum, docs.lightning, docs.tendermint, docs.libp2p],
+    },
+    {
+      id: "serialization", name: "Other serialization formats",
+      nodes: [
+        docs.asn1_per, docs.asn1_xer, docs.xdr, docs.bencode, docs.capnp,
+      ],
+    },
+    {
+      id: "messaging", name: "Email and messaging",
+      nodes: [docs.pgp, docs.smime, docs.mls, docs.signal, docs.otr, docs.matrix, docs.briar, docs.autocrypt],
+    },
+    {
+      id: "identity", name: "Identity, authorization and tokens",
+      nodes: [
+        docs.oauth, docs.oauthGuidance, docs.oidc, docs.webauthn, docs.identity, docs.dane,
+        docs.kerberos, docs.saml, docs.macaroons,
+        docs.jwt, docs.jws, docs.jwe, docs.jwk, docs.jwtGuidance,
+      ],
+    },
+    {
+      id: "encodings", name: "Certificates, keys and serialization",
+      nodes: [
+        docs.certificate, docs.asn, docs.encoding, docs.pem, docs.base64, docs.pkcs8,
+        docs.sshKey, docs.dnssec, docs.cbor, docs.cose,
         rfc("rfc9180", "Hybrid Public Key Encryption (HPKE)", "Combines key encapsulation, key derivation and authenticated encryption. Hybrid here refers to public-key and symmetric techniques.", 9180, "Informational"),
       ],
     },
     {
       id: "post-quantum", name: "Post-quantum cryptography",
       nodes: [
-        mlkem, mldsa, slhdsa, hqcSelection, hybridTls, mlkemTls, mlkemIke,
+        mlkem, mldsa, slhdsa, hqcSelection, hybridTls, mlkemTls, mlkemIke, docs.pq_noise,
         publication("etsi_qsc", "Quantum-safe migration", "ETSI’s 2020 report on planning a transition to quantum-safe systems.", "ETSI TR 103 619 V1.1.1", "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf", "Technical report"),
       ],
     },
@@ -135,9 +239,10 @@ export function filterReferences(query) {
   return StandardsByTopic.nodes.map(group => ({
     ...group,
     nodes: group.nodes.filter(item => {
-      const text = [group.name, item.name, item.reference, item.stage, item.description,
+      const identifiers = [item.reference, ...(item.supersedes ?? [])].join(" ");
+      const text = [group.name, item.name, identifiers, item.stage, item.description,
         item.source.includes("csrc.nist.gov") ? "NIST" : ""].join(" ").toLowerCase();
-      return terms.every(term => (/^\d+$/.test(term) ? item.reference : text).includes(term));
+      return terms.every(term => (/^\d+$/.test(term) ? identifiers : text).includes(term));
     }),
   })).filter(group => group.nodes.length);
 }

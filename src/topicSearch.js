@@ -15,6 +15,7 @@ function visit(tree, node, parents) {
     ancestors: parents.map(parent => parent.id),
     href: "#topic/" + encodeURIComponent(tree) + "/" + encodeURIComponent(node.id),
     label: normalize(title),
+    identifier: normalize(node.id),
     words: normalize([node.id, node.reference, node.spec, node.description].join(" ")),
     branch: normalize(trail),
   });
@@ -51,7 +52,7 @@ export function searchTopics(input) {
     const local = label + " " + words;
     if (!terms.some(term => local.includes(term))) continue;
     if (!terms.every(term => local.includes(term) || branch.includes(term))) continue;
-    const score = label === query ? 0 : label.startsWith(query) ? 1 :
+    const score = label === query ? 0 : topic.identifier === query ? 0.5 : label.startsWith(query) ? 1 :
       label.includes(query) ? 2 : terms.every(term => label.includes(term)) ? 3 : 4;
     matches.push({ topic, score });
   }

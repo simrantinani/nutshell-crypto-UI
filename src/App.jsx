@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
+import PemLabels from "./components/PemLabels";
 import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
@@ -230,6 +231,7 @@ const maps = [
     children: [
       { id: "Protocols", name: "Protocols" },
       { id: "EncodingFormats", name: "Encoding Formats" },
+      { id: "pem-labels", name: "PEM File Labels" },
     ],
   },
   {
@@ -575,50 +577,51 @@ Start with the data, the people who should have access and the events the system
 {/* Protocols and Encodings*/}
 <section id="protocols" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Protocols and Encoding</h2>
-
-  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-A protocol is a set of rules that defines how entities communicate within a system, turning a series of actions into a predictable, interoperable process. 
-This can mean how web browsers retrieve pages (HTTP), how devices exchange packets (IP), or how email gets delivered (SMTP).
-Cryptographic protocols are structured procedures combining cryptographic operations, state transitions, and error handling, 
-which must remain coherent even when exposed to tampering, replay, or delay.
-
-Equally important as the message flow is the encoding, which defines how abstract data like keys, counters, signatures is represented in bytes. 
-Encoding formats like ASN.1, DER, CBOR, and TLS record layers serve to serialize cryptographic state into transportable structures, ensuring consistency across platforms and implementations. 
- </p>
-<div id="Protocols">
-  <AutoTreeDOM destination={destination} raw={Protocols} openCheatSheet={setCheatSheetNode} />
-</div>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    
-Cryptographic protocols orchestrate the interaction of primitives into secure systems by defining concrete message flows, encoding requirements, and negotiation and upgrade logic.  
-They define how entities exchange messages, verify identities, agree on keys, or establish trust under adversarial conditions. 
-    The correctness and security of a protocol depend not only on the individual strength of its components, but also on their composition. 
-    As real-world demands grow to include privacy, deniability, and forward secrecy, protocol design has become a major domain of modern cryptographic research.
-  To mitigate protocol-level vulnerabilities and risks, modern protocol design is increasingly grounded in formal analysis. 
+  <p className="mb-5">
+    Your browser receives a certificate when it connects to the ticket service. A <strong>protocol</strong> tells the browser when to expect that certificate and what to check. An <strong>encoding</strong> tells it how to read the bytes.
   </p>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-Widely deployed cryptographic protocols include TLS for secure web traffic, SSH for authenticated remote access, and the Signal Protocol for end-to-end encrypted messaging. 
-At the infrastructure layer, VPNs use IPsec or WireGuard to secure traffic across untrusted networks.
-Identity systems rely on OAuth 2.0 and OpenID Connect to delegate access securely across domains. These protocols integrate cryptographic primitives into structured message flows designed to resist real-world threats.  
-Blockchain protocols like Bitcoin and Ethereum embed cryptographic consensus and digital signatures to enable decentralized trust. </p>
+  <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+    onClick={() => setCheatSheetNode({ id: "x509" })}>
+    From a certificate to a PEM file · 5 steps
+  </button>
 
-  {/* Encoding Formats */}
-<div id="EncodingFormats">
-  <AutoTreeDOM destination={destination} raw={EncodingFormats} openCheatSheet={setCheatSheetNode} />
-</div>
+  <div id="Protocols">
+    <AutoTreeDOM destination={destination} raw={Protocols} openCheatSheet={setCheatSheetNode} />
+  </div>
+  <h3 className="mt-3 text-xl font-bold">Who authenticates whom?</h3>
+  <dl className="mt-4 space-y-4">
+    <div>
+      <dt className="font-semibold">Browsing the ticket site</dt>
+      <dd>In a typical HTTPS connection, the browser checks the server’s certificate chain and matches the requested hostname against the identities in the certificate. HTTP/3 uses QUIC, which uses the TLS handshake but applies its own packet protection.</dd>
+    </div>
+    <div>
+      <dt className="font-semibold">Opening a remote terminal</dt>
+      <dd>SSH separates the server’s host key from the user’s login credentials. The client checks the host identity, then the server can authenticate the user with a separate public key.</dd>
+    </div>
+    <div>
+      <dt className="font-semibold">Sharing a booking with a group</dt>
+      <dd>Transport security protects the connection to a service. End-to-end messaging protects content between participants across that service. Signal describes how message keys evolve. Messaging Layer Security (MLS) also covers changes to group membership.</dd>
+    </div>
+    <div>
+      <dt className="font-semibold">Signing in and granting access</dt>
+      <dd>OpenID Connect lets the booking app check who signed in through an identity provider. OAuth 2.0 can let the app add a journey to a calendar. The app uses an ID token for the sign-in result and an access token for the calendar API.</dd>
+    </div>
+  </dl>
 
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
- Every protocol relies on a well-defined grammar for the objects it transmits. This grammar is captured by a corresponding encoding scheme.
- Cryptographic algorithms operate on structured data like bitstrings, integers, and group elements.
-In practical systems, these entities must be serialized into byte-level formats for storage, transmission, and interoperation.
- Raw keys, ciphertexts, or certificates must therefore be represented in formats that are portable, unambiguous, and compatible with diverse software and transport layers.
- Encoding schemes serve as the interface layer between cryptographic constructs and the environments in which they operate. 
+  <div id="EncodingFormats" className="mt-6">
+    <AutoTreeDOM destination={destination} raw={EncodingFormats} openCheatSheet={setCheatSheetNode} />
+  </div>
+  <h3 className="mt-3 text-xl font-bold">One certificate, two representations</h3>
+  <p className="mt-3">
+    ASN.1 describes the fields in an X.509 certificate. DER gives those fields a binary representation. TLS 1.3 carries the DER bytes when it sends an X.509 certificate. A PEM file can hold the same bytes as Base64 text between labeled lines.
   </p>
-   <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
- For example, Base64 encoding, for instance, transforms binary data into ASCII strings—ensuring safe transmission over protocols that are text-based or whitespace-sensitive. 
- Standard encodings such as DER (Distinguished Encoding Rules) or PEM are used for public key formats and certificates to enforce deterministic and interoperable representations
-Encoding also interacts with padding, randomness, and structural markers that may be required by cryptographic schemes. 
-In RSA encryption, for instance, standards like PKCS#1 v1.5 and OAEP define specific byte-level layouts for plaintexts, incorporating padding, hashes, and length fields in ways that are essential to resisting adaptive chosen-ciphertext attacks.
+  <PemLabels />
+  <h3 className="mt-6 text-xl font-bold">Can someone read a signed token?</h3>
+  <p className="mt-3">
+    Yes. A JSON Web Token (JWT) carries claims. In a typical signed JWT, the header and payload use Base64url, so anyone holding the token can read them. A JWS signature protects integrity and authenticity. JWE adds encryption. Decoding the claims does not verify the issuer, intended audience or expiry.
+  </p>
+  <p className="mt-3">
+    The distinction also applies to binary data. CBOR represents structured values as bytes. COSE defines ways to sign, authenticate or encrypt data using CBOR structures.
   </p>
 </section>
 

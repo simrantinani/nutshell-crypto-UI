@@ -5,13 +5,14 @@ import * as maps from "../src/mindMaps.js";
 
 import { StandardsByTopic, filterReferences } from "../src/references.js";
 
+const pemLabels = readFileSync(new URL("../src/components/PemLabels.jsx", import.meta.url), "utf8");
 const standards = readFileSync(new URL("../src/components/Standards.jsx", import.meta.url), "utf8");
 const app = readFileSync(new URL("../src/App.jsx", import.meta.url), "utf8");
 
 test("each sidebar entry has one distinct destination", () => {
   const sidebar = app.split("const maps = [")[1].split("];")[0];
   const targets = [...sidebar.matchAll(/id: "([^"]+)"/g)].map(match => match[1]);
-  const elements = [...(app + standards).matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  const elements = [...(app + standards + pemLabels).matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.ok(targets.length);
   assert.equal(new Set(targets).size, targets.length);
   for (const id of targets) assert.equal(elements.filter(value => value === id).length, 1, id);
@@ -138,4 +139,44 @@ test("algorithm maps distinguish key agreement, signatures and authenticated enc
     assert.equal(topic("asymmetric/mlkem" + size).node.reference, "FIPS 203");
     assert.equal(topic("asymmetric/kyber" + size).node.status, "legacy");
   }
+});
+
+import { docs, tls13 } from "../src/references.js";
+
+test("protocol records use current sources and keep distinct security roles", () => {
+  assert.equal(tls13.reference, "RFC 9846");
+  assert.deepEqual(filterReferences("RFC 8446").flatMap(group => group.nodes), [tls13]);
+  assert.equal(lookupLesson("tls13").path.lessons.at(-1).source, tls13);
+  assert.equal(resolveTopic("#topic/EncodingFormats/tls_records").node.source, tls13.source);
+  assert.equal(resolveTopic("#topic/Protocols/ikev1").node.status, "legacy");
+  assert.equal(resolveTopic("#topic/Protocols/oauth2").node, docs.oauth);
+  assert.equal(resolveTopic("#topic/Protocols/openid_connect").node, docs.oidc);
+  assert.ok(resolveTopic("#topic/Protocols/dane").ancestors.includes("auth_identity"));
+  const catalogue = StandardsByTopic.nodes.flatMap(group => group.nodes);
+  for (const record of Object.values(docs)) assert.ok(catalogue.includes(record), record.id);
+});
+
+test("each certificate lesson opens from its searchable map entry", () => {
+  const steps = ["x509", "spki", "asn1", "der", "pem"];
+  steps.forEach((id, index) => {
+    const entry = lookupLesson(id);
+    assert.equal(entry.index, index);
+    assert.equal(entry.path.lessons[index].id, id);
+    assert.equal(searchTopics(id)[0].node.id, id);
+    assert.equal(resolveTopic("#topic/EncodingFormats/" + id).node.source, entry.path.lessons[index].source.source);
+  });
+});
+
+test("every protocol and encoding leaf has a description and a catalogued source", () => {
+  const records = StandardsByTopic.nodes.flatMap(group => group.nodes);
+  function check(node) {
+    if (node.nodes?.length) return node.nodes.forEach(check);
+    assert.ok(node.description?.trim(), node.name);
+    const source = records.find(item => item.source === node.source);
+    assert.ok(source, node.name);
+    assert.equal(node.reference, source.reference, node.name);
+    assert.equal(node.reviewed, source.reviewed, node.name);
+  }
+  check(maps.Protocols);
+  check(maps.EncodingFormats);
 });

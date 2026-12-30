@@ -1,4 +1,4 @@
-import { x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -130,6 +130,46 @@ export const paths = [
         answer: "Ed25519 is a signature algorithm. A server with an appropriate certificate can sign the handshake using its private key. The browser verifies that signature using the public key in the certificate.",
         example: "The browser also checks the certificate chain and the requested domain. Together these checks connect the handshake to the ticket service.",
         limit: "The signature authenticates the handshake. The connection uses separate symmetric keys to protect your booking details.",
+      },
+    ],
+  },
+  {
+    name: "From a certificate to a PEM file",
+    lessons: [
+      {
+        id: "x509", title: "X.509 certificates", source: docs.certificate,
+        question: "What does the ticket site send to your browser?",
+        answer: "A certificate binds a public key to information about its subject. The issuer signs the certificate data, including its validity period and extensions.",
+        example: "The certificate for tickets.example can list that DNS name in its subject alternative name extension.",
+        limit: "A readable certificate can still be expired, untrusted or issued for a different site.",
+      },
+      {
+        id: "spki", title: "SubjectPublicKeyInfo", source: docs.certificate,
+        question: "Where is the public key inside the certificate?",
+        answer: "The SubjectPublicKeyInfo (SPKI) field holds an algorithm identifier and the public key bits. The issuer’s signature is a separate part of the certificate.",
+        example: "When the server proves it holds the signing key, the browser uses the public key in the leaf certificate to check that proof.",
+        limit: "Extracting SPKI leaves out the certificate’s names, dates and issuer signature.",
+      },
+      {
+        id: "asn1", title: "ASN.1", source: docs.asn,
+        question: "How do different programs agree on the fields?",
+        answer: "Abstract Syntax Notation One describes data types and how they fit together. A specification can define a sequence containing an identifier, dates and a public key structure.",
+        example: "A browser and a certificate inspection tool both recognize the public key field because they use the same certificate definition.",
+        limit: "A description of the fields still needs rules for converting values to bytes.",
+      },
+      {
+        id: "der", title: "DER", source: docs.encoding,
+        question: "How does a structured certificate become bytes?",
+        answer: "Distinguished Encoding Rules give an ASN.1 value a canonical binary encoding. The certificate issuer signs the DER encoding of the part called TBSCertificate.",
+        example: "The browser can check the signature using those bytes. Rearranging the fields into a readable text report changes the representation.",
+        limit: "A valid DER encoding tells you that the object is well formed. Trust requires additional checks.",
+      },
+      {
+        id: "pem", title: "PEM", source: docs.pem,
+        question: "Why does an exported certificate look like text?",
+        answer: "A common PEM representation wraps the certificate bytes in Base64 and surrounds them with BEGIN CERTIFICATE and END CERTIFICATE lines.",
+        example: "Exporting the same certificate as DER and PEM gives two different files. Decoding the Base64 body of this PEM recovers the DER bytes.",
+        limit: "The .pem extension alone cannot tell you what the file contains. A PEM file can also hold a private key. Check the label before sharing.",
       },
     ],
   },
