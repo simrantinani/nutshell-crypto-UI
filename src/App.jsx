@@ -216,7 +216,7 @@ const maps = [
     id: "algorithms",
     name: "Algorithms",
     children: [
-      { id: "asymmetric", name: "Asymmetric Encryption" },
+      { id: "asymmetric", name: "Asymmetric Encryption & KEMs" },
       { id: "KeyExchange", name: "Key Exchange" },
       { id: "signatures", name: "Digital Signatures" },
       { id: "BlockCiphers", name: "Block Ciphers" },
@@ -487,18 +487,18 @@ Start with the data, the people who should have access and the events the system
 {/* Cryptographic Algorithms */}
 <section id="algorithms" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms</h2>
-  <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-
-
-
-Cryptographic algorithms are the mechanisms that instantiate and operationalize abstract security notions like confidentiality and authenticity in real systems. They implement primitive operations like encryption, digital signing, and key agreement using  mathematical structures coming from number theory, algebra, and combinatorics. 
-These algorithms fall broadly into symmetric and asymmetric classes, differing in key structure, efficiency, and threat resilience. 
-Symmetric schemes assume that both parties share a secret key established out-of-band or through some secure prior arrangement.
-Public-key systems can operate without a pre-shared secret. Parties still need a way to authenticate public keys.
-These enable the establishment of shared keys for symmetric encryption, direct asymmetric encryption of messages, and verification of signatures without a priori access to shared secret material. The security rests on problems presumed hard to reverse, such as factoring or lattice decoding.
+  <p className="mb-4">
+    A browser opening the ticket service needs to establish shared keys, authenticate the server and protect each message. Each job uses a different part of the protocol. Start with the job, then look up the algorithm.
   </p>
+  <p className="mb-5 text-sm text-slate-600 dark:text-slate-300">
+    The maps include historical designs and research proposals. An entry without a warning has no implied approval for deployment.
+  </p>
+  <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+    onClick={() => setCheatSheetNode({ id: "x25519" })}>
+    Public keys in a TLS handshake · 4 steps
+  </button>
 
-  {/* Asymmetric Encryption / KEM */}
+    {/* Asymmetric Encryption / KEM */}
 <div id="asymmetric">
   <button type="button" className="mb-4 font-medium underline"
     onClick={() => setCheatSheetNode({ id: "asymmetric-overview", name: "Asymmetric algorithms" })}>
@@ -509,80 +509,54 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
   
-  Asymmetric encryption schemes use key pairs to enable secure communication between parties who have never interacted before. 
-  These schemes rely on mathematically linked key pairs: a public key, distributed openly, and a private key, kept secret. 
-  While anyone can encrypt messages using the public key, only the holder of the private key can decrypt them.
-  
-  Many systems use public-key cryptography to establish a shared secret, then derive symmetric keys to protect messages.
-  In a key encapsulation mechanism (KEM), the sender uses the recipient’s public key to produce both a shared secret and a ciphertext.
-  The recipient uses the matching private key and the ciphertext to recover that secret. ML-KEM is specified in FIPS 203.
+    <strong>Public-key encryption</strong> lets a sender choose a message and encrypt it for the recipient. RSA-OAEP is one example. A <strong>key encapsulation mechanism</strong> (KEM) generates a shared secret together with a ciphertext. The recipient uses the corresponding private key to recover that secret. The protocol can then derive keys for encrypting longer messages.
   </p>
-
-  {/* Key Exchange */}
+  <p className="mb-6">
+    FIPS 203 defines ML-KEM-512, ML-KEM-768 and ML-KEM-1024. Older material often refers to Kyber, the design from which ML-KEM was standardized. Check the exact specification when comparing implementations.
+  </p>
+    {/* Key Exchange */}
 <div id="KeyExchange">
   <AutoTreeDOM destination={destination} raw={KeyExchange} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-  In an ephemeral Diffie–Hellman exchange, each party generates a fresh key pair, sends the public part and combines the other party’s public key with its own private key.
-  Both parties derive the same secret. They still need a way to authenticate the exchange.
-  TLS 1.3 can use certificates and signatures or a pre-shared key for authentication.
-  RFC 10024 also defines TLS 1.3 groups that combine elliptic-curve Diffie–Hellman with ML-KEM.
+    In an ephemeral Diffie–Hellman exchange, both parties contribute fresh public values. Each uses its own private value and the other party’s public value to derive the shared secret. X25519 is one way to do this.
+    The TLS 1.3 group <code>X25519MLKEM768</code> combines X25519 and ML-KEM-768. The handshake must also authenticate the peer.
   </p>
-
-  {/* Signatures */}
+    {/* Signatures */}
 <div id="signatures">
   <AutoTreeDOM destination={destination} raw={signatures} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
   
-  A digital signature lets a verifier check a message against a public key. A software update, for example, can carry a signature that a device checks before installation.
-  To identify the publisher, the device needs a trusted link between the publisher and the verification key.
-  Examples include RSA-PSS and ECDSA. In 2024, NIST also standardized ML-DSA (FIPS 204) and SLH-DSA (FIPS 205).
+    A <strong>digital signature</strong> lets a verifier check a message against a public key. In a certificate-based TLS handshake, the server signs a summary of the handshake with its signing key. The browser checks the signature and verifies that the certificate is valid for the requested domain.
   </p>
-
-  {/* Block Ciphers */}
+  <p className="mb-6">
+    Ed25519 and X25519 have similar names but different jobs. Ed25519 signs messages. X25519 establishes shared secrets. Other signature families include RSA-PSS, ECDSA, ML-DSA and SLH-DSA.
+  </p>
+    {/* Block Ciphers */}
 <div id="BlockCiphers">
   <AutoTreeDOM destination={destination} raw={BlockCiphers} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
- Symmetric cryptography forms the backbone of most practical cryptographic systems, offering high-speed, low-latency operations essential for real-time encryption and authentication. 
-  Symmetric cryptography relies on a shared secret key known to both communicating parties, for both encryption and message authentication. 
-The simplicity of this setup affords significant performance advantages over asymmetric alternatives, particularly in bandwidth- or computation-sensitive contexts.
- </p>
-   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-
-As described above, block ciphers are symmetric primitives that define deterministic, reversible transformations: fixed-size blocks of plaintext are mapped to ciphertext under transformations using a secret key.
-When paired with suitable modes of operation, block ciphers transform from basic primitives to 
-complete cryptographic algorithms that can securely encrypt data of arbitrary length.
-
-The Advanced Encryption Standard (AES), with its 128-bit block size and variable key lengths, is the most widely deployed example. 
-AES supports key sizes of 128, 192, and 256 bits, and can be used with many different modes of operation.
+    A <strong>block cipher</strong> transforms a fixed-size block under a secret key. AES always uses 16-byte blocks, whether its key is 128, 192 or 256 bits. A mode specifies how the cipher is used across a message.
   </p>
-
-
-
-  <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-Security of a block cipher rests on resisting a range of attacks: linear and differential cryptanalysis, related-key attacks, biclique methods, and more recently, side-channel leakage in physical implementations. 
-Achieving strong diffusion and nonlinearity is critical, as is rigorous vetting of key schedules and round functions.   </p>
-
-  {/* Stream Ciphers */}
+  <p className="mb-6">
+    Read the second part of an algorithm name carefully. AES-CTR encrypts a byte stream, AES-GCM also authenticates the message and associated data, and XTS-AES is designed for storage confidentiality. The choice of mode changes the guarantees.
+  </p>
+    {/* Stream Ciphers */}
 <div id="StreamCiphers">
   <AutoTreeDOM destination={destination} raw={StreamCiphers} openCheatSheet={setCheatSheetNode} />
 </div>
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-Stream ciphers encrypt data by generating a pseudorandom keystream that is combined with plaintext via XOR operations, typically one bit or byte at a time. Unlike block ciphers, which operate on fixed-size chunks, stream ciphers are designed for continuous, sequential processing.
-ChaCha20, a modern stream cipher with strong diffusion and resistance to timing attacks, has largely supplanted older, vulnerable designs like RC4.
-The security of stream ciphers relies on the unpredictability of the keystream and the uniqueness of the nonce or initialization vector; reusing keystreams can lead to catastrophic leakage.
-
-Stream ciphers can be broadly categorized into synchronous and self-synchronizing types. Synchronous ciphers, such as ChaCha20 or Salsa20, produce keystreams independent of the plaintext or ciphertext, requiring strict synchronization between sender and receiver. 
-In contrast, self-synchronizing ciphers (like cipher feedback mode, CFB) adjust based on previous ciphertext blocks, offering resilience to certain transmission errors. 
-Internally, many stream ciphers rely on structures like linear-feedback shift registers (LFSRs), nonlinear functions, or ARX (add-rotate-xor) constructions to ensure diffusion and nonlinearity.
-
- </p>
-
- {/* AEAD */}
+    A <strong>stream cipher</strong> produces a keystream that is combined with the message. ChaCha20 generates it in 64-byte blocks and can process a final partial block without padding.
+    In the IETF construction, each encryption under a given key needs a distinct 96-bit nonce.
+  </p>
+  <p className="mt-3 mb-6">
+    ChaCha20 alone provides encryption. ChaCha20-Poly1305 adds authentication. That combined construction appears in the AEAD map alongside AES-GCM.
+  </p>
+   {/* AEAD */}
 <div id="AEAD">
   <AutoTreeDOM destination={destination} raw={AEAD} openCheatSheet={setCheatSheetNode} />
 </div>

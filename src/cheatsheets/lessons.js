@@ -1,4 +1,4 @@
-import { entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -100,6 +100,39 @@ export const paths = [
       },
     ],
   },
+  {
+    name: "Public keys in a TLS handshake",
+    lessons: [
+      {
+        id: "x25519", title: "X25519", source: x25519,
+        question: "How can two strangers agree on a secret?",
+        answer: "X25519 is a Diffie–Hellman function. Each side combines its own private value with a public value from the other side. Both arrive at the same shared secret.",
+        example: "Your browser and the ticket server exchange fresh public values. Each keeps its own private value on its device.",
+        limit: "Agreement alone does not tell your browser who is on the other end. The protocol also needs authentication.",
+      },
+      {
+        id: "mlkem", title: "ML-KEM", source: mlkem,
+        question: "What travels across the network in a KEM?",
+        answer: "One party provides a public encapsulation key. The other uses it to generate a ciphertext and a shared secret. The first party recovers that secret from the ciphertext with its private decapsulation key.",
+        example: "In a hybrid TLS handshake, your browser supplies the ML-KEM public key. The server returns the encapsulation ciphertext.",
+        limit: "The ciphertext carries key-establishment data. Your ticket is protected later with symmetric traffic keys.",
+      },
+      {
+        id: "pq_tls", title: "Hybrid key agreement", source: hybridTls,
+        question: "Why are there two names in X25519MLKEM768?",
+        answer: "This TLS 1.3 group combines X25519 with ML-KEM-768. The two shared secrets contribute to the TLS key schedule.",
+        example: "The browser offers a hybrid key share. If the server selects that group, its reply contains both an X25519 public value and an ML-KEM ciphertext.",
+        limit: "The group name describes how the connection establishes keys. The server’s signature algorithm is a separate choice.",
+      },
+      {
+        id: "ed25519", title: "Ed25519", source: ed25519,
+        question: "How does the browser check the server’s identity?",
+        answer: "Ed25519 is a signature algorithm. A server with an appropriate certificate can sign the handshake using its private key. The browser verifies that signature using the public key in the certificate.",
+        example: "The browser also checks the certificate chain and the requested domain. Together these checks connect the handshake to the ticket service.",
+        limit: "The signature authenticates the handshake. The connection uses separate symmetric keys to protect your booking details.",
+      },
+    ],
+  },
 ];
 
 // Alternate tree labels for one lesson share its navigation and citation.
@@ -107,6 +140,7 @@ const byId = new Map();
 for (const path of paths) {
   path.lessons.forEach((lesson, index) => byId.set(lesson.id, { path, index }));
 }
+byId.set("eddsa", byId.get("ed25519"));
 byId.set("aes_kwp", byId.get("aes_kw"));
 byId.set("aes_gcm", byId.get("gcm"));
 

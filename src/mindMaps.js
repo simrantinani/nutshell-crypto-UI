@@ -1,4 +1,19 @@
-import { entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+
+// Preserve each map's node ID while sharing its source and review date.
+function related(record, id, name, description, status) {
+  const { reference, source, reviewed } = record;
+  return { id, name, description, status, reference, source, reviewed, nodes: [] };
+}
+
+const rc4 = related(rc4Policy, "rc4", "RC4", rc4Policy.description, "legacy");
+const hqc = related(hqcSelection, "hqc", "HQC (Hamming Quasi-Cyclic)", hqcSelection.description);
+const chacha20 = related(chacha, "chacha20", "ChaCha20", "A stream cipher that encrypts data. The ChaCha20-Poly1305 construction also authenticates it.");
+const rsaPss = related(rsaSchemes, "rsa_pss", "RSA-PSS", "An RSA signature scheme. The verifier checks a signature with the public key.");
+const legacyKyber = "A submission-era name. See FIPS 203 for the standardized ML-KEM parameter sets.";
+const mlkemParameters = ["512", "768", "1024"].map(size =>
+  related(mlkem, "mlkem" + size, "ML-KEM-" + size, "One of the three parameter sets in FIPS 203. The number identifies a parameter set, not a key length in bits.")
+);
 
 const tripleDes = {
   id: "3des",
@@ -48,7 +63,7 @@ export const primitives = {
           id: "stream",
           name: "Stream Ciphers",
           nodes: [
-            { id: "chacha20", name: "ChaCha20", nodes: [] },
+            chacha20,
             { id: "salsa20", name: "Salsa20", nodes: [] },
             { id: "hc128", name: "HC-128", nodes: [] },
             { id: "hc256", name: "HC-256", nodes: [] },
@@ -57,7 +72,7 @@ export const primitives = {
               id: "stream_legacy",
               name: "Legacy",
               nodes: [
-                { id: "rc4", name: "RC4", status: "legacy", nodes: [] }
+                rc4
               ]
             }
           ]
@@ -135,10 +150,10 @@ export const primitives = {
               name: "Post-Quantum",
               nodes: [
                 mlkem,
-                { id: "kyber", name: "Kyber", nodes: [] },
+                related(mlkem, "kyber", "Kyber", legacyKyber, "legacy"),
                 { id: "frodokem", name: "FrodoKEM", nodes: [] },
                 { id: "ntru", name: "NTRU", nodes: [] },
-                { id: "hqc", name: "HQC (Hamming Quasi-Cyclic)", nodes: [] },
+                hqc,
                 { id: "ntruprime", name: "NTRU Prime", nodes: [] },
                 { id: "mceliece", name: "McEliece", nodes: [] }
               ]
@@ -153,9 +168,9 @@ export const primitives = {
               id: "classic_sig",
               name: "Classic",
               nodes: [
-                { id: "rsapss", name: "RSA-PSS", nodes: [] },
+                { ...rsaPss, id: "rsapss" },
                 { id: "ecdsa", name: "ECDSA", nodes: [] },
-                { id: "eddsa", name: "EdDSA (Ed25519)", nodes: [] }
+                { ...ed25519, id: "eddsa", name: "EdDSA (Ed25519)" }
               ]
             },
             {
@@ -167,8 +182,8 @@ export const primitives = {
                 { id: "falcon", name: "Falcon", nodes: [] },
                 slhdsa,
                 { id: "sphincs", name: "SPHINCS+", nodes: [] },
-                { id: "rainbow", name: "Rainbow", nodes: [] },
-                { id: "picnic", name: "Picnic", nodes: [] }
+                { id: "rainbow", name: "Rainbow", status: "legacy", nodes: [] },
+                { id: "picnic", name: "Picnic", status: "research", nodes: [] }
               ]
             }
           ]
@@ -191,7 +206,7 @@ export const primitives = {
       nodes: [
         { id: "newhope", name: "NewHope", nodes: [] },
         { id: "frodo", name: "Frodo KEX", nodes: [] },
-        { id: "csidh", name: "Supersingular Isogeny DH", status: "legacy", nodes: [] },
+        { id: "csidh", name: "CSIDH", status: "research", nodes: [] },
       ]
     }
   ]
@@ -306,11 +321,18 @@ export const asymmetric = {
           id: "rsa_based",
           name: "RSA-based",
           nodes: [
-            { id: "oaep", name: "RSA-OAEP", nodes: [] },
-            { id: "pkcs1", name: "RSAES-PKCS#1 v1.5", nodes: [] },
+            related(rsaSchemes, "oaep", "RSA-OAEP", "A public-key encryption scheme for short messages. RSA-PSS serves a different purpose, signing."),
+            related(rsaSchemes, "pkcs1", "RSAES-PKCS#1 v1.5", "Retained for compatibility with existing applications.", "legacy"),
             { id: "rsa_kem", name: "RSA-KEM", nodes: [] },
-            { id: "plain_rsa", name: "Plain RSA (no padding)", nodes: [] },
-            { id: "rabin", name: "Rabin Encryption", nodes: [] },
+            related(rsaSchemes, "plain_rsa", "Textbook RSA", "A mathematical primitive without an encryption encoding. Do not use it to encrypt messages.", "caution"),
+          ],
+        },
+        {
+          id: "other_classical",
+          name: "Other classical schemes",
+          nodes: [
+            { id: "rabin", name: "Rabin encryption", nodes: [] },
+            { id: "elgamal", name: "ElGamal", nodes: [] },
           ],
         },
         {
@@ -319,7 +341,6 @@ export const asymmetric = {
           nodes: [
             { id: "ecies", name: "ECIES", nodes: [] },
             { id: "ecies_curve25519", name: "ECIES (Curve25519 variant)", nodes: [] },
-            { id: "elgamal", name: "ElGamal", nodes: [] },
             { id: "ec_elgamal", name: "EC-ElGamal", nodes: [] },
           ],
         },
@@ -337,10 +358,11 @@ export const asymmetric = {
               id: "kyber_family",
               name: "Kyber and ML-KEM",
               nodes: [
-                { id: "kyber512", name: "Kyber-512", nodes: [] },
-                { id: "kyber768", name: "Kyber-768", nodes: [] },
-                { id: "kyber1024", name: "Kyber-1024", nodes: [] },
                 mlkem,
+                ...mlkemParameters,
+                ...["512", "768", "1024"].map(size =>
+                  related(mlkem, "kyber" + size, "Kyber-" + size, legacyKyber, "legacy")
+                ),
               ],
             },
             {
@@ -349,12 +371,12 @@ export const asymmetric = {
               nodes: [
                 { id: "lwepke", name: "LWE PKE", nodes: [] },
                 { id: "frodo", name: "FrodoKEM", nodes: [] },
-                { id: "newhope", name: "New Hope", nodes: [] },
+                { id: "newhope", name: "NewHope", nodes: [] },
               ],
             },
             {
               id: "svp_based",
-              name: "SVP/LWR-based",
+              name: "NTRU and LWR families",
               nodes: [
                 { id: "ntru", name: "NTRUEncrypt", nodes: [] },
                 { id: "ntruprime", name: "NTRU Prime", nodes: [] },
@@ -367,7 +389,7 @@ export const asymmetric = {
           id: "code_based",
           name: "Code-based",
           nodes: [
-            { id: "hqc", name: "HQC", nodes: [] },
+            hqc,
             { id: "mceliece", name: "McEliece", nodes: [] },
             { id: "bike", name: "BIKE", nodes: [] },
           ],
@@ -377,7 +399,6 @@ export const asymmetric = {
           name: "Isogeny-based",
           nodes: [
             { id: "sike", name: "SIKE", status: "broken", nodes: [] },
-            { id: "csidh", name: "CSIDH", nodes: [] },
           ],
         },
         {
@@ -385,8 +406,6 @@ export const asymmetric = {
           name: "HFE-based (Multivariate)",
           nodes: [
             { id: "hfe", name: "HFE", nodes: [] },
-            { id: "hfev", name: "HFEv-", nodes: [] },
-            { id: "quartz", name: "Quartz", nodes: [] },
           ],
         },
       ],
@@ -398,6 +417,7 @@ export const KeyExchange = {
   id: "key_exchanges",
   name: "Key Exchanges",
   nodes: [
+    { id: "hybrid_tls", name: "Hybrid TLS 1.3", nodes: [hybridTls] },
     {
       id: "ffdhe",
       name: "Finite Field DH",
@@ -414,12 +434,12 @@ export const KeyExchange = {
         { id: "ecdh", name: "Elliptic Curve Diffie-Hellman (ECDH)", nodes: [] },
         { id: "ecdh_p256", name: "Elliptic Curve Diffie-Hellman (P-256)", nodes: [] },
         { id: "ecdh_koblitz", name: "ECDH-Koblitz", nodes: [] },
-        { id: "x25519", name: "X25519", nodes: [] },
+        x25519,
         { id: "x9_63", name: "X9.63-ECDH", nodes: [] },
         { id: "curve1174", name: "ECDH over Curve1174", nodes: [] },
         { id: "brainpool", name: "ECDH-Brainpool", nodes: [] },
         { id: "curve3617", name: "ECDH over Curve3617", nodes: [] },
-        { id: "x448", name: "X448", nodes: [] },
+        related(x25519, "x448", "X448", "A second Diffie–Hellman function defined by RFC 7748."),
         { id: "hmqv", name: "HMQV", nodes: [] },
         { id: "fhmqv", name: "FHMQV", nodes: [] },
       ],
@@ -428,8 +448,8 @@ export const KeyExchange = {
       id: "isogeny",
       name: "Isogeny-based",
       nodes: [
-        { id: "sidh", name: "SIDH", nodes: [] },
-        { id: "csidh", name: "CSIDH", nodes: [] },
+        { id: "sidh", name: "SIDH", status: "broken", nodes: [] },
+        { id: "csidh", name: "CSIDH", status: "research", nodes: [] },
         { id: "bsidh", name: "B-SIDH", nodes: [] },
         { id: "sidw", name: "SIDW (Supersingular Isogeny Walks)", nodes: [] },
         { id: "csurf", name: "CSURF-DH", nodes: [] },
@@ -453,7 +473,7 @@ export const KeyExchange = {
     },
     {
       id: "other",
-      name: "Other / Hybrid",
+      name: "Other proposals",
       nodes: [
         { id: "titanium", name: "Titanium-DH", nodes: [] },
         { id: "threebears", name: "ThreeBears-KE", nodes: [] },
@@ -471,7 +491,7 @@ export const signatures = {
       id: "rsa_based",
       name: "RSA-based",
       nodes: [
-        { id: "rsa_pss", name: "RSA-PSS", nodes: [] },
+        rsaPss,
         { id: "rsa_pkcs1", name: "RSA-PKCS#1 v1.5", nodes: [] },
         { id: "rsa_fdh", name: "RSA-FDH", nodes: [] },
         { id: "blind_rsa", name: "Blind RSA", nodes: [] },
@@ -481,10 +501,10 @@ export const signatures = {
       id: "ecc_dsa",
       name: "DSA and ECC-based",
       nodes: [
-        { id: "dsa", name: "DSA", nodes: [] },
+        related(dss, "dsa", "DSA", "Under FIPS 186-5, DSA is retained only to verify existing signatures.", "legacy"),
         { id: "ecdsa", name: "ECDSA", nodes: [] },
-        { id: "ed25519", name: "Ed25519", nodes: [] },
-        { id: "ed448", name: "Ed448", nodes: [] },
+        ed25519,
+        related(ed25519, "ed448", "Ed448", "An EdDSA signature scheme specified alongside Ed25519."),
       ],
     },
     {
@@ -492,6 +512,7 @@ export const signatures = {
       name: "Lattice-based",
       nodes: [
         mldsa,
+        { id: "qtesla", name: "qTESLA", status: "research", nodes: [] },
         { id: "dilithium", name: "Dilithium", nodes: [] },
         { id: "falcon", name: "Falcon", nodes: [] },
       ],
@@ -503,30 +524,29 @@ export const signatures = {
         slhdsa,
         { id: "sphincs_plus", name: "SPHINCS+", nodes: [] },
         { id: "sphincs_haraka", name: "SPHINCS+ (Haraka)", nodes: [] },
-        { id: "xmss", name: "XMSS", nodes: [] },
-        { id: "lms_hss", name: "LMS / HSS", nodes: [] },
+        related(stateful, "xmss", "XMSS", "A stateful hash-based signature scheme. Its multi-tree variant is XMSSMT."),
+        related(stateful, "xmssmt", "XMSSMT", "The multi-tree form of XMSS."),
+        lms,
+        related(lms, "hss_hierarchical", "HSS (Hierarchical Signature System)", "HSS organizes LMS trees into a hierarchy. XMSSMT belongs to the separate XMSS family."),
+        related(lms, "lm_ots", "LM-OTS", "The one-time signature scheme used in LMS."),
         { id: "merkle_orig", name: "Merkle Signature Scheme (original)", nodes: [] },
-        { id: "hashlms", name: "HASHLMS / Stateless Merkle Trees", nodes: [] },
       ],
     },
     {
       id: "multivariate_based",
-      name: "Multivariate-based",
+      name: "Multivariate signatures",
       nodes: [
-        { id: "rainbow", name: "Rainbow", nodes: [] },
-        { id: "picnic", name: "Picnic", nodes: [] },
-        { id: "gemss", name: "GeMSS", nodes: [] },
+        { id: "rainbow", name: "Rainbow", status: "legacy", nodes: [] },
+        { id: "gemss", name: "GeMSS", status: "research", nodes: [] },
+        { id: "mqdss", name: "MQDSS", status: "research", nodes: [] },
+        { id: "hfev", name: "HFEv- family", status: "research", nodes: [] },
+        { id: "quartz", name: "Quartz", status: "legacy", nodes: [] },
       ],
     },
     {
       id: "other_sig",
-      name: "Other / Hybrid",
-      nodes: [
-        { id: "mqdss", name: "MQDSS", nodes: [] },
-        { id: "qtesla", name: "qTESLA", nodes: [] },
-        { id: "hss_hierarchical", name: "HSS (Hierarchical XMSS)", nodes: [] },
-        { id: "lm_ots", name: "LM-OTS", nodes: [] },
-      ],
+      name: "MPC-in-the-head signatures",
+      nodes: [{ id: "picnic", name: "Picnic", status: "research", nodes: [] }],
     },
   ],
 };
@@ -814,18 +834,18 @@ export const PaddingSchemes = {
 
 export const BlockCiphers = {
   id: "block_ciphers",
-  name: "Block Ciphers",
+  name: "Block ciphers and modes",
   nodes: [
     {
       id: "aes",
       name: "AES-based",
       nodes: [
         { id: "aes_gcm", name: "AES-GCM", nodes: [] },
-        { id: "aes_gcm_siv", name: "AES-GCM-SIV", nodes: [] },
+        { ...gcmSiv, id: "aes_gcm_siv" },
         { id: "aes_ccm", name: "AES-CCM", nodes: [] },
         { id: "aes_ctr", name: "AES-CTR", nodes: [] },
         { id: "aes_cbc", name: "AES-CBC", nodes: [] },
-        { id: "aes_ecb", name: "AES-ECB", nodes: [] },
+        { id: "aes_ecb", name: "AES-ECB", status: "legacy", nodes: [] },
         { id: "aes_xts", name: "AES-XTS", nodes: [] },
         { id: "aes_ocb", name: "AES-OCB", nodes: [] },
         { id: "aes_cfb", name: "AES-CFB", nodes: [] },
@@ -899,19 +919,8 @@ export const BlockCiphers = {
         { id: "kasumi", name: "KASUMI", status: "legacy", nodes: [] },
       ],
     },
-    {
-      id: "sponge",
-      name: "Sponge / Permutation-based AEAD",
-      nodes: [
-        ascon,
-        { id: "ascon_128a", name: "Ascon-128a", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak AEAD", nodes: [] },
-        { id: "drygascon", name: "DryGASCON", nodes: [] },
-      ],
-    },
   ],
 };
-
 
 export const StreamCiphers = {
   id: "stream_ciphers",
@@ -920,9 +929,9 @@ export const StreamCiphers = {
     /* 1. ChaCha/Salsa family */
     {
       id: "chacha_family",
-      name: "ChaCha Family",
+      name: "ChaCha and Salsa families",
       nodes: [
-        { id: "chacha20",  name: "ChaCha20",  nodes: [] },
+        chacha20,
         { id: "xchacha20", name: "XChaCha20", nodes: [] },
         { id: "chacha12",  name: "ChaCha12",  nodes: [] },
         { id: "salsa20",   name: "Salsa20",   nodes: [] },
@@ -942,7 +951,7 @@ export const StreamCiphers = {
     /* 3. eSTREAM portfolio (software profile) */
     {
       id: "estream_finalists",
-      name: "eSTREAM Portfolio",
+      name: "Other stream ciphers",
       nodes: [
         { id: "rabbit",    name: "Rabbit",     nodes: [] },
         { id: "grain128a", name: "Grain-128a", nodes: [] },
@@ -952,10 +961,10 @@ export const StreamCiphers = {
       ],
     },
 
-    /* 4. Telecom (3GPP / 5G) ciphers */
+    /* 4. Telecom ciphers and proposals ciphers */
     {
       id: "telecom",
-      name: "Telecom (3GPP / 5G)",
+      name: "Telecom ciphers and proposals",
       nodes: [
         { id: "snow_3g", name: "SNOW 3G",                     nodes: [] },
         { id: "snow_v",  name: "SNOW-V",                      nodes: [] },
@@ -966,7 +975,7 @@ export const StreamCiphers = {
     /* 5. Block-based stream modes (kept for completeness) */
     {
       id: "block_based_modes",
-      name: "Block-Based Modes",
+      name: "Stream modes of block ciphers",
       nodes: [
         { id: "ctr_mode", name: "CTR Mode", nodes: [] },
         { id: "ofb_mode", name: "OFB Mode", nodes: [] },
@@ -979,7 +988,7 @@ export const StreamCiphers = {
       id: "legacy_stream",
       name: "Legacy",
       nodes: [
-        { id: "rc4",   name: "RC4",            status: "legacy", nodes: [] },
+        rc4,
         { id: "a5_1",  name: "A5/1 (GSM)",     nodes: [] },
         { id: "a5_2",  name: "A5/2 (GSM)", nodes: [] },
         { id: "e0",    name: "E0 (Bluetooth)", nodes: [] },
@@ -1000,7 +1009,6 @@ export const AEAD = {
       name: "Block Cipher-Based",
       nodes: [
         { id: "gcm", name: "AES-GCM", nodes: [] },
-        { id: "gcm_siv", name: "AES-GCM-SIV", nodes: [] },
         { id: "ccm", name: "AES-CCM", nodes: [] },
         { id: "ocb", name: "OCB Mode", nodes: [] },
         { id: "eax", name: "EAX", nodes: [] },
@@ -1011,7 +1019,7 @@ export const AEAD = {
       id: "stream_based_aead",
       name: "Stream Cipher-Based",
       nodes: [
-        { id: "chacha20_poly1305", name: "ChaCha20-Poly1305", nodes: [] },
+        chacha,
         { id: "xchacha20_poly1305", name: "XChaCha20-Poly1305", nodes: [] },
       ],
     },
@@ -1032,7 +1040,7 @@ export const AEAD = {
       nodes: [
         { id: "siv", name: "SIV (Synthetic IV)", nodes: [] },
         { id: "hs1_siv", name: "HS1-SIV", nodes: [] },
-        { id: "gcm_siv_repeat", name: "AES-GCM-SIV", nodes: [] },
+        gcmSiv,
       ],
     },
   ],

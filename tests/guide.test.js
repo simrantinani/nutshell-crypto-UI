@@ -106,3 +106,36 @@ test("search ranks exact names first and preserves repeated topics", () => {
   assert.equal(searchTopics("entropy source")[0].node.id, "entropy_source");
   assert.deepEqual(searchTopics(" -- "), []);
 });
+
+test("older algorithm bookmarks resolve to the corrected topic", () => {
+  const moves = [
+    ["AEAD/gcm_siv_repeat", "AEAD/gcm_siv"],
+    ["BlockCiphers/sponge", "AEAD/sponge_based_aead"],
+    ["BlockCiphers/ascon_aead128", "AEAD/ascon_aead128"],
+    ["BlockCiphers/ascon_128a", "AEAD/ascon128a"],
+    ["BlockCiphers/xoodyak", "AEAD/xoodyak"],
+    ["BlockCiphers/drygascon", "AEAD/drygascon"],
+    ["asymmetric/csidh", "KeyExchange/csidh"],
+    ["asymmetric/hfev", "signatures/hfev"],
+    ["asymmetric/quartz", "signatures/quartz"],
+    ["signatures/hashlms", "signatures/lms_hss"],
+  ];
+  for (const [from, to] of moves) {
+    assert.equal(resolveTopic("#topic/" + from)?.href, "#topic/" + to);
+  }
+});
+
+test("algorithm maps distinguish key agreement, signatures and authenticated encryption", () => {
+  const topic = path => resolveTopic("#topic/" + path);
+  assert.ok(topic("signatures/hss_hierarchical").ancestors.includes("hash_based"));
+  assert.ok(topic("signatures/qtesla").ancestors.includes("lattice_based"));
+  assert.equal(topic("signatures/dsa").node.status, "legacy");
+  assert.equal(topic("KeyExchange/x25519").node.reference, "RFC 7748");
+  assert.equal(topic("signatures/ed25519").node.reference, "RFC 8032");
+  assert.equal(topic("KeyExchange/pq_tls").node, topic("Protocols/pq_tls").node);
+  assert.equal(searchTopics("AES-GCM-SIV").filter(t => t.tree === "AEAD" && t.title === "AES-GCM-SIV").length, 1);
+  for (const size of [512, 768, 1024]) {
+    assert.equal(topic("asymmetric/mlkem" + size).node.reference, "FIPS 203");
+    assert.equal(topic("asymmetric/kyber" + size).node.status, "legacy");
+  }
+});

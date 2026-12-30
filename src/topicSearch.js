@@ -23,8 +23,22 @@ function visit(tree, node, parents) {
 for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 
 const links = new Map(topics.map(topic => [topic.href, topic]));
+// Keep bookmarks working after a topic changes maps or duplicates are merged.
+const redirects = new Map([
+  ["AEAD/gcm_siv_repeat", "AEAD/gcm_siv"],
+  ["BlockCiphers/sponge", "AEAD/sponge_based_aead"],
+  ["BlockCiphers/ascon_aead128", "AEAD/ascon_aead128"],
+  ["BlockCiphers/ascon_128a", "AEAD/ascon128a"],
+  ["BlockCiphers/xoodyak", "AEAD/xoodyak"],
+  ["BlockCiphers/drygascon", "AEAD/drygascon"],
+  ["asymmetric/csidh", "KeyExchange/csidh"],
+  ["asymmetric/hfev", "signatures/hfev"],
+  ["asymmetric/quartz", "signatures/quartz"],
+  ["signatures/hashlms", "signatures/lms_hss"],
+].map(([from, to]) => ["#topic/" + from, "#topic/" + to]));
+
 export function resolveTopic(hash) {
-  return links.get(hash);
+  return links.get(redirects.get(hash) ?? hash);
 }
 
 export function searchTopics(input) {

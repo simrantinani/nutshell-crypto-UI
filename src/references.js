@@ -43,6 +43,17 @@ export const hybridTls = rfc("pq_tls", "Hybrid key agreement for TLS 1.3", "Comb
 export const mlkemTls = draft("mlkem_tls", "Standalone ML-KEM for TLS 1.3", "Proposes ML-KEM groups without a traditional exchange. See RFC 10024 for hybrid groups.", "draft-ietf-tls-mlkem");
 export const mlkemIke = draft("pq_ikev2", "ML-KEM for IKEv2", "Proposes ML-KEM key exchange for Internet Key Exchange version 2.", "draft-ietf-ipsecme-ikev2-mlkem");
 
+export const x25519 = rfc("x25519", "X25519", "An elliptic-curve Diffie–Hellman function for key agreement. RFC 7748 also defines X448.", 7748, "Informational");
+export const ed25519 = rfc("ed25519", "Ed25519", "An EdDSA signature scheme. RFC 8032 also specifies Ed448.", 8032, "Informational");
+export const rsaSchemes = rfc("pkcs1_schemes", "RSA schemes", "PKCS #1 specifies distinct schemes for encryption and signatures, including RSA-OAEP and RSA-PSS.", 8017, "Informational");
+export const dss = nist("dss", "Digital Signature Standard", "Covers RSA, ECDSA and EdDSA. The standard retains DSA only for verifying existing signatures.", "FIPS 186-5", "fips/186-5");
+export const stateful = nist("stateful_signatures", "Stateful hash-based signatures", "LMS and XMSS have different multi-tree variants, HSS and XMSSMT respectively.", "SP 800-208", "sp/800/208");
+export const lms = rfc("lms_hss", "LMS and HSS", "LMS combines one-time signatures in a tree. HSS arranges multiple LMS trees in a hierarchy.", 8554, "Informational");
+export const chacha = rfc("chacha20_poly1305", "ChaCha20-Poly1305", "Combines the ChaCha20 stream cipher with Poly1305 to authenticate the ciphertext and associated data.", 8439, "Informational");
+export const gcmSiv = rfc("gcm_siv", "AES-GCM-SIV", "A distinct AEAD construction designed to limit the impact of accidental nonce reuse. Use a fresh nonce for each encryption.", 8452, "Informational");
+export const rc4Policy = rfc("rc4_policy", "RC4 in TLS", "TLS clients and servers must not negotiate RC4 cipher suites.", 7465, "Proposed Standard");
+export const hqcSelection = nist("hqc_selection", "HQC selection report", "NIST selected HQC for standardization in 2025. This report records the decision and does not specify an implementation.", "NIST IR 8545", "ir/8545");
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
@@ -67,6 +78,7 @@ export const StandardsByTopic = {
     {
       id: "public-key", name: "Public keys and signatures",
       nodes: [
+        x25519, ed25519, rsaSchemes, dss, stateful, lms,
         nist("nist800_56a", "Key establishment", "Pairwise schemes using finite fields and elliptic curves.", "SP 800-56A Rev. 3", "sp/800/56/a/r3"),
         nist("nist800_56b", "RSA key establishment", "Pairwise key agreement and key transport using RSA.", "SP 800-56B Rev. 2", "sp/800/56/b/r2"),
         iso("iso14888", "Digital signatures with appendix", "General framework for signatures where the verifier also receives the message.", "14888-1:2008", 44226),
@@ -76,7 +88,7 @@ export const StandardsByTopic = {
     {
       id: "authenticated", name: "Authenticated encryption",
       nodes: [
-        aead, gcm,
+        aead, gcm, chacha, gcmSiv,
         iso("iso19772", "Authenticated encryption mechanisms", "International specification covering mechanisms for confidentiality and authenticity.", "19772:2020", 81550),
         ascon,
       ],
@@ -100,7 +112,7 @@ export const StandardsByTopic = {
     {
       id: "protocols", name: "Protocols and encoding",
       nodes: [
-        tls13,
+        tls13, rc4Policy,
         rfc("rfc5280", "X.509 certificates", "Internet profile for certificates and certificate revocation lists.", 5280, "Proposed Standard"),
         rfc("rfc7515", "JSON Web Signature (JWS)", "Represents signed or MAC-protected content.", 7515, "Proposed Standard"),
         rfc("rfc7516", "JSON Web Encryption (JWE)", "Represents encrypted content using JSON-based structures.", 7516, "Proposed Standard"),
@@ -111,7 +123,7 @@ export const StandardsByTopic = {
     {
       id: "post-quantum", name: "Post-quantum cryptography",
       nodes: [
-        mlkem, mldsa, slhdsa, hybridTls, mlkemTls, mlkemIke,
+        mlkem, mldsa, slhdsa, hqcSelection, hybridTls, mlkemTls, mlkemIke,
         publication("etsi_qsc", "Quantum-safe migration", "ETSI’s 2020 report on planning a transition to quantum-safe systems.", "ETSI TR 103 619 V1.1.1", "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf", "Technical report"),
       ],
     },
