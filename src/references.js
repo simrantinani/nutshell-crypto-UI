@@ -314,7 +314,7 @@ export const algorithmDocs = {
   macPadding: publication("spec_macPadding", "Block cipher MACs", "Message authentication mechanisms that use a block cipher.", "ISO/IEC 9797-1:2011", "https://www.iso.org/standard/50375.html", "Published"),
   padding: publication("spec_padding", "Block padding formats", "API reference for PKCS7, ISO10126, ISO7816, TBC, X9.23 and zero padding.", "Bouncy Castle · Padding API", "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/paddings/package-summary.html", "Documentation"),
   ocsp: rfc("spec_ocsp", "OCSP", "A protocol for obtaining certificate status from a responder.", 6960, "Proposed Standard"),
-  ecdsa: rfc("spec_ecdsa", "ECDSA in certificates", "The X.509 signature encoding represents r and s as two ASN.1 integers.", 3279, "Proposed Standard"),
+  ecdsa: rfc("spec_ecdsa", "ECDSA and Diffie-Hellman in certificates", "Specifies ECDSA signature encoding and the domain parameters carried with Diffie-Hellman keys.", 3279, "Proposed Standard"),
   jwa: rfc("spec_jwa", "JSON Web Algorithms", "Defines the representation of ECDSA signatures in JOSE.", 7518, "Proposed Standard"),
   ffdhe: rfc("spec_ffdhe", "TLS finite-field groups", "Named groups for negotiating finite-field Diffie–Hellman in TLS.", 7919, "Proposed Standard"),
   modp: rfc("spec_modp", "IKE MODP groups", "Named modular exponentiation groups for Internet Key Exchange.", 3526, "Proposed Standard"),
@@ -428,10 +428,39 @@ export const primitiveDocs = {
   isogeny: publication("vdf_curves", "Delay functions from curves", "Places isogeny-based delay functions in the context of earlier proposals.", "Cybersecurity · delay functions", "https://link.springer.com/article/10.1186/s42400-023-00189-2", "Paper"),
 };
 
+// Keep the catalogue tied to the same implementation examples as the maps.
+function arkCurve(crate, name, description) {
+  const moduleName = "ark_" + crate.replaceAll("-", "_");
+  return publication(moduleName, name, description, "arkworks · " + name,
+    "https://docs.rs/ark-" + crate + "/latest/" + moduleName + "/", "Documentation");
+}
+
+export const mathDocs = {
+  hashCurve: rfc("hash_curve", "Hashing to elliptic curves", "Section 8.8 specifies separate suites for BLS12-381 G1 and G2.", 9380, "Informational"),
+  pairing: publication("ark_pairing", "Pairing interface", "The pairing interface distinguishes two source groups and a target group.", "arkworks · Pairing", "https://docs.rs/ark-ec/latest/ark_ec/pairing/index.html", "Documentation"),
+  bls377: arkCurve("bls12-377", "BLS12-377", "A Barreto–Lynn–Scott curve defined over a 377-bit prime field."),
+  bw: arkCurve("bw6-761", "BW6-761", "The scalar field of BW6-761 matches the base field of BLS12-377."),
+  bn: arkCurve("bn254", "BN254", "Documents the curve used by this library and the alternative names used in other implementations."),
+  mnt4: arkCurve("mnt4-298", "MNT4-298", "An example of the MNT4 family with a 298-bit base field."),
+  mnt6: arkCurve("mnt6-298", "MNT6-298", "An example of the MNT6 family with a 298-bit base field."),
+  csidh: publication("csidh_examples", "CSIDH parameter names", "Historical examples from the authors’ ECC workshop presentation.", "CSIDH · ECC workshop", "https://csidh.isogeny.org/ECCworkshop.pdf", "Presentation"),
+  ctidh: publication("ctidh_project", "CTIDH", "The project describes a constant-time implementation of the CSIDH group action.", "CTIDH · project overview", "https://ctidh.isogeny.org/", "Research"),
+  actions: publication("group_actions_notes", "Group actions", "Lecture 3 defines actions of groups on sets.", "University of Utah · Group Actions", "https://www.math.utah.edu/~bertram/PCMI15/GroupActions.pdf", "Lecture"),
+  ideals: publication("number_field_notes", "Class groups and units", "Introduces the ring of integers, fractional ideals and the ideal class group.", "Sharifi · Class groups and units", "https://math.ucla.edu/~sharifi/notes/iwasawa-ch01.html", "Lecture"),
+  newhope: publication("newhope_spec", "NewHope polynomial arithmetic", "The submission specification describes how the scheme represents polynomials.", "NewHope · 2020 specification", "https://www.newhopecrypto.org/data/NewHope_2020_04_10.pdf", "Archive"),
+  goppa: publication("goppa_example", "Binary Goppa codes", "The Classic McEliece project explains its choice of error-correcting code.", "Classic McEliece · overview", "https://classic.mceliece.org/", "Project"),
+  bike: publication("bike_example", "QC-MDPC codes", "Section 1.3 describes the code family used in BIKE.", "BIKE · 2020 specification", "https://bikesuite.org/files/BIKE_Spec.2020.05.01.1.pdf", "Archive"),
+  mq: publication("mq_example", "Multivariate quadratic maps", "Section 2 describes a public map made of multiple polynomials over a finite field.", "NIST PQC conference · Rainbow on Cortex-M4", "https://csrc.nist.gov/CSRC/media/Events/third-pqc-standardization-conference/documents/accepted-papers/kannwischer-rainbow-pqc2021.pdf", "Paper"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    {
+      id: "math_examples", name: "Mathematical structures and group parameters",
+      nodes: Object.values(mathDocs),
+    },
     {
       id: "advanced_primitives", name: "Commitments, proofs, oblivious transfer and delay functions",
       nodes: Object.values(primitiveDocs),

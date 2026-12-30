@@ -12,6 +12,12 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("Binary field", "Finite field with 2ⁿ elements", "MathematicalStructures/gf_2n"),
+  term("Bilinear pairing", "Two source groups and a target group", "MathematicalStructures/bilinear_pairings"),
+  term("Group action", "Transformations of a set", "MathematicalStructures/group_actions_functions"),
+  term("LWE", "Learning with Errors", "MathematicalStructures/lwe_lattice"),
+  term("QC-MDPC", "Quasi-cyclic moderate-density parity-check", "MathematicalStructures/qc_mdpc"),
+  term("MQ", "Multivariate quadratic systems", "MathematicalStructures/mq_systems"),
   term("FRI", "Fast Reed–Solomon interactive oracle proof of proximity", "primitives/fri"),
   term("OT", "Oblivious transfer", "primitives/ot_1of2"),
   term("VDF", "Verifiable delay function", "primitives/vdf_rsa"),

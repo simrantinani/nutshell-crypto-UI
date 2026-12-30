@@ -454,7 +454,7 @@ Start with the data, the people who should have access and the events the system
   <AutoTreeDOM destination={destination} raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mb-6">
-    Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. A group number only has meaning within its protocol. For example, IKE group 14 and TLS ffdhe2048 use different identifiers and parameters.
+    Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. A group number only has meaning within its protocol. Compare <a className="underline" href="#topic/GroupParametersTree/modp2048">IKE group 14</a> with <a className="underline" href="#topic/GroupParametersTree/ffdhe2048">TLS ffdhe2048</a>. Both use 2048-bit primes, but the primes differ.
   </p>
   </section>
 
@@ -789,7 +789,7 @@ Start with the data, the people who should have access and the events the system
   <h3 className="mt-8 mb-2 text-xl font-semibold">Mathematical structures</h3>
   <p className="mb-4">
     A structure defines the objects and operations a scheme uses. For example, in the field of integers modulo 7, adding 5 and 4 gives 2.
-    Start with finite fields to see how a mathematical rule differs from a security claim.
+    In the <a className="underline" href="#topic/MathematicalStructures/gf_2n">binary field used by AES</a>, adding the bytes 5 and 4 gives 1. The field determines which addition rule applies.
   </p>
   <div id="MathematicalStructures">
     <AutoTreeDOM destination={destination} raw={MathematicalStructures} openCheatSheet={setCheatSheetNode} />

@@ -1,4 +1,4 @@
-import { primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { mathDocs, primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -26,6 +26,8 @@ const tripleDes = related(algorithmDocs.td, "3des", "3DES", algorithmDocs.td.des
 // Shared leaves keep warnings, explanations and sources consistent across maps.
 // Alternate labels below preserve each map’s original URL.
 const shared = {
+  bls381: related(mathDocs.hashCurve, "bls12381", "BLS12-381", "A pairing-friendly curve. When a protocol hashes a message to a point, it must specify the destination group and the suite. RFC 9380 gives separate suites for G1 and G2."),
+  bn254: related(mathDocs.bn, "bn254", "BN254", "A Barreto–Naehrig curve. The arkworks documentation identifies corresponding implementations named bn128 and bn256. Check the actual parameters and encoding before exchanging points.", "legacy"),
   rabin: related(exchangeDocs.rabin, "rabin", "Rabin encryption", "A historical public-key construction from 1979. The original paper describes public-key functions. Modern encryption protocols also specify how messages are encoded.", "legacy"),
   elgamal: related(docs.pgp, "elgamal", "ElGamal", "Older OpenPGP keys may use ElGamal. RFC 9580 prohibits encrypting new OpenPGP messages with these keys.", "legacy"),
   csidh: related(exchangeDocs.csidh, "csidh", "CSIDH", "A research proposal for non-interactive key exchange. After publishing their keys, the parties can derive a shared secret without another exchange.", "research"),
@@ -1455,7 +1457,7 @@ export const MathematicalStructures = {
           nodes: [
             related(algorithmDocs.nistcurves, "gf_p256", "Prime field for NIST P-256", "The field specifies the arithmetic used for the coordinates of P-256. The curve has additional parameters."),
             related(x25519, "gf_q25519", "Prime field for Curve25519", "The field contains integers modulo the prime 2²⁵⁵ − 19. Curve25519 is a curve defined over that field."),
-            { id: "gf_2n", name: "Binary Fields (GF(2^n))", nodes: [] },
+            related(aes, "gf_2n", "Binary fields (GF(2ⁿ))", "A binary field has 2ⁿ elements. In the byte representation used by AES, adding field elements means XOR. For example, 5 plus 4 gives 1 because 0101 XOR 0100 is 0001."),
             related(proofDocs.course, "modp_arithmetic", "Arithmetic modulo a prime", "In a prime field, arithmetic wraps around. Modulo 7, adding 5 and 4 gives 2. Every nonzero element has a multiplicative inverse."),
           ],
         },
@@ -1464,8 +1466,8 @@ export const MathematicalStructures = {
           name: "Rings and Modules",
           nodes: [
             related(proofDocs.course, "modn_arithmetic", "Arithmetic modulo n", "Integers modulo n form a ring. For a composite modulus, some nonzero elements have no multiplicative inverse."),
-            { id: "poly_ring_mod_fx", name: "Polynomial Rings (mod f(x))", nodes: [] },
-            { id: "module_over_zq", name: "Modules over Z_q[x]/(f(x))", nodes: [] },
+            related(mlkem, "poly_ring_mod_fx", "Polynomial quotient rings", "Two polynomials represent the same element when they have the same remainder modulo the chosen polynomial. In ML-KEM the modulus is X²⁵⁶ + 1, so X²⁵⁶ represents −1."),
+            related(mlkem, "module_over_zq", "Modules over polynomial rings", "A vector can have polynomials as entries. In ML-KEM, vectors of a fixed length form a module. Adding vectors adds the corresponding entries, and a ring element can multiply every entry."),
           ],
         },
         {
@@ -1475,9 +1477,9 @@ export const MathematicalStructures = {
             related(proofDocs.course, "z_star_n", "Units modulo n", "The residues that have multiplicative inverses form a group under multiplication modulo n."),
             related(algorithmDocs.ffdhe, "ffdhe2048", "FFDHE2048", "A named finite-field group for TLS. The 2048 in the name gives the size of its prime modulus in bits."),
             related(algorithmDocs.ffdhe, "ffdhe4096", "FFDHE4096", "A named finite-field group for TLS. The 4096 in the name gives the size of its prime modulus in bits."),
-            { id: "bn254", name: "BN254 Pairing Group", status: "legacy", nodes: [] },
-            { id: "bls12_381_group", name: "BLS12-381 Pairing Group", nodes: [] },
-            { id: "bilinear_pairings", name: "Bilinear Groups (Elliptic Curve Pairings)", nodes: [] },
+            { ...shared.bn254, name: "BN254 pairing groups" },
+            related(mathDocs.hashCurve, "bls12_381_group", "BLS12-381 source groups", "G1 and G2 identify different groups associated with the same curve. A protocol expecting a point in G1 needs the G1 suite when hashing to that group."),
+            related(mathDocs.pairing, "bilinear_pairings", "Bilinear pairings", "A pairing takes one element from G1 and one from G2 and produces an element of a target group. Bilinear means it respects the group operation in each input separately."),
           ],
         },
         {
@@ -1489,7 +1491,7 @@ export const MathematicalStructures = {
             shared.curve25519,
             related(ed25519, "ed25519", "Edwards25519 and Ed25519", "Edwards25519 is the curve used by the Ed25519 signature scheme."),
             shared.curve448,
-            { id: "bls12381", name: "BLS12-381", nodes: [] },
+            shared.bls381,
           ],
         },
         {
@@ -1497,34 +1499,34 @@ export const MathematicalStructures = {
           name: "Supersingular Isogeny Graphs",
           nodes: [
             related(exchangeDocs.sike, "sidh_graphs", "SIDH Parameter Graphs", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
-            { id: "csidh_graphs", status: "research", name: "CSIDH Parameter Sets", nodes: [] },
+            related(mathDocs.csidh, "csidh_graphs", "CSIDH parameter sets", "The research presentation uses labels such as CSIDH-512 and CSIDH-1024 to distinguish choices of the underlying prime. The suffix describes its size.", "research"),
           ],
         },
         {
           id: "group_actions",
           name: "Group Action-Based Structures",
           nodes: [
-            { id: "group_actions_functions", name: "Group Action Functions (e.g., CSIDH)", nodes: [] },
+            related(mathDocs.actions, "group_actions_functions", "Group actions", "A group acts on a set when its elements describe transformations that compose according to the group operation. For example, two quarter turns of a square have the effect of one half turn."),
           ],
         },
         {
           id: "number_fields",
           name: "Number Fields and Ideal Class Groups",
           nodes: [
-            { id: "ideal_class_groups", name: "Ideal Class Groups", nodes: [] },
-            { id: "ring_of_integers", name: "Rings of Integers in Number Fields", nodes: [] },
+            related(mathDocs.ideals, "ideal_class_groups", "Ideal class groups", "Start with the nonzero fractional ideals of a number field. Two ideals represent the same class if one is a nonzero scalar multiple of the other. Multiplication of ideals induces the group operation on classes."),
+            related(mathDocs.ideals, "ring_of_integers", "Rings of integers in number fields", "The ring of integers of a number field consists of its algebraic integers. Each satisfies a monic polynomial with integer coefficients. For the rational numbers this ring is the ordinary integers."),
           ],
         },
         {
           id: "lattices",
-          name: "Lattices (Integer / Module)",
+          name: "Lattice-based schemes and their data",
           nodes: [
-            { id: "lwe_lattice", name: "LWE Lattices", nodes: [] },
-            { id: "ring_lwe", name: "Ring-LWE Lattices", nodes: [] },
+            related(exchangeDocs.frodo, "lwe_lattice", "LWE matrices", "Learning with Errors (LWE) uses linear relations with added errors. FrodoPKE represents many relations at once using matrices of integers modulo a common number."),
+            related(mathDocs.newhope, "ring_lwe", "Ring-LWE polynomials", "Ring-LWE expresses noisy relations using elements of a polynomial ring. The historical NewHope specification represents each polynomial as a sequence of coefficients."),
             related(mlkem, "kyber_lattice", "ML-KEM and Kyber", "FIPS 203 specifies ML-KEM, derived from Kyber. Use the standard’s parameter names for new implementations."),
             related(mldsa, "dilithium_lattice", "ML-DSA and Dilithium", "FIPS 204 specifies ML-DSA, derived from Dilithium. Check which specification an implementation follows."),
             related(algorithmDocs.pqc3, "saber_lattice", "Saber parameters", "Saber was a third-round candidate. Use its submission documents when identifying older parameter names.", "research"),
-            { id: "noise_linear_algebra", name: "Noise-Augmented Linear Algebra", nodes: [] },
+            related(mlkem, "noise_linear_algebra", "Error terms in matrix arithmetic", "In ML-KEM, a matrix times a secret vector gives a vector of polynomials. Adding a separately sampled error vector changes the coefficients. Here “error” is part of the specified calculation."),
           ],
         },
       ],
@@ -1533,8 +1535,8 @@ export const MathematicalStructures = {
       id: "code_based_structures",
       name: "Code-Based Structures",
       nodes: [
-        { id: "goppa_codes", name: "Goppa Codes (McEliece)", nodes: [] },
-        { id: "qc_mdpc", name: "QC-MDPC Codes", nodes: [] },
+        related(mathDocs.goppa, "goppa_codes", "Binary Goppa codes", "An error-correcting code defines valid strings of symbols. Classic McEliece uses a family of Goppa codes whose symbols are bits."),
+        related(mathDocs.bike, "qc_mdpc", "QC-MDPC codes", "QC stands for quasi-cyclic, a repeating shift structure. MDPC stands for moderate-density parity-check and describes how many positions each check involves. BIKE uses this code family."),
         related(proofDocs.amd, "algebraic_manipulation_detection", "Algebraic manipulation detection (AMD)", "An error-detecting code designed for a specified class of changes to encoded data. Its guarantee depends on the allowed changes."),
       ],
     },
@@ -1542,7 +1544,7 @@ export const MathematicalStructures = {
       id: "multivariate_structures",
       name: "Multivariate Systems",
       nodes: [
-        { id: "mq_systems", name: "Multivariate Quadratic Systems", nodes: [] },
+        related(mathDocs.mq, "mq_systems", "Multivariate quadratic systems", "Several equations share the same variables. Each polynomial has degree at most two, so terms such as xy and x² can appear alongside linear terms and constants."),
         related(algorithmDocs.pqc3, "rainbow_mq", "Rainbow parameters", "The submission record identifies the historical Rainbow parameter sets.", "legacy"),
         related(algorithmDocs.pqc3, "gemss", "GeMSS parameters", "The GeMSS submission documents its proposed parameter sets.", "research"),
       ],
@@ -1791,7 +1793,7 @@ export const GroupParametersTree = {
   id: "group_parameters",
   name: "Group Parameters and Families",
   description:
-    "Canonical parameter sets for finite-field and elliptic-curve groups referenced across the catalogue.",
+    "Named groups, parameter families and historical examples from protocol specifications and libraries.",
   nodes: [
     /*──────────────────────────── 1. FINITE-FIELD GROUPS ───────────────────────────*/
     {
@@ -1823,10 +1825,10 @@ export const GroupParametersTree = {
         },
         {
           id: "x9_dh_groups",
-          name: "ANSI X9.42 DH Groups",
+          name: "X9.42 DH parameter examples",
           nodes: [
-            { id: "x942_2048", name: "X9.42 2048-bit Prime", status: "legacy", nodes: [] },
-            { id: "x942_3072", name: "X9.42 3072-bit Prime", status: "legacy", nodes: [] }
+            related(algorithmDocs.ecdsa, "x942_2048", "X9.42 DH with a 2048-bit prime", "The size describes the prime p. A certificate can also specify a generator g and subgroup order q. The bit length alone cannot identify the group."),
+            related(algorithmDocs.ecdsa, "x942_3072", "X9.42 DH with a 3072-bit prime", "Two groups can use different primes of this size. Compare the actual domain parameters p, g and q when matching a certificate to a protocol.")
           ]
         }
       ]
@@ -1876,12 +1878,12 @@ export const GroupParametersTree = {
           id: "pairing_friendly_family",
           name: "Pairing-Friendly Curves",
           nodes: [
-            { id: "bls12381", name: "BLS12-381", nodes: [] },
-            { id: "bls12377", name: "BLS12-377", nodes: [] },
-            { id: "bw6_761", name: "BW6-761", nodes: [] },
-            { id: "bn254", name: "BN254", status: "legacy", nodes: [] },
-            { id: "mnt4", name: "MNT4", status: "legacy", nodes: [] },
-            { id: "mnt6", name: "MNT6", status: "legacy", nodes: [] }
+            shared.bls381,
+            related(mathDocs.bls377, "bls12377", "BLS12-377", "A Barreto–Lynn–Scott curve with embedding degree 12 over a 377-bit prime field. Its field differs from the one used by BLS12-381."),
+            related(mathDocs.bw, "bw6_761", "BW6-761", "The scalar field of this curve is the base field of BLS12-377. This connects the field for multipliers on one curve to the field for coordinates on the other."),
+            shared.bn254,
+            related(mathDocs.mnt4, "mnt4", "MNT4 family (MNT4-298)", "The 4 denotes the embedding degree. In the arkworks example, MNT4-298 uses a 298-bit base field that matches the scalar field of MNT6-298.", "legacy"),
+            related(mathDocs.mnt6, "mnt6", "MNT6 family (MNT6-298)", "The 6 denotes the embedding degree. In the arkworks example, MNT6-298 uses a 298-bit base field that matches the scalar field of MNT4-298.", "legacy")
           ]
         },
         {
@@ -1890,15 +1892,15 @@ export const GroupParametersTree = {
           nodes: [
             related(exchangeDocs.sike, "sike_p434", "SIKE P434", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
             related(exchangeDocs.sike, "sidh_p751", "SIDH P751", "This entry identifies historical material. The project warning applies across SIKE and SIDH parameter choices.", "broken"),
-            { id: "csidh_512", name: "CSIDH-512", status: "research", nodes: [] }
           ]
         },
         {
           id: "class_group_action_family",
           name: "Class-Group Action Sets",
           nodes: [
-            { id: "csidh_1024", name: "CSIDH-1024", status: "research", nodes: [] },
-            { id: "ctidh_512", name: "CTIDH-512", status: "research", nodes: [] }
+            related(mathDocs.csidh, "csidh_512", "CSIDH-512", "A research parameter set identified by the size of its prime. The original workshop presentation lists a 64-byte public key for this example.", "research"),
+            related(mathDocs.csidh, "csidh_1024", "CSIDH-1024", "The authors list this larger research example alongside CSIDH-512. Their table gives a 128-byte public key for this set.", "research"),
+            related(mathDocs.ctidh, "ctidh_512", "CTIDH-512", "CTIDH studies constant-time computation of the CSIDH group action. The 512 configuration uses the CSIDH-512 prime. The project also specifies private-key choices separately.", "research")
           ]
         }
       ]

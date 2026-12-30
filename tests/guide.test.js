@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 79);
+  assert.ok(glossary.length >= 85);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -336,7 +336,7 @@ test("completed maps cite and explain every leaf", () => {
   [
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
     maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric, maps.primitives,
-    maps.SecurityGoalsAndProperties,
+    maps.SecurityGoalsAndProperties, maps.GroupParametersTree, maps.MathematicalStructures,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -408,4 +408,30 @@ test("special soundness and special HVZK share a source and have distinct defini
   assert.ok(sound.source && sound.source === privacy.source);
   assert.notEqual(sound.description, privacy.description);
   assert.equal(searchTopics("special HVZK")[0].node, privacy);
+});
+
+test("curve entries share references and labels across both parameter maps", () => {
+  for (const id of ["bls12381", "bn254"]) {
+    const group = resolveTopic("#topic/GroupParametersTree/" + id).node;
+    const structure = resolveTopic("#topic/MathematicalStructures/" + id).node;
+    assert.equal(group.source, structure.source);
+    assert.equal(group.status, structure.status);
+  }
+  for (const id of ["csidh_512", "csidh_1024", "ctidh_512"]) {
+    const topic = resolveTopic("#topic/GroupParametersTree/" + id);
+    assert.equal(topic.ancestors.at(-1), "class_group_action_family");
+    assert.equal(topic.node.status, "research");
+  }
+});
+
+test("the field and group examples point to the matching specifications", () => {
+  for (const [path, reference] of [
+    ["MathematicalStructures/gf_2n", "FIPS 197"],
+    ["GroupParametersTree/modp2048", "RFC 8247"],
+    ["GroupParametersTree/ffdhe2048", "RFC 7919"],
+  ]) {
+    const href = "#topic/" + path;
+    assert.ok(app.includes('href="' + href + '"'));
+    assert.equal(resolveTopic(href).node.reference, reference);
+  }
 });
