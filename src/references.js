@@ -1,0 +1,116 @@
+// Dates belong to this review batch. Override reviewed on individual records
+// when rechecking them, without changing the date on unrelated documents.
+const initialReview = "2026-12-30";
+
+function publication(id, name, description, reference, source, stage, reviewed = initialReview) {
+  return { id, name, description, reference, source, stage, reviewed, nodes: [] };
+}
+
+function nist(id, name, description, reference, path) {
+  return publication(id, name, description, reference, "https://csrc.nist.gov/pubs/" + path + "/final", "Final");
+}
+
+function iso(id, name, description, edition, number) {
+  return publication(id, name, description, "ISO/IEC " + edition, "https://www.iso.org/standard/" + number + ".html", "Published");
+}
+
+function rfc(id, name, description, number, stage) {
+  return publication(id, name, description, "RFC " + number, "https://www.rfc-editor.org/info/rfc" + number, stage);
+}
+
+function draft(id, name, description, slug) {
+  return publication(id, name, description, slug, "https://datatracker.ietf.org/doc/" + slug + "/", "Internet-Draft");
+}
+
+export const aes = nist("aes", "AES", "Block cipher with a 128-bit block size. The 2023 editorial update preserves the algorithm.", "FIPS 197", "fips/197");
+export const mlkem = nist("mlkem", "ML-KEM", "NIST’s key encapsulation standard derived from Kyber.", "FIPS 203", "fips/203");
+export const mldsa = nist("mldsa", "ML-DSA", "NIST’s lattice-based signature standard derived from Dilithium.", "FIPS 204", "fips/204");
+export const slhdsa = nist("slhdsa", "SLH-DSA", "NIST’s stateless hash-based signature standard derived from SPHINCS+.", "FIPS 205", "fips/205");
+export const ascon = nist("ascon_aead128", "Ascon-AEAD128", "Lightweight authenticated encryption for constrained devices. Ascon-128a is an earlier version.", "SP 800-232", "sp/800/232");
+export const argon2 = rfc("argon2", "Argon2", "Memory-hard password hashing, including Argon2id.", 9106, "Informational");
+export const hkdf = rfc("hkdf", "HKDF", "Key derivation using HMAC in extract and expand steps.", 5869, "Informational");
+export const tls13 = rfc("tls13", "TLS 1.3", "The core handshake and record protocol for Transport Layer Security version 1.3.", 8446, "Proposed Standard");
+export const hybridTls = rfc("pq_tls", "Hybrid key agreement for TLS 1.3", "Combines an elliptic-curve exchange with ML-KEM in the TLS handshake.", 10024, "Proposed Standard");
+export const mlkemTls = draft("mlkem_tls", "Standalone ML-KEM for TLS 1.3", "Proposes ML-KEM groups without a traditional exchange. See RFC 10024 for hybrid groups.", "draft-ietf-tls-mlkem");
+export const mlkemIke = draft("pq_ikev2", "ML-KEM for IKEv2", "Proposes ML-KEM key exchange for Internet Key Exchange version 2.", "draft-ietf-ipsecme-ikev2-mlkem");
+
+export const StandardsByTopic = {
+  id: "standards",
+  name: "Standards & References",
+  nodes: [
+    {
+      id: "modules", name: "Cryptographic modules and policy",
+      nodes: [
+        nist("fips140_3", "Module security", "US federal security requirements for cryptographic modules.", "FIPS 140-3", "fips/140-3"),
+        iso("iso19790", "Module security requirements", "International requirements for cryptographic modules, 2025 edition.", "19790:2025", 82423),
+        publication("bsi_tr_03116", "Communications in German federal projects", "German-language guidance on cryptographic requirements for communications, including TLS.", "BSI TR-03116-4", "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR03116/BSI-TR-03116-4.pdf?__blob=publicationFile&v=", "Technical guideline"),
+      ],
+    },
+    {
+      id: "encryption", name: "Encryption and storage",
+      nodes: [
+        aes,
+        nist("nist800_38a", "Block cipher modes", "Confidentiality modes including CBC and CTR. This link points to the final edition.", "SP 800-38A", "sp/800/38/a"),
+        nist("nist800_38e", "XTS-AES", "Protects the confidentiality of data on storage devices. XTS does not authenticate the data or its source.", "SP 800-38E", "sp/800/38/e"),
+        iso("iso18033", "Encryption terminology", "General concepts and definitions for the encryption algorithms series.", "18033-1:2021", 76156),
+      ],
+    },
+    {
+      id: "public-key", name: "Public keys and signatures",
+      nodes: [
+        nist("nist800_56a", "Key establishment", "Pairwise schemes using finite fields and elliptic curves.", "SP 800-56A Rev. 3", "sp/800/56/a/r3"),
+        nist("nist800_56b", "RSA key establishment", "Pairwise key agreement and key transport using RSA.", "SP 800-56B Rev. 2", "sp/800/56/b/r2"),
+        iso("iso14888", "Digital signatures with appendix", "General framework for signatures where the verifier also receives the message.", "14888-1:2008", 44226),
+        iso("iso18033_2", "Asymmetric ciphers", "Public-key encryption schemes. The catalogue lists amendments to this edition.", "18033-2:2006", 37971),
+      ],
+    },
+    {
+      id: "authenticated", name: "Authenticated encryption",
+      nodes: [
+        nist("nist800_38d", "GCM and GMAC", "GCM provides authenticated encryption with associated data. GMAC provides authentication only.", "SP 800-38D", "sp/800/38/d"),
+        iso("iso19772", "Authenticated encryption mechanisms", "International specification covering mechanisms for confidentiality and authenticity.", "19772:2020", 81550),
+        ascon,
+      ],
+    },
+    {
+      id: "derivation", name: "Randomness and key derivation",
+      nodes: [
+        nist("nist800_90a", "Deterministic random bit generators", "DRBG mechanisms using cryptographic primitives.", "SP 800-90A Rev. 1", "sp/800/90/a/r1"),
+        nist("nist800_108", "Key derivation functions", "Deriving key material with pseudorandom functions, including HMAC, CMAC and KMAC.", "SP 800-108 Rev. 1", "sp/800/108/r1/upd1"),
+        nist("nist800_133", "Key generation", "Guidance on generating cryptographic keys.", "SP 800-133 Rev. 2", "sp/800/133/r2"),
+        hkdf,
+        argon2,
+      ],
+    },
+    {
+      id: "protocols", name: "Protocols and encoding",
+      nodes: [
+        tls13,
+        rfc("rfc5280", "X.509 certificates", "Internet profile for certificates and certificate revocation lists.", 5280, "Proposed Standard"),
+        rfc("rfc7515", "JSON Web Signature (JWS)", "Represents signed or MAC-protected content.", 7515, "Proposed Standard"),
+        rfc("rfc7516", "JSON Web Encryption (JWE)", "Represents encrypted content using JSON-based structures.", 7516, "Proposed Standard"),
+        rfc("rfc7517", "JSON Web Key (JWK)", "Represents cryptographic keys and key sets in JSON.", 7517, "Proposed Standard"),
+        rfc("rfc9180", "Hybrid Public Key Encryption (HPKE)", "Combines key encapsulation, key derivation and authenticated encryption. Hybrid here refers to public-key and symmetric techniques.", 9180, "Informational"),
+      ],
+    },
+    {
+      id: "post-quantum", name: "Post-quantum cryptography",
+      nodes: [
+        mlkem, mldsa, slhdsa, hybridTls, mlkemTls, mlkemIke,
+        publication("etsi_qsc", "Quantum-safe migration", "ETSI’s 2020 report on planning a transition to quantum-safe systems.", "ETSI TR 103 619 V1.1.1", "https://www.etsi.org/deliver/etsi_tr/103600_103699/103619/01.01.01_60/tr_103619v010101p.pdf", "Technical report"),
+      ],
+    },
+  ],
+};
+
+export function filterReferences(query) {
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  return StandardsByTopic.nodes.map(group => ({
+    ...group,
+    nodes: group.nodes.filter(item => {
+      const text = [group.name, item.name, item.reference, item.stage, item.description,
+        item.source.includes("csrc.nist.gov") ? "NIST" : ""].join(" ").toLowerCase();
+      return terms.every(term => (/^\d+$/.test(term) ? item.reference : text).includes(term));
+    }),
+  })).filter(group => group.nodes.length);
+}

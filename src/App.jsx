@@ -1,32 +1,38 @@
 import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronLeft, ChevronRight } from "lucide-react";
 import AutoTreeDOM from "./components/AutoTreeDOM";
+import Standards from "./components/Standards";
+import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
-function Sidebar({ maps }) {
+function Sidebar({ maps, onReferences }) {
   const [searchQuery, setSearchQuery] = useState("");
+
+  const referencesMatch = searchQuery.trim() && filterReferences(searchQuery).length > 0;
+  const showReferences = () => {
+    onReferences(referencesMatch ? searchQuery.trim() : "");
+    document.getElementById("standards")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleSearchKeyDown = (e) => {
     if (e.key === "Enter") {
       const query = searchQuery.trim().toLowerCase();
       if (!query) return;
 
-      // Remove old highlights
-      document.querySelectorAll("mark.search-highlight").forEach((mark) => {
-        const parent = mark.parentNode;
-        parent.replaceChild(document.createTextNode(mark.textContent), mark);
-        parent.normalize();
-      });
+      if (referencesMatch && filteredMaps.every(section => section.id === "standards")) {
+        showReferences();
+        return;
+      }
 
       // Search and highlight
       const walker = document.createTreeWalker(
-        document.body,
+        document.querySelector("main"),
         NodeFilter.SHOW_TEXT,
         {
           acceptNode: (node) =>
-            node.nodeValue.toLowerCase().includes(query)
+            !node.parentElement.closest("#standards, style, script") && node.nodeValue.toLowerCase().includes(query)
               ? NodeFilter.FILTER_ACCEPT
               : NodeFilter.FILTER_SKIP,
         }
@@ -35,19 +41,14 @@ function Sidebar({ maps }) {
       const match = walker.nextNode();
       if (match) {
         const index = match.nodeValue.toLowerCase().indexOf(query);
-        const originalText = match.nodeValue;
-
-        const span = document.createElement("span");
-span.innerHTML = `
-  ${originalText.slice(0, index)}
-  <mark class="search-highlight bg-yellow-300 ring-2 ring-accent rounded-sm px-1 transition-all duration-500">
-    ${originalText.slice(index, index + query.length)}
-  </mark>
-  ${originalText.slice(index + query.length)}
-`;
-
-        match.parentNode.replaceChild(span, match);
-        span.scrollIntoView({ behavior: "smooth", block: "center" });
+        // Select the match without replacing text nodes owned by React.
+        const range = document.createRange();
+        range.setStart(match, index);
+        range.setEnd(match, index + query.length);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        match.parentElement.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
   };
@@ -57,7 +58,7 @@ span.innerHTML = `
       const matchedChildren = section.children?.filter((child) =>
         child.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
-      const matchesSection = section.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesSection = (section.id === "standards" && referencesMatch) || section.name.toLowerCase().includes(searchQuery.toLowerCase());
       if (matchesSection || matchedChildren.length > 0) {
         return {
           ...section,
@@ -85,13 +86,13 @@ span.innerHTML = `
         {filteredMaps.map((m) => (
           <div key={m.id}>
             <button
-              onClick={() =>
+              onClick={m.id === "standards" ? showReferences : () =>
                 document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })
               }
               className="group w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-node-text dark:text-white"
             >
               <FolderTree size={18} className="shrink-0" />
-              <span>{m.name}</span>
+              <span>{m.id === "standards" && referencesMatch ? "Search references" : m.name}</span>
             </button>
 
             {m.children?.map((child) => (
@@ -117,6 +118,7 @@ span.innerHTML = `
 
 
 function App() {
+  const [referenceQuery, setReferenceQuery] = useState("");
   const [darkMode, setDarkMode] = useState(false);
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
 
@@ -199,6 +201,7 @@ const maps = [
       { id: "HardnessAssumptions", name: "Hardness Assumptions" },
     ],
   },
+  { id: "standards", name: "Standards & References", children: [] },
 ];
 
 
@@ -218,7 +221,7 @@ const maps = [
      {/* 🔸 Foreground content above background */}
     <div className="relative z-10 flex flex-1">
       {/* Sidebar */}
-      <Sidebar maps={maps} />
+      <Sidebar maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="flex-1 flex flex-col">
@@ -481,10 +484,9 @@ These enable the establishment of shared keys for symmetric encryption, direct a
   These schemes rely on mathematically linked key pairs: a public key, distributed openly, and a private key, kept secret. 
   While anyone can encrypt messages using the public key, only the holder of the private key can decrypt them.
   
-  In practice, most systems use asymmetric encryption not to encrypt large messages directly, but rather to securely trasnport or establish symmetric keys. 
- A key encapsulation mechanism (KEM) wraps a freshly generated symmetric key in an asymmetric envelope, allowing efficient and secure trasnport to another party.
- Similarly, key exchange algorithms allow for the establishment of a shared secret between two parties, even in the presence of an eavesdropper.
-
+  Many systems use public-key cryptography to establish a shared secret, then derive symmetric keys to protect messages.
+  In a key encapsulation mechanism (KEM), the sender uses the recipient’s public key to produce both a shared secret and a ciphertext.
+  The recipient uses the matching private key and the ciphertext to recover that secret. ML-KEM is specified in FIPS 203.
   </p>
 
   {/* Key Exchange */}
@@ -493,13 +495,10 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-  Key exchange algorithms allow two parties to establish a shared secret over an untrusted channel, without prior coordination or shared credentials. 
-  Unlike encryption and KEM schemes, where the sender uses the recipient’s public key, key exchange is a mutual negotiation, where both sides contribute ephemeral randomness to derive a common secret key.
- The classical foundation lies in the Diffie–Hellman family, which operates in cyclic groups derived from finite fields (FFDHE) or elliptic curves (ECDHE).
- These protocols offer forward secrecy when ephemeral keys are used: compromise of long-term keys does not retroactively expose past session data.
- 
- Beyond the hardness of underlying mathematical problems, key exchange algorithms must be resistant to man-in-the-middle attacks, support authentication, and ensure that both parties influence the final key. 
- These requirements are often met through integration with digital signatures, certificates, or pre-shared keys.
+  In an ephemeral Diffie–Hellman exchange, each party generates a fresh key pair, sends the public part and combines the other party’s public key with its own private key.
+  Both parties derive the same secret. They still need a way to authenticate the exchange.
+  TLS 1.3 can use certificates and signatures or a pre-shared key for authentication.
+  RFC 10024 also defines TLS 1.3 groups that combine elliptic-curve Diffie–Hellman with ML-KEM.
   </p>
 
   {/* Signatures */}
@@ -508,12 +507,9 @@ These enable the establishment of shared keys for symmetric encryption, direct a
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
   
-  Digital signatures provide verifiable cryptographic proofs of authenticity and integrity of messages.
-  They allow a sender to generate a unique tag derived from the message and their private key, which can be publicly verified using the corresponding public key. 
-  This guarantees that the message originated from the legitimate source and has not been altered in transit.
-Signatures operate asymmetrically—anyone can verify a signature using the public key, but only the holder of the private key can produce it.
-Signature schemes are embedded in the trust architecture of the internet: from software update mechanisms and certificate chains to digital contracts and legal authentication. 
-Classical techniques (e.g., RSA-PSS, ECDSA) remain dominant in many standards, while post-quantum alternatives,including lattice- and hash-based designs, are emerging as credible successors in the face of quantum threat models.
+  A digital signature lets a verifier check a message against a public key. A software update, for example, can carry a signature that a device checks before installation.
+  To identify the publisher, the device needs a trusted link between the publisher and the verification key.
+  Examples include RSA-PSS and ECDSA. In 2024, NIST also standardized ML-DSA (FIPS 204) and SLH-DSA (FIPS 205).
   </p>
 
   {/* Block Ciphers */}
@@ -779,8 +775,7 @@ Post-quantum candidates rely on problems like LWE, Ring-LWE, and code-based deco
 
 </section>
 
-
-  
+<Standards query={referenceQuery} onQuery={setReferenceQuery} />
   </div>
 
 </main>

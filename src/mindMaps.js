@@ -1,12 +1,4 @@
-// Reuse the same reference wherever a standard appears in the guide.
-function standard(id, name, description, reference, path) {
-  return { id, name, description, reference, source: "https://csrc.nist.gov/pubs/" + path + "/final", nodes: [] };
-}
-
-const mlkem = standard("mlkem", "ML-KEM", "NIST’s key encapsulation standard derived from Kyber.", "FIPS 203", "fips/203");
-const mldsa = standard("mldsa", "ML-DSA", "NIST’s lattice-based signature standard derived from Dilithium.", "FIPS 204", "fips/204");
-const slhdsa = standard("slhdsa", "SLH-DSA", "NIST’s stateless hash-based signature standard derived from SPHINCS+.", "FIPS 205", "fips/205");
-const ascon = standard("ascon_aead128", "Ascon-AEAD128", "The standardized lightweight authenticated encryption scheme. Ascon-128a is an earlier version.", "SP 800-232", "sp/800/232");
+import { aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 const tripleDes = {
   id: "3des",
@@ -31,7 +23,7 @@ export const primitives = {
           id: "block",
           name: "Block Ciphers",
           nodes: [
-            { id: "aes", name: "AES", nodes: [] },
+            aes,
             { id: "camellia", name: "Camellia", nodes: [] },
             { id: "twofish", name: "Twofish", nodes: [] },
             { id: "seed", name: "SEED", nodes: [] },
@@ -230,8 +222,8 @@ export const primitives = {
           nodes: [
             { id: "pbkdf2", name: "PBKDF2", nodes: [] },
             { id: "scrypt", name: "scrypt", nodes: [] },
-            { id: "hkdf", name: "HKDF", nodes: [] },
-            { id: "argon2", name: "Argon2", nodes: [] },
+            hkdf,
+            argon2,
             { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] }
           ]
         }
@@ -1058,7 +1050,7 @@ export const Protocols = {
           id: "tls",
           name: "TLS",
           nodes: [
-            { id: "tls13", name: "TLS 1.3", nodes: [] },
+            tls13,
             { id: "tls12", name: "TLS 1.2", nodes: [] },
             {
               id: "tls_legacy",
@@ -1144,15 +1136,15 @@ export const Protocols = {
       ],
     },
 
-    /* 6. Post-Quantum / Hybrid Drafts */
+    /* 6. Post-Quantum / Hybrid */
     {
       id: "post_quantum",
       name: "Post-Quantum / Hybrid",
       nodes: [
-        { id: "pq_tls",      name: "PQ TLS (hybrid)",   nodes: [] },
-        { id: "mlkem_tls",   name: "ML-KEM TLS draft",  nodes: [] },
+        hybridTls,
+        mlkemTls,
         { id: "pq_noise",    name: "PQ Noise variants", nodes: [] },
-        { id: "pq_ikev2",    name: "PQ IKEv2 drafts",   nodes: [] },
+        mlkemIke,
       ],
     },
 
@@ -2468,82 +2460,6 @@ export const SideChannelProtections = {
         { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
         { id: "bearssl", name: "BearSSL ", nodes: [] },
         { id: "fiat_crypto", name: "Fiat-Crypto", nodes: [] },
-      ],
-    },
-  ],
-};
-
-
-export const StandardsByTopic = {
-  id: "crypto_standards",
-  name: "Standards by Topic",
-  nodes: [
-    {
-      id: "crypto_modules",
-      name: "Cryptographic Modules",
-      nodes: [
-        { id: "fips140_3", name: "FIPS 140-3", nodes: [] },
-        { id: "iso19790", name: "ISO/IEC 19790", nodes: [] },
-        { id: "bsi_tr_03116", name: "BSI TR-03116", nodes: [] },
-      ],
-    },
-    {
-      id: "symmetric_crypto",
-      name: "Symmetric Encryption",
-      nodes: [
-        { id: "fips197", name: "FIPS 197 (AES)", nodes: [] },
-        { id: "nist800_38a", name: "NIST SP 800-38A (Block Cipher Modes)", nodes: [] },
-        { id: "iso18033", name: "ISO/IEC 18033", nodes: [] },
-      ],
-    },
-    {
-      id: "asymmetric_crypto",
-      name: "Asymmetric Crypto and KEMs",
-      nodes: [
-        { id: "nist800_56a", name: "NIST SP 800-56A (Finite Field and ECC Key Exchange)", nodes: [] },
-        { id: "nist800_56b", name: "NIST SP 800-56B (RSA Encryption)", nodes: [] },
-        { id: "iso14888", name: "ISO/IEC 14888 (Digital Signatures)", nodes: [] },
-        { id: "iso18033_2", name: "ISO/IEC 18033-2 (Asymmetric Ciphers)", nodes: [] },
-      ],
-    },
-    {
-      id: "aead_modes",
-      name: "AEAD and Authenticated Encryption",
-      nodes: [
-        { id: "nist800_38d", name: "NIST SP 800-38D (GCM)", nodes: [] },
-        { id: "nist800_38e", name: "NIST SP 800-38E (XTS)", nodes: [] },
-        { id: "iso19772", name: "ISO/IEC 19772", nodes: [] },
-      ],
-    },
-    {
-      id: "randomness_kdf",
-      name: "Randomness and Key Derivation",
-      nodes: [
-        { id: "nist800_90a", name: "NIST SP 800-90A (DRBGs)", nodes: [] },
-        { id: "nist800_108", name: "NIST SP 800-108 (KDFs in CTR/HMAC modes)", nodes: [] },
-        { id: "nist800_133", name: "NIST SP 800-133 (Key Generation)", nodes: [] },
-      ],
-    },
-    {
-      id: "protocols_encoding",
-      name: "Protocols and Encoding",
-      nodes: [
-        { id: "rfc5280", name: "RFC 5280 (X.509 Certificates)", nodes: [] },
-        { id: "rfc7515", name: "RFC 7515 (JWS)", nodes: [] },
-        { id: "rfc7516", name: "RFC 7516 (JWE)", nodes: [] },
-        { id: "rfc7517", name: "RFC 7517 (JWK)", nodes: [] },
-        { id: "rfc9180", name: "RFC 9180 (Hybrid Public Key Encryption)", nodes: [] },
-        { id: "rfc8446", name: "RFC 8446 (TLS 1.3)", nodes: [] },
-      ],
-    },
-    {
-      id: "post_quantum",
-      name: "Post-Quantum Cryptography",
-      nodes: [
-        mlkem,
-        mldsa,
-        slhdsa,
-        { id: "etsi_qsc", name: "ETSI Quantum-Safe Cryptography (QSC)", nodes: [] },
       ],
     },
   ],

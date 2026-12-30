@@ -1,3 +1,5 @@
+import { aes } from "../references.js";
+
 export default function AESCheatSheet() {
   return (
     <div>
@@ -8,7 +10,7 @@ export default function AESCheatSheet() {
         <li>Block size: 128 bits</li>
         <li>Widely used for symmetric encryption</li>
       </ul>
-      {/* Add more details as needed */}
+      <a className="mt-3 inline-block underline" href={aes.source} target="_blank" rel="noopener noreferrer">Read {aes.reference} at NIST</a>
     </div>
   );
 }

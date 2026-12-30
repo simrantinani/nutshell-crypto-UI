@@ -54,6 +54,7 @@ function TopicLabel({ node }) {
   const label = (
     <>
       {node.name}
+      {node.stage === "Internet-Draft" && <span className="ml-2 text-xs font-semibold">Draft</span>}
       {warning && <span className="ml-2 rounded bg-amber-100 px-1 text-xs font-semibold text-amber-950">{warning}</span>}
     </>
   );
@@ -63,7 +64,7 @@ function TopicLabel({ node }) {
     <details className={style + " max-w-xs"}>
       <summary className="cursor-pointer">{label}</summary>
       <p className="mt-2 whitespace-normal text-left text-sm">{node.description}</p>
-      {node.source && <a className="text-sm underline" href={node.source}>{node.reference}</a>}
+      {node.source && <a className="text-sm underline" href={node.source} target="_blank" rel="noopener noreferrer">{node.reference}</a>}
     </details>
   );
 }
