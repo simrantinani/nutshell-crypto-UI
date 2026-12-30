@@ -1,4 +1,4 @@
-import { proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -15,14 +15,54 @@ const mlkemParameters = ["512", "768", "1024"].map(size =>
   related(mlkem, "mlkem" + size, "ML-KEM-" + size, "One of the three parameter sets in FIPS 203. The number identifies a parameter set, not a key length in bits.")
 );
 
-const tripleDes = {
-  id: "3des",
-  name: "3DES",
-  status: "legacy",
-  description: "NIST disallows new protection with 3DES. For previously protected data it permits decryption, key unwrapping and MAC verification.",
-  reference: "NIST withdrawal notice",
-  source: "https://csrc.nist.gov/news/2023/nist-to-withdraw-sp-800-67-rev-2",
-  nodes: [],
+const tripleDes = related(algorithmDocs.td, "3des", "3DES", algorithmDocs.td.description, "legacy");
+
+// Shared leaves keep warnings, explanations and sources consistent across maps.
+// Alternate labels below preserve each map’s original URL.
+const shared = {
+  ecb: related(modeSpec.basic, "ecb", "ECB", "Electronic Codebook encrypts each block independently. Equal plaintext blocks under the same key give equal ciphertext blocks.", "legacy"),
+  cbc: related(modeSpec.basic, "cbc", "CBC", "Cipher Block Chaining uses an unpredictable initialization vector. CBC provides confidentiality alone.", "legacy"),
+  cfb: related(modeSpec.basic, "cfb", "CFB", "Cipher Feedback uses an unpredictable initialization vector and feeds ciphertext back into the next step. It provides no authentication.", "legacy"),
+  ofb: related(modeSpec.basic, "ofb", "OFB", "Output Feedback generates a keystream. The initialization vector must be unique for each use of the key. It provides no authentication.", "legacy"),
+  ctr: related(modeSpec.basic, "ctr", "CTR", "Counter mode encrypts a sequence of counter blocks to make a keystream. Every counter block must be unique under the key. Authentication is separate."),
+  ccm: related(algorithmDocs.ccm, "ccm", "CCM", "Counter with CBC-MAC protects a message and authenticates visible associated data. Use a unique nonce for each encryption under a key."),
+  ocb: related(algorithmDocs.ocb, "ocb", "OCB", "Offset Codebook combines encryption and authentication. RFC 7253 specifies the nonce, associated data and tag format."),
+  eax: related(algorithmDocs.eax, "eax", "EAX", "A block cipher mode that authenticates a message and its visible header. Use a unique nonce for each encryption under a key."),
+  cwc: related(algorithmDocs.cwc, "cwc", "CWC", "An earlier proposal combining counter mode with Carter–Wegman authentication.", "legacy"),
+  siv: related(algorithmDocs.siv, "siv", "SIV (Synthetic IV)", "AES-SIV can encrypt deterministically. With the same key and associated data, equal messages then give equal ciphertexts."),
+  hs1_siv: related(algorithmDocs.hs, "hs1_siv", "HS1-SIV", "A CAESAR competition submission that uses the HS1 hash in a synthetic IV construction.", "research"),
+  ascon128a: related(ascon, "ascon128a", "Ascon-128a", "An earlier submission name. For the standardized format, consult the Ascon-AEAD128 specification in SP 800-232.", "legacy"),
+  xoodyak: related(algorithmDocs.finalists, "xoodyak", "Xoodyak", "A finalist in NIST’s lightweight cryptography process. The published NIST standard specifies Ascon.", "research"),
+  drygascon: related(algorithmDocs.round2, "drygascon", "DryGASCON", "A second-round candidate in NIST’s lightweight cryptography process. Implementations need their own review.", "research"),
+  camellia: related(algorithmDocs.camellia, "camellia", "Camellia", "A block cipher with 128-bit blocks and 128-, 192- or 256-bit keys."),
+  seed: related(algorithmDocs.seed, "seed", "SEED", "A block cipher with a 128-bit key and 128-bit blocks."),
+  sm4: related(algorithmDocs.sm4, "sm4", "SM4", "A block cipher used with GCM or CCM in the TLS profile described by RFC 8998."),
+  aria: related(algorithmDocs.aria, "aria", "ARIA", "A block cipher with a 128-bit block size and three key lengths."),
+  twofish: related(algorithmDocs.aescontest, "twofish", "Twofish", "One of five AES finalists. NIST selected Rijndael for the Advanced Encryption Standard."),
+  serpent: related(algorithmDocs.aescontest, "serpent", "Serpent", "A block cipher that reached the final round of the AES competition."),
+  rc6: related(algorithmDocs.aescontest, "rc6", "RC6", "A historical AES finalist. It is distinct from RC5 and from the selected AES algorithm.", "legacy"),
+  des: related(algorithmDocs.des, "des", "DES", "NIST withdrew the Data Encryption Standard in 2005. Keep the name for interpreting older systems.", "legacy"),
+  blowfish: related(algorithmDocs.openlegacy, "blowfish", "Blowfish", "An older block cipher available through the OpenSSL legacy provider for compatibility.", "legacy"),
+  rc5: related(algorithmDocs.rc5, "rc5", "RC5", "A historical block cipher with variable parameters. RFC 2040 describes its formats and modes.", "legacy"),
+  salsa20: related(algorithmDocs.salsa, "salsa20", "Salsa20", "A stream cipher that encrypts a message with a keystream. It does not authenticate the result."),
+  rabbit: related(algorithmDocs.rabbit, "rabbit", "Rabbit", "A stream cipher specified with a 128-bit key and an optional initialization vector. Its output is a keystream."),
+  ecdsa: related(dss, "ecdsa", "ECDSA", "A digital signature algorithm using elliptic curves. A signature contains two integers, whose encoding depends on the surrounding format."),
+  dilithium: related(mldsa, "dilithium", "Dilithium", "The submission from which NIST derived ML-DSA. Check the version and encoding when reading older files.", "legacy"),
+  sphincs_plus: related(slhdsa, "sphincs_plus", "SPHINCS+", "The submission family behind SLH-DSA. FIPS 205 specifies the standardized parameter sets.", "legacy"),
+  falcon: related(algorithmDocs.pqc, "falcon", "Falcon", "NIST selected Falcon for standardization. Its project page lists FIPS 206 as in development.", "research"),
+  rainbow: related(algorithmDocs.pqc3, "rainbow", "Rainbow", "A historical signature submission in the third round of NIST’s post-quantum process.", "legacy"),
+  picnic: related(algorithmDocs.pqc3, "picnic", "Picnic", "A signature scheme listed as an alternate candidate in the third round of NIST’s post-quantum process.", "research"),
+  frodokem: related(algorithmDocs.pqc3, "frodokem", "FrodoKEM", "A key encapsulation mechanism listed among the third-round alternate candidates.", "research"),
+  ntruprime: related(algorithmDocs.pqc3, "ntruprime", "NTRU Prime", "A submission family listed separately from NTRU in NIST’s third round.", "research"),
+  newhope: related(algorithmDocs.pqc2, "newhope", "NewHope", "A historical second-round submission. Check the protocol and version when reading work that uses this name.", "research"),
+  dh: related(modeSpec.pairwise, "dh", "Diffie-Hellman (DH)", "Two parties combine their own private key with the peer’s public key to establish shared key material. The protocol must also address authentication."),
+  ecdh: related(modeSpec.pairwise, "ecdh", "Elliptic Curve Diffie-Hellman (ECDH)", "Key agreement using elliptic curves. Both parties must use compatible parameters and public key encodings."),
+  curve25519: related(x25519, "curve25519", "Curve25519", "The Montgomery curve used by the X25519 key agreement function. Ed25519 denotes a signature scheme."),
+  curve448: related(x25519, "curve448", "Curve448", "The Montgomery curve used by X448 for key agreement. Ed448 denotes a signature scheme."),
+  secp256k1: related(algorithmDocs.sec2, "secp256k1", "secp256k1", "A named curve in SEC 2. Its parameters differ from secp256r1 (NIST P-256). Check the identifier required by the protocol.", "caution"),
+  hc128: related(algorithmDocs.engines, "hc128", "HC-128", "A stream cipher with a 128-bit key. Bouncy Castle lists HC-128 and HC-256 as separate engines."),
+  hc256: related(algorithmDocs.engines, "hc256", "HC-256", "A stream cipher with a 256-bit key. Check that the selected library exposes the expected HC variant."),
+  mceliece: related(algorithmDocs.pqc3, "mceliece", "Classic McEliece", "A code-based key encapsulation candidate in NIST’s third round.", "research"),
 };
 
 export const primitives = {
@@ -39,22 +79,22 @@ export const primitives = {
           name: "Block Ciphers",
           nodes: [
             aes,
-            { id: "camellia", name: "Camellia", nodes: [] },
-            { id: "twofish", name: "Twofish", nodes: [] },
-            { id: "seed", name: "SEED", nodes: [] },
-            { id: "sm4", name: "SM4", nodes: [] },
-            { id: "aria", name: "ARIA", nodes: [] },
-            { id: "serpent", name: "Serpent", nodes: [] },
+            shared.camellia,
+            shared.twofish,
+            shared.seed,
+            shared.sm4,
+            shared.aria,
+            shared.serpent,
             { id: "kasumi", name: "KASUMI", nodes: [], status: "legacy" },
             {
               id: "block_legacy",
               name: "Legacy",
               nodes: [
                 tripleDes,
-                { id: "blowfish", name: "Blowfish", status: "legacy", nodes: [] },
-                { id: "rc5", name: "RC5", status: "legacy", nodes: [] },
-                { id: "rc6", name: "RC6", status: "legacy", nodes: [] },
-                { id: "des", name: "DES", status: "legacy", nodes: [] }
+                shared.blowfish,
+                shared.rc5,
+                shared.rc6,
+                shared.des
               ]
             }
           ]
@@ -64,10 +104,10 @@ export const primitives = {
           name: "Stream Ciphers",
           nodes: [
             chacha20,
-            { id: "salsa20", name: "Salsa20", nodes: [] },
-            { id: "hc128", name: "HC-128", nodes: [] },
-            { id: "hc256", name: "HC-256", nodes: [] },
-            { id: "rabbit", name: "Rabbit", nodes: [] },
+            shared.salsa20,
+            shared.hc128,
+            shared.hc256,
+            shared.rabbit,
             {
               id: "stream_legacy",
               name: "Legacy",
@@ -82,13 +122,13 @@ export const primitives = {
           name: "Message Authentication Codes",
           nodes: [
             hmac,
-            { id: "cmac", name: "CMAC", nodes: [] },
-            { id: "gmac", name: "GMAC", nodes: [] },
-            { id: "poly1305", name: "Poly1305", nodes: [] },
-            { id: "siphash", name: "SipHash", nodes: [] },
-            { id: "cbcmac", name: "CBC-MAC", nodes: [] },
-            { id: "xcbcmac", name: "XCBC-MAC", nodes: [] },
-            { id: "umac", name: "UMAC", nodes: [] },
+            related(algorithmDocs.cmac, "cmac", "CMAC", "A block cipher based message authentication code. Anyone who holds the shared key can compute and verify tags."),
+            related(gcm, "gmac", "GMAC", "The authentication-only application of GCM. It leaves the authenticated input visible."),
+            related(chacha, "poly1305", "Poly1305", "A one-time authenticator. ChaCha20-Poly1305 derives the one-time key for each message as part of the construction."),
+            related(algorithmDocs.sip, "siphash", "SipHash", "A keyed function for short inputs such as hash table keys. Its output format depends on the variant."),
+            related(algorithmDocs.cmac, "cbcmac", "CBC-MAC", "A block cipher authentication construction. Its input length rules matter. CMAC is a related standardized construction."),
+            related(algorithmDocs.xcbc, "xcbcmac", "XCBC-MAC", "A block cipher based MAC. RFC 3566 specifies the AES-XCBC-MAC-96 variant for IPsec."),
+            related(algorithmDocs.umac, "umac", "UMAC", "A message authentication code based on universal hashing. The sender and receiver share a key."),
             { id: "vmac", name: "VMAC", nodes: [] }
           ]
         }
@@ -102,20 +142,20 @@ export const primitives = {
           id: "sha_family",
           name: "SHA Family",
           nodes: [
-            { id: "sha1", name: "SHA-1", status: "legacy" },
-            { id: "sha224", name: "SHA-224" },
+            related(algorithmDocs.sha1, "sha1", "SHA-1", "NIST is transitioning away from SHA-1. Retain the identifier when reading older signatures and file formats.", "legacy"),
+            related(sha256, "sha224", "SHA-224", "A SHA-2 hash function that produces a 224-bit digest."),
             sha256,
-            { id: "sha384", name: "SHA-384" },
-            { id: "sha512", name: "SHA-512" },
-            { id: "sha3", name: "SHA-3 (Keccak)" }
+            related(sha256, "sha384", "SHA-384", "A SHA-2 hash function that produces a 384-bit digest."),
+            related(sha256, "sha512", "SHA-512", "A SHA-2 hash function that produces a 512-bit digest."),
+            related(algorithmDocs.sha3, "sha3", "SHA-3", "The Keccak-based family includes SHA3-224, SHA3-256, SHA3-384 and SHA3-512. The standard also defines SHAKE128 and SHAKE256.")
           ]
         },
         {
           id: "blake_family",
           name: "BLAKE Family",
           nodes: [
-            { id: "blake2", name: "BLAKE2" },
-            { id: "blake3", name: "BLAKE3" }
+            related(algorithmDocs.blake2, "blake2", "BLAKE2", "A hash family including BLAKE2b and BLAKE2s. A keyed mode provides message authentication."),
+            related(algorithmDocs.blake, "blake3", "BLAKE3", "A hash function with extendable output. It also provides separate modes for keyed hashing and key derivation.")
           ]
         },
         {
@@ -140,7 +180,7 @@ export const primitives = {
               id: "classic_asym_enc",
               name: "Classic",
               nodes: [
-                { id: "rsa", name: "RSA", nodes: [] },
+                related(rsaSchemes, "rsa", "RSA", "A family of public key schemes. PKCS #1 defines distinct encodings for encryption and signatures."),
                 { id: "rabin", name: "Rabin", nodes: [] },
                 { id: "elgamal_enc", name: "ElGamal", nodes: [] }
               ]
@@ -151,11 +191,11 @@ export const primitives = {
               nodes: [
                 mlkem,
                 related(mlkem, "kyber", "Kyber", legacyKyber, "legacy"),
-                { id: "frodokem", name: "FrodoKEM", nodes: [] },
-                { id: "ntru", name: "NTRU", nodes: [] },
+                shared.frodokem,
+                related(algorithmDocs.pqc3, "ntru", "NTRU", "The third-round NTRU submission specifies a key encapsulation mechanism.", "research"),
                 hqc,
-                { id: "ntruprime", name: "NTRU Prime", nodes: [] },
-                { id: "mceliece", name: "McEliece", nodes: [] }
+                shared.ntruprime,
+                shared.mceliece
               ]
             }
           ]
@@ -169,7 +209,7 @@ export const primitives = {
               name: "Classic",
               nodes: [
                 { ...rsaPss, id: "rsapss" },
-                { id: "ecdsa", name: "ECDSA", nodes: [] },
+                shared.ecdsa,
                 { ...ed25519, id: "eddsa", name: "EdDSA (Ed25519)" }
               ]
             },
@@ -178,12 +218,12 @@ export const primitives = {
               name: "Post-Quantum",
               nodes: [
                 mldsa,
-                { id: "dilithium", name: "Dilithium", nodes: [] },
-                { id: "falcon", name: "Falcon", nodes: [] },
+                shared.dilithium,
+                shared.falcon,
                 slhdsa,
-                { id: "sphincs", name: "SPHINCS+", nodes: [] },
-                { id: "rainbow", name: "Rainbow", status: "legacy", nodes: [] },
-                { id: "picnic", name: "Picnic", status: "research", nodes: [] }
+                { ...shared.sphincs_plus, id: "sphincs" },
+                shared.rainbow,
+                shared.picnic
               ]
             }
           ]
@@ -196,16 +236,16 @@ export const primitives = {
       id: "classic_kex",
       name: "Classic",
       nodes: [
-        { id: "dh", name: "Diffie-Hellman (DH)", nodes: [] },
-        { id: "ecdh", name: "Elliptic Curve Diffie-Hellman (ECDH)", nodes: [] },
+        shared.dh,
+        shared.ecdh,
       ]
     },
     {
       id: "postquantum_kex",
       name: "Post-Quantum",
       nodes: [
-        { id: "newhope", name: "NewHope", nodes: [] },
-        { id: "frodo", name: "Frodo KEX", nodes: [] },
+        shared.newhope,
+        { id: "frodo", name: "Frodo key exchange", status: "research", nodes: [] },
         { id: "csidh", name: "CSIDH", status: "research", nodes: [] },
       ]
     }
@@ -222,24 +262,24 @@ export const primitives = {
           id: "drbg",
           name: "DRBGs",
           nodes: [
-            { id: "ctr_drbg", name: "CTR_DRBG (AES)", nodes: [] },
-            { id: "hash_drbg", name: "Hash_DRBG (SHA-2)", nodes: [] },
-            { id: "hmac_drbg", name: "HMAC_DRBG", nodes: [] },
+            related(modeSpec.drbg, "ctr_drbg", "CTR_DRBG", "A deterministic random bit generator based on a block cipher in counter mode. It needs an appropriate entropy source."),
+            related(modeSpec.drbg, "hash_drbg", "Hash_DRBG", "A deterministic mechanism that uses a hash function and updates its internal state as it produces output."),
+            related(modeSpec.drbg, "hmac_drbg", "HMAC_DRBG", "A deterministic random bit generator built from HMAC. It also needs seeding and reseeding rules."),
             { id: "chacha20_drbg", name: "ChaCha20-DRBG", nodes: [] },
             { id: "fortuna", name: "Fortuna", nodes: [] },
             { id: "yarrow", name: "Yarrow", nodes: [] },
-            { id: "dual_ec_drbg", name: "Dual_EC_DRBG", status: "legacy", nodes: [] }
+            related(algorithmDocs.dual, "dual_ec_drbg", "Dual_EC_DRBG", "NIST removed this mechanism from SP 800-90A in 2015.", "legacy")
           ]
         },
         {
           id: "kdf",
           name: "KDFs",
           nodes: [
-            { id: "pbkdf2", name: "PBKDF2", nodes: [] },
-            { id: "scrypt", name: "scrypt", nodes: [] },
+            related(algorithmDocs.pkcs5, "pbkdf2", "PBKDF2", "Derives a key from a password using a salt, an iteration count and a pseudorandom function. Store the parameters with the protected data."),
+            related(algorithmDocs.scrypt, "scrypt", "scrypt", "A password-based key derivation function with configurable memory and computational costs."),
             hkdf,
             argon2,
-            { id: "blake3kdf", name: "BLAKE3 KDF", nodes: [] }
+            related(algorithmDocs.blake, "blake3kdf", "BLAKE3 key derivation", "The derive_key mode uses a context string to distinguish different purposes for the derived key material.")
           ]
         }
       ]
@@ -256,8 +296,8 @@ export const primitives = {
         { id: "pedersen", name: "Pedersen" },
         { id: "hash_commit", name: "Hash-based" },
         { id: "elgamal_commit", name: "ElGamal-style" },
-        { id: "rsa_commit", name: "RSA-based" },
-        { id: "kzg", name: "KZG Polynomial" },
+        { id: "rsa_commit", name: "RSA-based commitments" },
+        related(proofDocs.poly, "kzg", "Polynomial commitments (KZG)", "A commitment can support verification of claimed polynomial evaluations at chosen points."),
         { id: "fri", name: "FRI (STARK-style)" },
         { id: "bulletproofs", name: "Bulletproofs" }
       ]
@@ -269,15 +309,15 @@ export const primitives = {
       nodes: [
         { id: "zk_snarks", name: "zk-SNARKs" },
         { id: "zk_starks", name: "zk-STARKs" },
-        { id: "zk_sigma", name: "Sigma Protocols" },
-        { id: "zk_aoek", name: "Arguments of Knowledge" }
+        related(proofDocs.zk, "zk_sigma", "Sigma protocols", "An interactive pattern with an initial message, a challenge and a response."),
+        related(proofDocs.zk, "zk_aoek", "Arguments of knowledge", "A proof system where the definition of knowledge refers to the existence of an extractor.")
       ]
     },
     {
       id: "oblivious_transfer",
       name: "Oblivious Transfer",
       nodes: [
-        { id: "ot_1of2", name: "1-out-of-2 OT " },
+        { id: "ot_1of2", name: "1-out-of-2 OT" },
         { id: "ot_extension", name: "OT Extension" },
         { id: "ot_flexible", name: "Flexible OT" }
       ]
@@ -297,7 +337,7 @@ export const primitives = {
       name: "Verifiable Delay Functions (VDFs)",
       description: "Functions requiring time to evaluate but are quickly verifiable.",
       nodes: [
-        { id: "vdf_rsa", name: "RSA-based" },
+        { id: "vdf_rsa", name: "RSA-based delay functions" },
         { id: "vdf_isogeny", name: "Isogeny-based" }
       ]
     }
@@ -323,7 +363,7 @@ export const asymmetric = {
           nodes: [
             related(rsaSchemes, "oaep", "RSA-OAEP", "A public-key encryption scheme for short messages. RSA-PSS serves a different purpose, signing."),
             related(rsaSchemes, "pkcs1", "RSAES-PKCS#1 v1.5", "Retained for compatibility with existing applications.", "legacy"),
-            { id: "rsa_kem", name: "RSA-KEM", nodes: [] },
+            related(algorithmDocs.rsaKem, "rsa_kem", "RSA-KEM", "An encapsulation mechanism for transporting keying material. RFC 9690 describes its use in CMS."),
             related(rsaSchemes, "plain_rsa", "Textbook RSA", "A mathematical primitive without an encryption encoding. Do not use it to encrypt messages.", "caution"),
           ],
         },
@@ -370,17 +410,17 @@ export const asymmetric = {
               name: "LWE-based",
               nodes: [
                 { id: "lwepke", name: "LWE PKE", nodes: [] },
-                { id: "frodo", name: "FrodoKEM", nodes: [] },
-                { id: "newhope", name: "NewHope", nodes: [] },
+                { ...shared.frodokem, id: "frodo" },
+                shared.newhope,
               ],
             },
             {
               id: "svp_based",
               name: "NTRU and LWR families",
               nodes: [
-                { id: "ntru", name: "NTRUEncrypt", nodes: [] },
-                { id: "ntruprime", name: "NTRU Prime", nodes: [] },
-                { id: "saber", name: "Saber", nodes: [] },
+                { id: "ntru", name: "NTRUEncrypt", status: "research", nodes: [] },
+                shared.ntruprime,
+                related(algorithmDocs.pqc3, "saber", "Saber", "A key encapsulation submission from NIST’s third round.", "research"),
               ],
             },
           ],
@@ -390,8 +430,8 @@ export const asymmetric = {
           name: "Code-based",
           nodes: [
             hqc,
-            { id: "mceliece", name: "McEliece", nodes: [] },
-            { id: "bike", name: "BIKE", nodes: [] },
+            shared.mceliece,
+            related(algorithmDocs.pqc3, "bike", "BIKE", "A code-based key encapsulation submission in the NIST process.", "research"),
           ],
         },
         {
@@ -422,7 +462,7 @@ export const KeyExchange = {
       id: "ffdhe",
       name: "Finite Field DH",
       nodes: [
-        { id: "dh", name: "Diffie-Hellman (DH)", nodes: [] },
+        shared.dh,
         { id: "bd", name: "Burmester–Desmedt (BD)", nodes: [] },
         { id: "x942", name: "X9.42-DH", nodes: [] },
       ],
@@ -431,13 +471,13 @@ export const KeyExchange = {
       id: "ecdhe",
       name: "Elliptic Curve DH",
       nodes: [
-        { id: "ecdh", name: "Elliptic Curve Diffie-Hellman (ECDH)", nodes: [] },
-        { id: "ecdh_p256", name: "Elliptic Curve Diffie-Hellman (P-256)", nodes: [] },
+        shared.ecdh,
+        related(modeSpec.pairwise, "ecdh_p256", "ECDH with P-256", "Elliptic curve key agreement using the NIST P-256 group."),
         { id: "ecdh_koblitz", name: "ECDH-Koblitz", nodes: [] },
         x25519,
         { id: "x9_63", name: "X9.63-ECDH", nodes: [] },
         { id: "curve1174", name: "ECDH over Curve1174", nodes: [] },
-        { id: "brainpool", name: "ECDH-Brainpool", nodes: [] },
+        related(algorithmDocs.brainpool, "brainpool", "ECDH with Brainpool curves", "Brainpool names a family of curves. A protocol must specify the particular curve and how public keys are represented."),
         { id: "curve3617", name: "ECDH over Curve3617", nodes: [] },
         related(x25519, "x448", "X448", "A second Diffie–Hellman function defined by RFC 7748."),
         { id: "hmqv", name: "HMQV", nodes: [] },
@@ -460,8 +500,7 @@ export const KeyExchange = {
       id: "lattice",
       name: "Lattice-based",
       nodes: [
-        { id: "newhope", name: "NewHope", nodes: [] },
-        { id: "rlwe_dh", name: "RLWE-DH (NewHope)", nodes: [] },
+        shared.newhope,
       ],
     },
     {
@@ -492,9 +531,9 @@ export const signatures = {
       name: "RSA-based",
       nodes: [
         rsaPss,
-        { id: "rsa_pkcs1", name: "RSA-PKCS#1 v1.5", nodes: [] },
+        related(rsaSchemes, "rsa_pkcs1", "RSASSA-PKCS1-v1_5", "A signature scheme for compatibility with existing protocols. The similarly named RSAES scheme is for encryption.", "legacy"),
         { id: "rsa_fdh", name: "RSA-FDH", nodes: [] },
-        { id: "blind_rsa", name: "Blind RSA", nodes: [] },
+        related(algorithmDocs.blind, "blind_rsa", "Blind RSA signatures", "A client blinds an input before requesting a signature. The client can later obtain a signature verifiable under the signer’s public key."),
       ],
     },
     {
@@ -502,7 +541,7 @@ export const signatures = {
       name: "DSA and ECC-based",
       nodes: [
         related(dss, "dsa", "DSA", "Under FIPS 186-5, DSA is retained only to verify existing signatures.", "legacy"),
-        { id: "ecdsa", name: "ECDSA", nodes: [] },
+        shared.ecdsa,
         ed25519,
         related(ed25519, "ed448", "Ed448", "An EdDSA signature scheme specified alongside Ed25519."),
       ],
@@ -512,9 +551,9 @@ export const signatures = {
       name: "Lattice-based",
       nodes: [
         mldsa,
-        { id: "qtesla", name: "qTESLA", status: "research", nodes: [] },
-        { id: "dilithium", name: "Dilithium", nodes: [] },
-        { id: "falcon", name: "Falcon", nodes: [] },
+        related(algorithmDocs.pqc2, "qtesla", "qTESLA", "A historical second-round digital signature submission.", "research"),
+        shared.dilithium,
+        shared.falcon,
       ],
     },
     {
@@ -522,8 +561,8 @@ export const signatures = {
       name: "Hash-based",
       nodes: [
         slhdsa,
-        { id: "sphincs_plus", name: "SPHINCS+", nodes: [] },
-        { id: "sphincs_haraka", name: "SPHINCS+ (Haraka)", nodes: [] },
+        shared.sphincs_plus,
+        related(algorithmDocs.pqc3, "sphincs_haraka", "SPHINCS+ (Haraka)", "A submission-era variant. Check the standardized SLH-DSA parameter names in FIPS 205 for interoperability.", "legacy"),
         related(stateful, "xmss", "XMSS", "A stateful hash-based signature scheme. Its multi-tree variant is XMSSMT."),
         related(stateful, "xmssmt", "XMSSMT", "The multi-tree form of XMSS."),
         lms,
@@ -536,9 +575,9 @@ export const signatures = {
       id: "multivariate_based",
       name: "Multivariate signatures",
       nodes: [
-        { id: "rainbow", name: "Rainbow", status: "legacy", nodes: [] },
-        { id: "gemss", name: "GeMSS", status: "research", nodes: [] },
-        { id: "mqdss", name: "MQDSS", status: "research", nodes: [] },
+        shared.rainbow,
+        related(algorithmDocs.pqc3, "gemss", "GeMSS", "A multivariate signature submission listed among NIST’s third-round alternate candidates.", "research"),
+        related(algorithmDocs.pqc2, "mqdss", "MQDSS", "A historical signature submission in the second round of the NIST process.", "research"),
         { id: "hfev", name: "HFEv- family", status: "research", nodes: [] },
         { id: "quartz", name: "Quartz", status: "legacy", nodes: [] },
       ],
@@ -546,7 +585,7 @@ export const signatures = {
     {
       id: "other_sig",
       name: "MPC-in-the-head signatures",
-      nodes: [{ id: "picnic", name: "Picnic", status: "research", nodes: [] }],
+      nodes: [shared.picnic],
     },
   ],
 };
@@ -561,12 +600,12 @@ export const modes = {
       name: "Basic Confidentiality",
       description: "Classical block cipher modes without built-in authentication.",
       nodes: [
-        { id: "ecb", name: "ECB", description: "Electronic Codebook – deterministic, not semantically secure.", status: "legacy", nodes: [] },
-        { id: "cbc", name: "CBC", description: "Cipher Block Chaining – requires unpredictable IV; malleable.", status: "legacy", nodes: [] },
+        shared.ecb,
+        shared.cbc,
         { id: "pcbc", name: "PCBC", description: "Propagating CBC – obsolete variant of CBC with added error propagation.", status: "legacy", nodes: [] },
-        { id: "cfb", name: "CFB", description: "Cipher Feedback – turns block cipher into self-synchronizing stream cipher.", status: "legacy", nodes: [] },
-        { id: "ofb", name: "OFB", description: "Output Feedback – converts block cipher into synchronous stream cipher.", status: "legacy", nodes: [] },
-        { id: "ctr", name: "CTR", description: "Counter Mode – parallelizable stream-mode; requires unique nonce.", status: "recommended", nodes: [] }
+        shared.cfb,
+        shared.ofb,
+        shared.ctr
       ]
     },
 
@@ -576,12 +615,12 @@ export const modes = {
       name: "Authenticated Encryption (AEAD)",
       description: "Encryption modes that combine confidentiality and integrity.",
       nodes: [
-        { id: "gcm", name: "GCM", description: "Galois/Counter Mode – widely used AEAD mode; efficient, parallelizable.", status: "recommended", nodes: [] },
-        { id: "ccm", name: "CCM", description: "Counter with CBC-MAC – NIST AEAD mode for constrained devices.", status: "recommended", nodes: [] },
-        { id: "eax", name: "EAX", description: "EAX combines encryption and authentication. Use a unique nonce for each encryption under a key.", status: "recommended", nodes: [] },
-        { id: "cwc", name: "CWC", description: "Carter-Wegman + Counter Mode – AEAD similar to GCM but less common.", status: "legacy", nodes: [] },
-        { id: "ocb", name: "OCB", description: "Offset Codebook Mode – efficient AEAD, but patented.", status: "patented", nodes: [] },
-        { id: "aez", name: "AEZ", description: "Authenticated Encryption with Associated Data – flexible but complex.", status: "research", nodes: [] }
+        { ...gcm, id: "gcm", name: "GCM" },
+        shared.ccm,
+        shared.eax,
+        shared.cwc,
+        shared.ocb,
+        { id: "aez", name: "AEZ", description: "An experimental authenticated encryption construction from the CAESAR competition.", status: "research", nodes: [] }
       ]
     },
 
@@ -591,19 +630,19 @@ export const modes = {
       name: "SIV-based schemes",
       description: "Nonce misuse-resistant AEAD (SIV-style construction).",
       nodes: [
-        { id: "siv", name: "SIV", description: "Synthetic IV. Repeated inputs can reveal equality.", status: "recommended", nodes: [] },
-        { id: "gcm_siv", name: "GCM-SIV", description: "AES-GCM-SIV limits the impact of accidental nonce reuse. Repeated inputs can still reveal equality.", status: "recommended", nodes: [] },
-        { id: "hs1_siv", name: "HS1-SIV", description: "High-speed SIV AEAD using Poly1305 & universal hashing.", status: "research", nodes: [] }
+        shared.siv,
+        { ...gcmSiv, name: "GCM-SIV" },
+        shared.hs1_siv
       ]
     },
 
     /*──────────────────────────── 4. TWEAKABLE MODES ─────────────────────────────────────*/
     {
       id: "tweakable_encryption",
-      name: "Tweakable",
+      name: "Tweakable modes",
       description: "Modes designed to support tweaks – used in disk and format-preserving encryption.",
       nodes: [
-        { id: "xts", name: "XTS", description: "XEX-based Tweakable Block Cipher with ciphertext stealing – NIST-approved for disk encryption.", status: "recommended", nodes: [] },
+        related(modeSpec.xts, "xts", "XTS-AES", "A storage mode that protects the confidentiality of data units such as disk sectors. It provides no authentication."),
         { id: "lrw", name: "LRW", description: "Liskov-Rivest-Wagner tweakable mode – precursor to XTS.", status: "legacy", nodes: [] },
         { id: "xex", name: "XEX", description: "XOR-Encrypt-XOR core tweakable construction; theoretical basis for XTS.", status: "research", nodes: [] }
       ]
@@ -616,19 +655,19 @@ export const modes = {
       description: "Lightweight AEAD schemes built on sponge or permutation constructions.",
       nodes: [
         ascon,
-        { id: "ascon_128a", name: "Ascon-128a", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak AEAD", description: "Sponge-based AEAD with low memory footprint.", status: "recommended", nodes: [] },
-        { id: "drygascon", name: "DryGASCON", description: "Sponge AEAD with strong side-channel resistance.", status: "research", nodes: [] }
+        { ...shared.ascon128a, id: "ascon_128a" },
+        shared.xoodyak,
+        shared.drygascon
       ]
     },
 
-    /*──────────────────────────── 6. EXPERIMENTAL / PATENTED MODES ─────────────────────*/
+    /*──────────────────────────── 6. EXPERIMENTAL MODES ─────────────────────*/
     {
       id: "experimental_misc",
       name: "Experimental",
-      description: "Modes that are patented, experimental, or no longer recommended.",
+      description: "Additional constructions documented for research.",
       nodes: [
-        { id: "hbsh", name: "HBSH", description: "Hash-then-block cipher hybrid; experimental wide-block construction.", status: "research", nodes: [] }
+        { id: "hbsh", name: "HBSH", description: "An experimental wide-block construction combining hashing, a block cipher and a stream cipher.", status: "research", nodes: [] }
       ]
     }
   ]
@@ -646,55 +685,13 @@ export const PaddingSchemes = {
       name: "Block-Cipher Padding",
       description: "Schemes that extend plaintext to an integral block size.",
       nodes: [
-        {
-          id: "pkcs7",
-          name: "PKCS#7",
-          description: "Append N bytes, each with the value N. An aligned input receives a full block of padding.",
-          source: cms.source, reference: cms.reference,
-          spec: "RFC 5652 §6.3",
-          nodes: []
-        },
-        {
-          id: "pkcs5",
-          name: "PKCS#5",
-          description: "Historical 8-byte-block subset of PKCS#7.",
-          spec: "RFC 8018 §6.2",
-          nodes: []
-        },
-        {
-          id: "ansi_x923",
-          name: "ANSI X.923",
-          description: "Zero bytes + single length byte at the end.",
-          spec: "ANSI X9.23-1998 §6.3.3",
-          nodes: []
-        },
-        {
-          id: "iso10126",
-          name: "ISO/IEC 10126",
-          description: "Random bytes + final length byte (withdrawn).",
-          spec: "ISO/IEC 10126-2:1990",
-          nodes: []
-        },
-        {
-          id: "iso_7816_4",
-          name: "Bit Padding",
-          description: "0x80 byte followed by zeros.",
-          spec: "ISO/IEC 7816-4 §5.2.2",
-          nodes: []
-        },
-        {
-          id: "zero_padding",
-          name: "Zero Padding",
-          description: "Trailing zero bytes are ambiguous unless the original length is known.",
-          nodes: []
-        },
-        {
-          id: "tbc_padding",
-          name: "TBC",
-          description: "Pads with 0x00 or 0xFF depending on last plaintext bit.",
-          spec: "ISO/IEC 10116 §5.1",
-          nodes: []
-        }
+        related(cms, "pkcs7", "PKCS#7", "Append N bytes, each with the value N. An aligned input receives a full block of padding."),
+        related(algorithmDocs.pkcs5, "pkcs5", "PKCS#5", "In older DES-CBC-Pad formats, padding fills an eight-byte block. PKCS #5 also covers password-based key derivation and other encryption schemes."),
+        related(algorithmDocs.padding, "ansi_x923", "ANSI X9.23", "The last byte gives the padding length. Check the format for rules about the preceding padding bytes."),
+        related(algorithmDocs.padding, "iso10126", "ISO 10126 padding", "Older implementations use random padding bytes followed by a length byte.", "legacy"),
+        related(algorithmDocs.padding, "iso_7816_4", "ISO 7816-4 bit padding", "Append 0x80 followed by enough zero bytes to reach the next block boundary."),
+        related(algorithmDocs.padding, "zero_padding", "Zero Padding", "Trailing zero bytes are ambiguous unless the original length is known."),
+        related(algorithmDocs.padding, "tbc_padding", "TBC", "Pads with 0x00 or 0xFF depending on last plaintext bit.")
       ]
     },
 
@@ -704,31 +701,15 @@ export const PaddingSchemes = {
       name: "Public-Key Encryption Padding",
       description: "Message encodings used in RSA encryption schemes.",
       nodes: [
-        {
-          id: "pkcs1_v15_enc",
-          name: "PKCS#1 v1.5 (Encryption)",
-          description: "Fixed-format padding used in early TLS; vulnerable to Bleichenbacher oracle if not checked carefully.",
-          spec: "RFC 8017 §7.2",
-          nodes: []
-        },
+        related(rsaSchemes, "pkcs1_v15_enc", "PKCS #1 v1.5 encryption", "RSAES-PKCS1-v1_5 is an older encryption encoding retained for compatibility. RSA signatures have separate encoding rules.", "legacy"),
         {
           id: "oaep_family",
           name: "OAEP Family",
           description: "Optimal Asymmetric Encryption Padding variants.",
           spec: "RFC 8017 §7.1",
           nodes: [
-            {
-              id: "oaep_sha1",
-              name: "OAEP (SHA-1)",
-              description: "Original OAEP with SHA-1.",
-              nodes: []
-            },
-            {
-              id: "oaep_sha256",
-              name: "OAEP (SHA-256)",
-              description: "OAEP using SHA-256 + MGF1.",
-              nodes: []
-            }
+            related(rsaSchemes, "oaep_sha1", "OAEP (SHA-1)", "Older OAEP profiles may use SHA-1. Confirm the hash and mask generation parameters before exchanging data.", "legacy"),
+            related(rsaSchemes, "oaep_sha256", "OAEP (SHA-256)", "An OAEP profile using SHA-256. The sender and receiver must also agree on the mask generation function and label.")
           ]
         }
       ]
@@ -745,20 +726,8 @@ export const PaddingSchemes = {
           name: "EMSA Family",
           description: "Encoding methods for RSA signatures.",
           nodes: [
-            {
-              id: "emsa_pkcs1_v15",
-              name: "EMSA-PKCS1-v1_5",
-              description: "Digest-info ASN.1 wrapped in deterministic padding.",
-              spec: "RFC 8017 §9.2",
-              nodes: []
-            },
-            {
-              id: "emsa_pss",
-              name: "EMSA-PSS",
-              description: "Probabilistic Signature Scheme with salt & MGF1.",
-              spec: "RFC 8017 §9.1",
-              nodes: []
-            }
+            related(rsaSchemes, "emsa_pkcs1_v15", "EMSA-PKCS1-v1_5", "Digest-info ASN.1 wrapped in deterministic padding."),
+            related(rsaSchemes, "emsa_pss", "EMSA-PSS", "Probabilistic Signature Scheme with salt & MGF1.")
           ]
         },
         {
@@ -766,20 +735,8 @@ export const PaddingSchemes = {
           name: "ECDSA Encodings",
           description: "Output formats for elliptic curve digital signatures.",
           nodes: [
-            {
-              id: "ecdsa_der",
-              name: "ECDSA (DER)",
-              description: "A DER-encoded ASN.1 sequence containing two INTEGER values, r and s.",
-              spec: "RFC 5759",
-              nodes: []
-            },
-            {
-              id: "ecdsa_raw",
-              name: "ECDSA (IEEE-P1363 Raw)",
-              description: "Plain concatenation r‖s, fixed-width.",
-              spec: "IEEE P1363-2000 §5.2.3",
-              nodes: []
-            }
+            related(algorithmDocs.ecdsa, "ecdsa_der", "ECDSA (DER)", "A DER-encoded ASN.1 sequence containing two INTEGER values, r and s."),
+            related(algorithmDocs.jwa, "ecdsa_raw", "ECDSA (fixed-width r and s)", "JOSE encodes the two signature integers at a fixed width and concatenates them in the order r then s.")
           ]
         }
       ]
@@ -791,41 +748,11 @@ export const PaddingSchemes = {
       name: "MAC / Hash Padding",
       description: "Padding rules built into MAC modes and hash constructions.",
       nodes: [
-        {
-          id: "iso9797_method1",
-          name: "ISO 9797-1 Method 1",
-          description: "Append zero bits to reach a block boundary. An empty input gets one zero block.",
-          spec: "ISO/IEC 9797-1:2011 §6.3.2",
-          nodes: []
-        },
-        {
-          id: "iso9797_method2",
-          name: "ISO 9797-1 Method 2",
-          description: "Append one bit set to 1, then enough zero bits to reach a block boundary.",
-          spec: "ISO/IEC 9797-1:2011 §6.3.3",
-          nodes: []
-        },
-        {
-          id: "iso9797_method3",
-          name: "ISO 9797-1 Method 3",
-          description: "Prefix a block encoding the original bit length and zero-pad the data to a block boundary. Empty data gets one zero block after the length block.",
-          spec: "ISO/IEC 9797-1:2011 §6.3.4",
-          nodes: []
-        },
-        {
-          id: "merkle_damgard",
-          name: "Merkle–Damgård Padding",
-          description: "SHA-256 and SHA-512 append a 1 bit, zeros and the original bit length. The length field occupies 64 and 128 bits respectively.",
-          spec: "FIPS 180-4 §5.1",
-          nodes: []
-        },
-        {
-          id: "pad101",
-          name: "pad10*1 (Keccak)",
-          description: "Keccak multi-rate padding appends a 1 bit, zero or more 0 bits and a final 1 bit. Domain separation uses separate suffixes.",
-          spec: "FIPS 202 §5.1",
-          nodes: []
-        }
+        related(algorithmDocs.macPadding, "iso9797_method1", "ISO 9797-1 Method 1", "Append zero bits to reach a block boundary. An empty input gets one zero block."),
+        related(algorithmDocs.macPadding, "iso9797_method2", "ISO 9797-1 Method 2", "Append one bit set to 1, then enough zero bits to reach a block boundary."),
+        related(algorithmDocs.macPadding, "iso9797_method3", "ISO 9797-1 Method 3", "Include the original bit length in a separate leading block and use zero padding for the message."),
+        related(sha256, "merkle_damgard", "Merkle–Damgård Padding", "SHA-256 and SHA-512 append a 1 bit, zeros and the original bit length. The length field occupies 64 and 128 bits respectively."),
+        related(algorithmDocs.sha3, "pad101", "pad10*1 (Keccak)", "Keccak multi-rate padding appends a 1 bit, zero or more 0 bits and a final 1 bit. Domain separation uses separate suffixes.")
       ]
     }
   ]
@@ -840,64 +767,63 @@ export const BlockCiphers = {
       id: "aes",
       name: "AES-based",
       nodes: [
-        { id: "aes_gcm", name: "AES-GCM", nodes: [] },
+        { ...gcm, id: "aes_gcm", name: "AES-GCM" },
         { ...gcmSiv, id: "aes_gcm_siv" },
-        { id: "aes_ccm", name: "AES-CCM", nodes: [] },
-        { id: "aes_ctr", name: "AES-CTR", nodes: [] },
-        { id: "aes_cbc", name: "AES-CBC", nodes: [] },
-        { id: "aes_ecb", name: "AES-ECB", status: "legacy", nodes: [] },
-        { id: "aes_xts", name: "AES-XTS", nodes: [] },
-        { id: "aes_ocb", name: "AES-OCB", nodes: [] },
-        { id: "aes_cfb", name: "AES-CFB", nodes: [] },
-        { id: "aes_ofb", name: "AES-OFB", nodes: [] },
-        { id: "aes_siv", name: "AES-SIV", nodes: [] },
-        { id: "aes_eax", name: "AES-EAX", nodes: [] },
+        { ...shared.ccm, id: "aes_ccm", name: "AES-CCM" },
+        { ...shared.ctr, id: "aes_ctr", name: "AES-CTR" },
+        { ...shared.cbc, id: "aes_cbc", name: "AES-CBC" },
+        { ...shared.ecb, id: "aes_ecb", name: "AES-ECB" },
+        related(modeSpec.xts, "aes_xts", "XTS-AES", "Storage encryption for data units such as disk sectors. XTS-AES protects confidentiality alone."),
+        { ...shared.ocb, id: "aes_ocb", name: "AES-OCB" },
+        { ...shared.cfb, id: "aes_cfb", name: "AES-CFB" },
+        { ...shared.ofb, id: "aes_ofb", name: "AES-OFB" },
+        { ...shared.siv, id: "aes_siv", name: "AES-SIV" },
+        { ...shared.eax, id: "aes_eax", name: "AES-EAX" },
       ],
     },
     {
       id: "camellia",
       name: "Camellia-based",
       nodes: [
-        { id: "camellia_ctr", name: "Camellia-CTR", nodes: [] },
-        { id: "camellia_cbc", name: "Camellia-CBC", nodes: [] },
+        related(algorithmDocs.camelliaModes, "camellia_ctr", "Camellia-CTR", "Counter mode with Camellia. RFC 5529 describes its use in IPsec."),
+        related(algorithmDocs.camellia, "camellia_cbc", "Camellia-CBC", "Camellia in cipher block chaining mode. The enclosing protocol specifies authentication and padding.", "legacy"),
       ],
     },
     {
       id: "aria",
       name: "ARIA-based",
       nodes: [
-        { id: "aria_ccm", name: "ARIA-CCM", nodes: [] },
-        { id: "aria_gcm", name: "ARIA-GCM", nodes: [] },
-        { id: "aria_eax", name: "ARIA-EAX", nodes: [] },
+        related(algorithmDocs.ccm, "aria_ccm", "ARIA-CCM", "An example pairing of a 128-bit block cipher with CCM. Check the protocol specification before selecting a combination.", "research"),
+        related(algorithmDocs.ariaTls, "aria_gcm", "ARIA-GCM", "ARIA used with Galois/Counter Mode for authenticated encryption in the TLS suites described by RFC 6209."),
+        related(algorithmDocs.eax, "aria_eax", "ARIA-EAX", "An illustrative pairing of ARIA with the EAX mode. Protocol support depends on the specific profile.", "research"),
       ],
     },
     {
       id: "lightweight",
-      name: "Lightweight",
+      name: "Lightweight block ciphers",
       nodes: [
-        { id: "present_ctr", name: "PRESENT-CTR", nodes: [] },
-        { id: "gift_cbc", name: "GIFT-CBC", nodes: [] },
-        { id: "prince_eax", name: "PRINCE-EAX", nodes: [] },
-        { id: "simeck_ofb", name: "Simeck-OFB", nodes: [] },
-        { id: "skinny_siv", name: "SKINNY-SIV", nodes: [] },
-        { id: "lblock_ctr", name: "LBlock-CTR", nodes: [] },
+        { id: "present_ctr", name: "PRESENT", status: "research", nodes: [] },
+        { id: "gift_cbc", name: "GIFT", status: "research", nodes: [] },
+        { id: "prince_eax", name: "PRINCE", status: "research", nodes: [] },
+        { id: "simeck_ofb", name: "Simeck", status: "research", nodes: [] },
+        { id: "skinny_siv", name: "SKINNY", status: "research", nodes: [] },
+        { id: "lblock_ctr", name: "LBlock", status: "research", nodes: [] },
       ],
     },
     {
       id: "modern_others",
-      name: "Modern Others",
+      name: "Other block ciphers",
       nodes: [
-        { id: "sm4", name: "SM4", nodes: [] },
-        { id: "seed", name: "SEED", nodes: [] },
-        { id: "clefia", name: "CLEFIA", nodes: [] },
+        shared.sm4,
+        shared.seed,
+        related(algorithmDocs.clefia, "clefia", "CLEFIA", "A 128-bit block cipher supporting 128-, 192- and 256-bit keys."),
         { id: "lea", name: "LEA", nodes: [] },
-        { id: "kuznyechik", name: "Kuznyechik (GOST)", nodes: [] },
-        { id: "twofish", name: "Twofish", nodes: [] },
-        { id: "serpent", name: "Serpent", nodes: [] },
+        related(algorithmDocs.kuz, "kuznyechik", "Kuznyechik", "A block cipher with 128-bit blocks and a 256-bit key, described in RFC 7801."),
+        shared.twofish,
+        shared.serpent,
         { id: "threefish", name: "Threefish", nodes: [] },
-        { id: "rc6", name: "RC6", nodes: [] },
-        { id: "cast256", name: "CAST-256", nodes: [] },
-        { id: "mars", name: "MARS", nodes: [] },
+        related(algorithmDocs.cast, "cast256", "CAST-256", "A 128-bit block cipher in the CAST family. Its block format differs from CAST-128."),
+        related(algorithmDocs.aescontest, "mars", "MARS", "One of the five finalists considered during AES selection."),
         { id: "noekeon", name: "NOEKEON", nodes: [] },
         { id: "anubis", name: "Anubis", nodes: [] },
         { id: "khazad", name: "Khazad", nodes: [] },
@@ -907,15 +833,16 @@ export const BlockCiphers = {
       id: "legacy",
       name: "Legacy",
       nodes: [
-        { id: "des", name: "DES", status: "legacy", nodes: [] },
+        shared.des,
         tripleDes,
-        { id: "blowfish", name: "Blowfish", status: "legacy", nodes: [] },
-        { id: "idea", name: "IDEA", nodes: [] },
-        { id: "cast128", name: "CAST-128", nodes: [] },
-        { id: "rc5", name: "RC5", nodes: [] },
-        { id: "tea", name: "TEA", nodes: [] },
-        { id: "xtea", name: "XTEA", nodes: [] },
-        { id: "misty1", name: "MISTY1", nodes: [] },
+        shared.blowfish,
+        related(algorithmDocs.openlegacy, "idea", "IDEA", "A compatibility cipher available through the OpenSSL legacy provider.", "legacy"),
+        related(algorithmDocs.openlegacy, "cast128", "CAST-128", "Also called CAST5. OpenSSL includes this cipher in its legacy provider.", "legacy"),
+        shared.rc5,
+        shared.rc6,
+        { id: "tea", status: "legacy", name: "TEA", nodes: [] },
+        { id: "xtea", status: "legacy", name: "XTEA", nodes: [] },
+        related(algorithmDocs.misty, "misty1", "MISTY1", "An older cipher with a 64-bit block and a 128-bit key.", "legacy"),
         { id: "kasumi", name: "KASUMI", status: "legacy", nodes: [] },
       ],
     },
@@ -932,9 +859,9 @@ export const StreamCiphers = {
       name: "ChaCha and Salsa families",
       nodes: [
         chacha20,
-        { id: "xchacha20", name: "XChaCha20", nodes: [] },
-        { id: "chacha12",  name: "ChaCha12",  nodes: [] },
-        { id: "salsa20",   name: "Salsa20",   nodes: [] },
+        related(algorithmDocs.xcha, "xchacha20", "XChaCha20", "A stream cipher with an extended nonce. The XChaCha20-Poly1305 construction adds authentication."),
+        related(algorithmDocs.chacha12, "chacha12", "ChaCha12", "A member of the ChaCha family with twelve rounds. RFC 8439 specifies ChaCha20."),
+        shared.salsa20,
       ],
     },
 
@@ -943,8 +870,8 @@ export const StreamCiphers = {
       id: "hc_family",
       name: "HC Family",
       nodes: [
-        { id: "hc128", name: "HC-128", nodes: [] },
-        { id: "hc256", name: "HC-256", nodes: [] },
+        shared.hc128,
+        shared.hc256,
       ],
     },
 
@@ -953,7 +880,7 @@ export const StreamCiphers = {
       id: "estream_finalists",
       name: "Other stream ciphers",
       nodes: [
-        { id: "rabbit",    name: "Rabbit",     nodes: [] },
+        shared.rabbit,
         { id: "grain128a", name: "Grain-128a", nodes: [] },
         { id: "trivium",   name: "Trivium",    nodes: [] },
         { id: "mickey_v2", name: "MICKEY v2",  nodes: [] },
@@ -977,9 +904,9 @@ export const StreamCiphers = {
       id: "block_based_modes",
       name: "Stream modes of block ciphers",
       nodes: [
-        { id: "ctr_mode", name: "CTR Mode", nodes: [] },
-        { id: "ofb_mode", name: "OFB Mode", nodes: [] },
-        { id: "cfb_mode", name: "CFB Mode", nodes: [] },
+        { ...shared.ctr, id: "ctr_mode", name: "CTR Mode" },
+        { ...shared.ofb, id: "ofb_mode", name: "OFB Mode" },
+        { ...shared.cfb, id: "cfb_mode", name: "CFB Mode" },
       ],
     },
 
@@ -989,11 +916,11 @@ export const StreamCiphers = {
       name: "Legacy",
       nodes: [
         rc4,
-        { id: "a5_1",  name: "A5/1 (GSM)",     nodes: [] },
-        { id: "a5_2",  name: "A5/2 (GSM)", nodes: [] },
-        { id: "e0",    name: "E0 (Bluetooth)", nodes: [] },
-        { id: "fish",  name: "FISH",           nodes: [] },
-        { id: "helix", name: "Helix",          nodes: [] },
+        { id: "a5_1", status: "legacy",  name: "A5/1 (GSM)",     nodes: [] },
+        { id: "a5_2", status: "legacy",  name: "A5/2 (GSM)", nodes: [] },
+        { id: "e0", status: "legacy",    name: "E0 (Bluetooth)", nodes: [] },
+        { id: "fish", status: "legacy",  name: "FISH",           nodes: [] },
+        { id: "helix", status: "legacy", name: "Helix",          nodes: [] },
       ],
     },
   ],
@@ -1008,11 +935,11 @@ export const AEAD = {
       id: "block_based_aead",
       name: "Block Cipher-Based",
       nodes: [
-        { id: "gcm", name: "AES-GCM", nodes: [] },
-        { id: "ccm", name: "AES-CCM", nodes: [] },
-        { id: "ocb", name: "OCB Mode", nodes: [] },
-        { id: "eax", name: "EAX", nodes: [] },
-        { id: "cwc", name: "CWC", nodes: [] },
+        { ...gcm, id: "gcm", name: "AES-GCM" },
+        { ...shared.ccm, name: "AES-CCM" },
+        shared.ocb,
+        shared.eax,
+        shared.cwc,
       ],
     },
     {
@@ -1020,7 +947,7 @@ export const AEAD = {
       name: "Stream Cipher-Based",
       nodes: [
         chacha,
-        { id: "xchacha20_poly1305", name: "XChaCha20-Poly1305", nodes: [] },
+        related(algorithmDocs.xchacha, "xchacha20_poly1305", "XChaCha20-Poly1305", "An authenticated encryption construction with a 192-bit nonce. Its wire format differs from the 96-bit nonce construction in RFC 8439."),
       ],
     },
     {
@@ -1028,18 +955,18 @@ export const AEAD = {
       name: "Sponge / Permutation-based",
       nodes: [
         ascon,
-        { id: "ascon128a", name: "Ascon-128a", nodes: [] },
-        { id: "xoodyak", name: "Xoodyak", nodes: [] },
-        { id: "drygascon", name: "DryGASCON", nodes: [] },
-        { id: "elephant", name: "Elephant", nodes: [] },
+        shared.ascon128a,
+        shared.xoodyak,
+        shared.drygascon,
+        related(algorithmDocs.finalists, "elephant", "Elephant", "An authenticated encryption family that reached the final round of NIST’s lightweight competition.", "research"),
       ],
     },
     {
       id: "deterministic_aead",
       name: "SIV-based schemes",
       nodes: [
-        { id: "siv", name: "SIV (Synthetic IV)", nodes: [] },
-        { id: "hs1_siv", name: "HS1-SIV", nodes: [] },
+        shared.siv,
+        shared.hs1_siv,
         gcmSiv,
       ],
     },
@@ -1511,7 +1438,7 @@ export const MathematicalStructures = {
           id: "finite_fields",
           name: "Finite Fields",
           nodes: [
-            { id: "gf_p256", name: "GF(p) for NIST P-256", nodes: [] },
+            related(algorithmDocs.nistcurves, "gf_p256", "Prime field for NIST P-256", "The field specifies the arithmetic used for the coordinates of P-256. The curve has additional parameters."),
             related(x25519, "gf_q25519", "Prime field for Curve25519", "The field contains integers modulo the prime 2²⁵⁵ − 19. Curve25519 is a curve defined over that field."),
             { id: "gf_2n", name: "Binary Fields (GF(2^n))", nodes: [] },
             related(proofDocs.course, "modp_arithmetic", "Arithmetic modulo a prime", "In a prime field, arithmetic wraps around. Modulo 7, adding 5 and 4 gives 2. Every nonzero element has a multiplicative inverse."),
@@ -1531,9 +1458,9 @@ export const MathematicalStructures = {
           name: "Groups and pairings",
           nodes: [
             related(proofDocs.course, "z_star_n", "Units modulo n", "The residues that have multiplicative inverses form a group under multiplication modulo n."),
-            { id: "ffdhe2048", name: "FFDHE2048", nodes: [] },
-            { id: "ffdhe4096", name: "FFDHE4096", nodes: [] },
-            { id: "bn254", name: "BN254 Pairing Group", nodes: [] },
+            related(algorithmDocs.ffdhe, "ffdhe2048", "FFDHE2048", "A named finite-field group for TLS. The 2048 in the name gives the size of its prime modulus in bits."),
+            related(algorithmDocs.ffdhe, "ffdhe4096", "FFDHE4096", "A named finite-field group for TLS. The 4096 in the name gives the size of its prime modulus in bits."),
+            { id: "bn254", name: "BN254 Pairing Group", status: "legacy", nodes: [] },
             { id: "bls12_381_group", name: "BLS12-381 Pairing Group", nodes: [] },
             { id: "bilinear_pairings", name: "Bilinear Groups (Elliptic Curve Pairings)", nodes: [] },
           ],
@@ -1542,11 +1469,11 @@ export const MathematicalStructures = {
           id: "elliptic_curves",
           name: "Elliptic Curves over Finite Fields",
           nodes: [
-            { id: "secp256k1", name: "secp256k1", nodes: [] },
-            { id: "nistp256", name: "NIST P-256", nodes: [] },
-            { id: "curve25519", name: "Curve25519", nodes: [] },
+            shared.secp256k1,
+            related(algorithmDocs.nistcurves, "nistp256", "NIST P-256", "The NIST prime-field curve also known as secp256r1."),
+            shared.curve25519,
             related(ed25519, "ed25519", "Edwards25519 and Ed25519", "Edwards25519 is the curve used by the Ed25519 signature scheme."),
-            { id: "curve448", name: "Curve448", nodes: [] },
+            shared.curve448,
             { id: "bls12381", name: "BLS12-381", nodes: [] },
           ],
         },
@@ -1581,7 +1508,7 @@ export const MathematicalStructures = {
             { id: "ring_lwe", name: "Ring-LWE Lattices", nodes: [] },
             related(mlkem, "kyber_lattice", "ML-KEM and Kyber", "FIPS 203 specifies ML-KEM, derived from Kyber. Use the standard’s parameter names for new implementations."),
             related(mldsa, "dilithium_lattice", "ML-DSA and Dilithium", "FIPS 204 specifies ML-DSA, derived from Dilithium. Check which specification an implementation follows."),
-            { id: "saber_lattice", status: "research", name: "Saber Parameters", nodes: [] },
+            related(algorithmDocs.pqc3, "saber_lattice", "Saber parameters", "Saber was a third-round candidate. Use its submission documents when identifying older parameter names.", "research"),
             { id: "noise_linear_algebra", name: "Noise-Augmented Linear Algebra", nodes: [] },
           ],
         },
@@ -1601,8 +1528,8 @@ export const MathematicalStructures = {
       name: "Multivariate Systems",
       nodes: [
         { id: "mq_systems", name: "Multivariate Quadratic Systems", nodes: [] },
-        { id: "rainbow_mq", status: "legacy", name: "Rainbow Parameters", nodes: [] },
-        { id: "gemss", status: "research", name: "GeMSS Parameters", nodes: [] },
+        related(algorithmDocs.pqc3, "rainbow_mq", "Rainbow parameters", "The submission record identifies the historical Rainbow parameter sets.", "legacy"),
+        related(algorithmDocs.pqc3, "gemss", "GeMSS parameters", "The GeMSS submission documents its proposed parameter sets.", "research"),
       ],
     },
     {
@@ -1617,6 +1544,17 @@ export const MathematicalStructures = {
     },
   ],
 };
+// Security goals and formal models use the same definitions.
+const definitions = {
+  ind_cpa: related(proofDocs.relations, "ind_cpa", "IND-CPA", "Chosen-plaintext indistinguishability asks whether an efficient observer can distinguish encryptions of two equal-length messages it selected."),
+  euf_cma: related(proofDocs.course, "euf_cma", "EUF-CMA", "Existential unforgeability requires that producing a valid signature on a new message remains infeasible after signatures on selected messages are available."),
+  suf_cma: related(proofDocs.course, "suf_cma", "Strong unforgeability (SUF-CMA)", "The stronger definition also counts a new valid signature on a previously signed message. Repeating an identical pair is a separate replay issue."),
+  nm_cpa: related(proofDocs.relations, "nm_cpa", "NM-CPA", "Non-malleability concerns meaningful relations between the plaintexts of a challenge and a different ciphertext. This version assumes chosen-plaintext access."),
+  nm_cca: related(proofDocs.relations, "nm_cca", "NM-CCA", "Non-malleability with decryption queries. Check which phase permits those queries and which ciphertexts are excluded."),
+  ake_security: related(proofDocs.ck, "ake_security", "Authenticated key exchange (AKE)", "The parties want agreement on a secret session key and the intended peer. The definition specifies which sessions and identities receive those guarantees."),
+  zk_simulation: related(proofDocs.zk, "zk_simulation", "Simulation soundness", "An additional condition asks for soundness on fresh false claims even after exposure to simulated proofs. Zero knowledge alone does not include it."),
+};
+
 export const FormalSecurityModels = {
   id: "formal_security_models",
   name: "Formal Security Models",
@@ -1633,13 +1571,13 @@ export const FormalSecurityModels = {
     {
       id: "encryption", name: "Encryption and encapsulation",
       nodes: [
-        related(proofDocs.relations, "ind_cpa", "IND-CPA", "Chosen-plaintext indistinguishability asks whether an efficient observer can distinguish encryptions of two equal-length messages it selected."),
+        definitions.ind_cpa,
         related(proofDocs.relations, "ind_cca1", "IND-CCA1", "The model also permits decryption queries before the challenge ciphertext is issued."),
         related(proofDocs.relations, "ind_cca2", "IND-CCA2", "The model permits decryption queries before and after the challenge, excluding the challenge ciphertext itself."),
         related(proofDocs.kem, "ind_cpa_kem", "IND-CPA for a KEM", "Given an encapsulation, the shared secret should look like an independent uniform key. This version gives no decapsulation service."),
         related(proofDocs.kem, "ind_cca2_kem", "IND-CCA for a KEM", "The key must still look random when the model allows decapsulation queries on ciphertexts other than the challenge."),
-        related(proofDocs.relations, "nm_cpa", "NM-CPA", "Non-malleability concerns meaningful relations between the plaintexts of a challenge and a different ciphertext. This version assumes chosen-plaintext access."),
-        related(proofDocs.relations, "nm_cca", "NM-CCA", "Non-malleability with decryption queries. Check which phase permits those queries and which ciphertexts are excluded."),
+        definitions.nm_cpa,
+        definitions.nm_cca,
       ],
     },
     {
@@ -1651,8 +1589,8 @@ export const FormalSecurityModels = {
     {
       id: "signature_models", name: "Digital signatures",
       nodes: [
-        related(proofDocs.course, "euf_cma", "EUF-CMA", "Existential unforgeability requires that producing a valid signature on a new message remains infeasible after signatures on selected messages are available."),
-        related(proofDocs.course, "suf_cma", "Strong unforgeability (SUF-CMA)", "The stronger definition also counts a new valid signature on a previously signed message. Repeating an identical pair is a separate replay issue."),
+        definitions.euf_cma,
+        definitions.suf_cma,
       ],
     },
     {
@@ -1666,7 +1604,7 @@ export const FormalSecurityModels = {
     {
       id: "key_exchange", name: "Key exchange and channels",
       nodes: [
-        related(proofDocs.ck, "ake_security", "Authenticated key exchange (AKE)", "The parties want agreement on a secret session key and the intended peer. The definition specifies which sessions and identities receive those guarantees."),
+        definitions.ake_security,
         related(proofDocs.ck, "ck_model", "Canetti–Krawczyk (CK) model", "A session-based model for key exchange. The theorem specifies which disclosures are allowed while a tested session remains fresh."),
         related(proofDocs.acce, "acce_model", "Authenticated and confidential channel establishment (ACCE)", "A channel model considers handshake authentication together with protection of the records exchanged afterward."),
       ],
@@ -1687,7 +1625,7 @@ export const FormalSecurityModels = {
         related(proofDocs.zk, "zk_aok", "Argument of knowledge", "The definition calls for an extractor that can obtain a witness from a sufficiently successful prover under stated conditions."),
         related(proofDocs.zk, "zk_statistical", "Statistical zero knowledge", "The verifier’s real and simulated views are close in statistical distance, even for an observer with unlimited computation."),
         related(proofDocs.zk, "zk_computational", "Computational zero knowledge", "Efficient observers should be unable to distinguish the simulated view from a real one with more than negligible advantage."),
-        related(proofDocs.zk, "zk_simulation", "Simulation soundness", "An additional condition asks for soundness on fresh false claims even after exposure to simulated proofs. Zero knowledge alone does not include it."),
+        definitions.zk_simulation,
       ],
     },
     {
@@ -1834,14 +1772,6 @@ export const HardnessAssumptions = {
   ]
 };
 
-// Canonical parameter sets for algebraic groups used in cryptographic schemes.
-// Depth and metadata fields are now uniform with the rest of the catalogue.
-// Optional fields: bits = classical security level; status ∈ {"recommended","caution","legacy","research","broken"}
-
-// Canonical parameter sets for algebraic groups used in cryptographic schemes.
-// Depth and metadata fields are now uniform with the rest of the catalogue.
-// Optional fields: bits = classical security level; status ∈ {"recommended","caution","legacy","research","broken"}
-
 export const GroupParametersTree = {
   id: "group_parameters",
   name: "Group Parameters and Families",
@@ -1857,31 +1787,31 @@ export const GroupParametersTree = {
           id: "ffdhe_family",
           name: "FFDHE Groups",
           nodes: [
-            { id: "ffdhe2048", name: "FFDHE2048", bits: 112, status: "recommended", nodes: [] },
-            { id: "ffdhe3072", name: "FFDHE3072", bits: 128, status: "recommended", nodes: [] },
-            { id: "ffdhe4096", name: "FFDHE4096", bits: 152, status: "recommended", nodes: [] },
-            { id: "ffdhe6144", name: "FFDHE6144", bits: 176, status: "recommended", nodes: [] },
-            { id: "ffdhe8192", name: "FFDHE8192", bits: 192, status: "recommended", nodes: [] }
+            related(algorithmDocs.ffdhe, "ffdhe2048", "FFDHE2048", "A named finite-field group for TLS. The 2048 in the name gives the size of its prime modulus in bits."),
+            related(algorithmDocs.ffdhe, "ffdhe3072", "FFDHE3072", "A named finite-field group for TLS. The 3072 in the name gives the size of its prime modulus in bits."),
+            related(algorithmDocs.ffdhe, "ffdhe4096", "FFDHE4096", "A named finite-field group for TLS. The 4096 in the name gives the size of its prime modulus in bits."),
+            related(algorithmDocs.ffdhe, "ffdhe6144", "FFDHE6144", "A named finite-field group for TLS. The 6144 in the name gives the size of its prime modulus in bits."),
+            related(algorithmDocs.ffdhe, "ffdhe8192", "FFDHE8192", "A named finite-field group for TLS. The 8192 in the name gives the size of its prime modulus in bits.")
           ]
         },
         {
           id: "modp_oakley_groups",
-          name: "MODP Groups ",
+          name: "MODP Groups",
           nodes: [
-            { id: "modp1536", name: "MODP 1536 (Group 5)", bits: 96, status: "legacy", nodes: [] },
-            { id: "modp2048", name: "MODP 2048 (Group 14)", bits: 112, status: "legacy", nodes: [] },
-            { id: "modp3072", name: "MODP 3072 (Group 15)", bits: 128, status: "legacy", nodes: [] },
-            { id: "modp4096", name: "MODP 4096 (Group 16)", bits: 152, status: "legacy", nodes: [] },
-            { id: "modp6144", name: "MODP 6144 (Group 17)", bits: 176, status: "legacy", nodes: [] },
-            { id: "modp8192", name: "MODP 8192 (Group 18)", bits: 192, status: "legacy", nodes: [] }
+            related(algorithmDocs.ikeGroups, "modp1536", "MODP 1536 (Group 5)", "An older IKE group. RFC 8247 advises against its use in IKEv2.", "legacy"),
+            related(algorithmDocs.ikeGroups, "modp2048", "MODP 2048 (Group 14)", "Group 14 identifies a 2048-bit prime modulus in IKE. TLS uses a different set of group identifiers."),
+            related(algorithmDocs.modp, "modp3072", "MODP 3072 (Group 15)", "Group 15 identifies a 3072-bit prime modulus in IKE. TLS uses a different set of group identifiers."),
+            related(algorithmDocs.modp, "modp4096", "MODP 4096 (Group 16)", "Group 16 identifies a 4096-bit prime modulus in IKE. TLS uses a different set of group identifiers."),
+            related(algorithmDocs.modp, "modp6144", "MODP 6144 (Group 17)", "Group 17 identifies a 6144-bit prime modulus in IKE. TLS uses a different set of group identifiers."),
+            related(algorithmDocs.modp, "modp8192", "MODP 8192 (Group 18)", "Group 18 identifies a 8192-bit prime modulus in IKE. TLS uses a different set of group identifiers.")
           ]
         },
         {
           id: "x9_dh_groups",
           name: "ANSI X9.42 DH Groups",
           nodes: [
-            { id: "x942_2048", name: "X9.42 2048-bit Prime", bits: 112, status: "legacy", nodes: [] },
-            { id: "x942_3072", name: "X9.42 3072-bit Prime", bits: 128, status: "legacy", nodes: [] }
+            { id: "x942_2048", name: "X9.42 2048-bit Prime", status: "legacy", nodes: [] },
+            { id: "x942_3072", name: "X9.42 3072-bit Prime", status: "legacy", nodes: [] }
           ]
         }
       ]
@@ -1896,64 +1826,64 @@ export const GroupParametersTree = {
           id: "nist_family",
           name: "NIST Short-Weierstrass",
           nodes: [
-            { id: "secp256r1", name: "secp256r1 (P-256)", bits: 128, status: "recommended", nodes: [] },
-            { id: "secp384r1", name: "secp384r1 (P-384)", bits: 192, status: "recommended", nodes: [] },
-            { id: "secp521r1", name: "secp521r1 (P-521)", bits: 256, status: "recommended", nodes: [] }
+            related(algorithmDocs.nistcurves, "secp256r1", "secp256r1 (P-256)", "The name secp256r1 identifies the curve also called NIST P-256. It differs from secp256k1."),
+            related(algorithmDocs.nistcurves, "secp384r1", "secp384r1 (P-384)", "A NIST prime-field curve. The identifier selects a complete parameter set."),
+            related(algorithmDocs.nistcurves, "secp521r1", "secp521r1 (P-521)", "The NIST prime-field curve P-521. The number in the name refers to the field size.")
           ]
         },
         {
           id: "modern_safe_curves",
-          name: "Modern Safe Curves",
+          name: "Montgomery and Edwards curves",
           nodes: [
-            { id: "curve25519", name: "Curve25519", bits: 128, status: "recommended", nodes: [] },
-            { id: "ed25519_curve", name: "Ed25519", bits: 128, status: "recommended", nodes: [] },
-            { id: "curve448", name: "Curve448 (Goldilocks)", bits: 224, status: "recommended", nodes: [] },
-            { id: "ed448_curve", name: "Ed448", bits: 224, status: "recommended", nodes: [] }
+            shared.curve25519,
+            related(ed25519, "ed25519_curve", "Edwards25519", "The twisted Edwards curve used by the Ed25519 signature scheme."),
+            shared.curve448,
+            related(ed25519, "ed448_curve", "Edwards448", "The Edwards curve used by the Ed448 signature scheme. X448 serves a separate key agreement role.")
           ]
         },
         {
           id: "brainpool_family",
           name: "Brainpool Curves",
           nodes: [
-            { id: "brainpoolp256", name: "brainpoolP256r1", bits: 128, status: "recommended", nodes: [] },
-            { id: "brainpoolp384", name: "brainpoolP384r1", bits: 192, status: "recommended", nodes: [] },
-            { id: "brainpoolp512", name: "brainpoolP512r1", bits: 256, status: "recommended", nodes: [] }
+            related(algorithmDocs.brainpool, "brainpoolp256", "brainpoolp256r1", "A named Brainpool prime-field curve. Check whether the required protocol and implementation support this identifier."),
+            related(algorithmDocs.brainpool, "brainpoolp384", "brainpoolp384r1", "A named Brainpool prime-field curve. Check whether the required protocol and implementation support this identifier."),
+            related(algorithmDocs.brainpool, "brainpoolp512", "brainpoolp512r1", "A named Brainpool prime-field curve. Check whether the required protocol and implementation support this identifier.")
           ]
         },
         {
           id: "koblitz_family",
           name: "Koblitz Curves",
           nodes: [
-            { id: "secp256k1", name: "secp256k1", bits: 128, status: "caution", nodes: [] }
+            shared.secp256k1
           ]
         },
         {
           id: "pairing_friendly_family",
           name: "Pairing-Friendly Curves",
           nodes: [
-            { id: "bls12381", name: "BLS12-381", bits: 128, status: "recommended", nodes: [] },
-            { id: "bls12377", name: "BLS12-377", bits: 128, status: "recommended", nodes: [] },
-            { id: "bw6_761", name: "BW6-761", bits: 128, status: "recommended", nodes: [] },
-            { id: "bn254", name: "BN254", bits: 100, status: "legacy", nodes: [] },
-            { id: "mnt4", name: "MNT4", bits: 110, status: "legacy", nodes: [] },
-            { id: "mnt6", name: "MNT6", bits: 110, status: "legacy", nodes: [] }
+            { id: "bls12381", name: "BLS12-381", nodes: [] },
+            { id: "bls12377", name: "BLS12-377", nodes: [] },
+            { id: "bw6_761", name: "BW6-761", nodes: [] },
+            { id: "bn254", name: "BN254", status: "legacy", nodes: [] },
+            { id: "mnt4", name: "MNT4", status: "legacy", nodes: [] },
+            { id: "mnt6", name: "MNT6", status: "legacy", nodes: [] }
           ]
         },
         {
           id: "isogeny_family",
           name: "Supersingular Isogeny Curves",
           nodes: [
-            { id: "sike_p434", name: "SIKE P434", bits: 128, status: "broken", nodes: [] },
-            { id: "sidh_p751", name: "SIDH P751", bits: 192, status: "broken", nodes: [] },
-            { id: "csidh_512", name: "CSIDH-512", bits: 128, status: "research", nodes: [] }
+            { id: "sike_p434", name: "SIKE P434", status: "broken", nodes: [] },
+            { id: "sidh_p751", name: "SIDH P751", status: "broken", nodes: [] },
+            { id: "csidh_512", name: "CSIDH-512", status: "research", nodes: [] }
           ]
         },
         {
           id: "class_group_action_family",
           name: "Class-Group Action Sets",
           nodes: [
-            { id: "csidh_1024", name: "CSIDH-1024", bits: 192, status: "research", nodes: [] },
-            { id: "ctidh_512", name: "CTIDH-512", bits: 128, status: "research", nodes: [] }
+            { id: "csidh_1024", name: "CSIDH-1024", status: "research", nodes: [] },
+            { id: "ctidh_512", name: "CTIDH-512", status: "research", nodes: [] }
           ]
         }
       ]
@@ -2094,11 +2024,11 @@ export const SecurityGoalsAndProperties = {
           id: "confidentiality",
           name: "Confidentiality",
           nodes: [
-            { id: "ind_cpa", name: "IND-CPA", description: "Chosen-plaintext indistinguishability." },
-            { id: "ind_cca", name: "IND-CCA", description: "Indistinguishability under chosen-ciphertext attack. The adaptive variant is often called IND-CCA2." },
-            { id: "perfect_secrecy", name: "Perfect Secrecy", description: "Observing the ciphertext gives no additional information about the message." },
-            { id: "forward_secrecy", name: "Forward Secrecy", description: "Later exposure of long-term keys leaves earlier session content protected when ephemeral secrets have been erased." },
-            { id: "post_compromise_security", name: "Post-Compromise Security", description: "Future messages can regain protection after the exposure ends and fresh secret material enters the protocol." }
+            definitions.ind_cpa,
+            related(proofDocs.relations, "ind_cca", "IND-CCA", "Indistinguishability under chosen-ciphertext access. The definition specifies when decryption queries are allowed."),
+            related(proofDocs.joy, "perfect_secrecy", "Perfect secrecy", "Observing the ciphertext gives no additional information about the message."),
+            related(tls13, "forward_secrecy", "Forward secrecy", "Past sessions can stay protected after later exposure of long-term keys. Check which handshake mode is used and whether ephemeral secrets are erased."),
+            related(docs.mls, "post_compromise_security", "Post-compromise security", "Future messages can regain protection once the exposure ends and fresh secret material enters the protocol.")
           ]
         },
 
@@ -2107,14 +2037,14 @@ export const SecurityGoalsAndProperties = {
           id: "integrity",
           name: "Integrity",
           nodes: [
-            { id: "euf_cma",  name: "EUF-CMA",  description: "Existential unforgeability of MACs/signatures." },
-            { id: "suf_cma",  name: "SUF-CMA",  description: "Strong unforgeability." },
+            definitions.euf_cma,
+            definitions.suf_cma,
             /* hash-function trio */
             { id: "collision_resistance",       name: "Collision Resistance",       description: "It should be infeasible to find two distinct inputs with the same digest." },
             { id: "preimage_resistance",        name: "Pre-image Resistance",       description: "Given a digest, it should be infeasible to find an input that hashes to it." },
             { id: "second_preimage_resistance", name: "Second-Pre-image Resistance", description: "Given an input, it should be infeasible to find a different input with the same digest." },
             /* AEAD integrity */
-            { id: "int_ctxt", name: "INT-CTXT", description: "Ciphertext integrity of AEAD schemes." }
+            related(proofDocs.properties, "int_ctxt", "INT-CTXT", "Ciphertext integrity concerns the acceptance of fresh unauthorized ciphertexts. A separate freshness policy handles replay.")
           ]
         },
 
@@ -2123,9 +2053,9 @@ export const SecurityGoalsAndProperties = {
           id: "non_malleability",
           name: "Non-Malleability",
           nodes: [
-            { id: "nm_cpa",            name: "NM-CPA",            description: "Non-malleable under CPA." },
-            { id: "nm_cca",            name: "NM-CCA",            description: "Non-malleable under CCA." },
-            { id: "misuse_resistance", name: "Misuse Resistance", description: "Some schemes limit the damage of accidental nonce reuse. Their exact guarantees vary." }
+            definitions.nm_cpa,
+            definitions.nm_cca,
+            related(gcmSiv, "misuse_resistance", "Misuse resistance", "A scheme may preserve specific guarantees after an accidental mistake. Check exactly which conditions its specification covers.")
           ]
         }
       ]
@@ -2141,9 +2071,9 @@ export const SecurityGoalsAndProperties = {
           id: "authentication_and_key_agreement",
           name: "Authentication and Key Agreement",
           nodes: [
-            { id: "ake_security",        name: "AKE Security",        description: "CK/eCK/ACCE indistinguishability." },
-            { id: "mutual_authentication", name: "Mutual Authentication", description: "Two-party identity assurance." },
-            { id: "key_confirmation",      name: "Key Confirmation",      description: "Both parties know they share the same key." },
+            definitions.ake_security,
+            related(tls13, "mutual_authentication", "Mutual authentication", "Both endpoints authenticate their peer. For example, a TLS service can request a client certificate as well as presenting its own."),
+            related(modeSpec.pairwise, "key_confirmation", "Key confirmation", "One party obtains evidence that its peer computed the same keying material. A protocol may provide this in one direction or both."),
             { id: "kci_resistance",        name: "KCI Resistance",        description: "Key-compromise impersonation resistance." },
             { id: "identity_protection",   name: "Identity Protection",   description: "Hide identities during handshake." }
           ]
@@ -2173,7 +2103,7 @@ export const SecurityGoalsAndProperties = {
           id: "commitment_properties",
           name: "Commitment Properties",
           nodes: [
-            { id: "commitment_basic_properties", name: "Binding and Hiding", description: "Canonical commitment definition." },
+            related(proofDocs.course, "commitment_basic_properties", "Binding and hiding", "A commitment conceals a value until opening and limits the sender to a single value at opening."),
             { id: "non_malleable_commitment",     name: "Non-Malleable Commitment",  description: "Commitment resilient to related openings." },
             { id: "extractability",  name: "Extractability",  description: "Witness can be extracted." },
             { id: "equivocability",  name: "Equivocability",  description: "Simulator can open arbitrarily." }
@@ -2185,13 +2115,13 @@ export const SecurityGoalsAndProperties = {
           id: "zero_knowledge_properties",
           name: "Zero-Knowledge Proofs",
           nodes: [
-            { id: "completeness_and_soundness", name: "Completeness and Soundness", description: "Basic correctness for proofs." },
-            { id: "special_soundness",          name: "Special Soundness",        description: "Forking lemma property of Σ-protocols." },
-            { id: "zero_knowledge",             name: "Zero Knowledge",           description: "Verifier learns nothing beyond validity." },
-            { id: "hvzk",                       name: "Honest-Verifier ZK",       description: "ZK vs honest verifier only." },
+            related(proofDocs.zk, "completeness_and_soundness", "Completeness and soundness", "Completeness concerns acceptance of true statements by honest participants. Soundness bounds acceptance of false statements."),
+            { id: "special_soundness",          name: "Special soundness", description: "A condition relating accepting transcripts with a shared first message and distinct challenges to knowledge of a witness." },
+            related(proofDocs.zk, "zero_knowledge", "Zero knowledge", "A verifier’s view can be simulated from the allowed information without supplying the private witness."),
+            related(proofDocs.zk, "hvzk", "Honest-verifier zero knowledge", "The guarantee applies to a verifier that follows the protocol as specified."),
             { id: "special_hvzk",               name: "Special HVZK",             description: "Statistical variant for Σ-protocols." },
-            { id: "knowledge_extraction",       name: "Knowledge Extraction",     description: "Extractor outputs witness from prover." },
-            { id: "simulation_soundness",       name: "Simulation Soundness",     description: "Soundness despite simulated proofs." }
+            related(proofDocs.zk, "knowledge_extraction", "Knowledge extraction", "A proof of knowledge specifies a theoretical extractor for the witness under stated conditions."),
+            { ...definitions.zk_simulation, id: "simulation_soundness" }
           ]
         }
       ]
@@ -2209,7 +2139,7 @@ export const SecurityGoalsAndProperties = {
           nodes: [
             { id: "availability", name: "Availability", description: "Service reachable for honest users." },
             { id: "liveness",     name: "Liveness",     description: "Desired events eventually occur." },
-            { id: "robustness",   name: "Robustness",   description: "Correct output despite faults, active bugs or DoS pressure." }
+            related(trustDocs.threshold, "robustness", "Robustness", "Specify which faults a system can tolerate while still completing the operation correctly.")
           ]
         }
       ]
@@ -2234,9 +2164,9 @@ export const AdversarialCapabilities = {
           id: "time_computation",
           name: "Time",
           nodes: [
-            { id: "unbounded", name: "Unbounded", description: "Unlimited computation." },
+            { id: "unbounded", name: "Unbounded computation", description: "The model sets no computational time limit." },
             { id: "ppt",       name: "Probabilistic Polynomial-Time", description: "Standard bounded adversary." },
-            { id: "quantum",   name: "Quantum PPT", description: "Quantum computer within polynomial bound." }
+            { id: "quantum",   name: "Quantum PPT", description: "A model that permits quantum computation within a polynomial time bound." }
           ]
         },
         /* Memory / storage */
@@ -2246,7 +2176,7 @@ export const AdversarialCapabilities = {
           nodes: [
             { id: "streaming",          name: "Streaming" },
             { id: "poly_memory",        name: "Polynomial" },
-            { id: "unbounded_memory",   name: "Unbounded" }
+            { id: "unbounded_memory",   name: "Unbounded memory", description: "The model sets no limit on the amount of information retained." }
           ]
         },
         /* Parallelism */
@@ -2273,8 +2203,8 @@ export const AdversarialCapabilities = {
           nodes: [
             { id: "none",              name: "None" },
             { id: "known_plaintext",   name: "Known-Plaintext" },
-{ id: "chosen_plaintext",  name: "Chosen-Plaintext" },
-{ id: "chosen_ciphertext", name: "Chosen-Ciphertext" },
+            related(proofDocs.relations, "chosen_plaintext", "Chosen-plaintext access", "A model in which encryptions of selected messages are available."),
+            related(proofDocs.relations, "chosen_ciphertext", "Chosen-ciphertext access", "A model allowing decryption queries subject to the restrictions of the security definition."),
             { id: "state_recovery",    name: "Snapshot Access" }
           ]
         },
@@ -2294,7 +2224,7 @@ export const AdversarialCapabilities = {
           name: "Attacker Position",
           nodes: [
             { id: "external",  name: "External" },
-            { id: "insider",   name: "Insider" },
+            related(trustDocs.insider, "insider", "Insider", "An insider has legitimate access to some part of a system. Define exactly which permissions the model grants."),
             { id: "colocated", name: "Co-located" }
           ]
         },
@@ -2319,16 +2249,16 @@ export const AdversarialCapabilities = {
           id: "corruption",
           name: "Corruption Model",
           nodes: [
-            { id: "static_corruption",   name: "Static" },
-            { id: "adaptive_corruption", name: "Adaptive" }
+            related(trustDocs.mpc, "static_corruption", "Static corruption", "The set of compromised parties is fixed before the protocol begins."),
+            related(trustDocs.mpc, "adaptive_corruption", "Adaptive corruption", "The model permits the choice of compromised parties to change during a protocol.")
           ]
         },
         {
           id: "query_model",
           name: "Query Model",
           nodes: [
-            { id: "non_adaptive_queries", name: "Non-Adaptive Queries" },
-            { id: "adaptive_queries",     name: "Adaptive Queries" }
+            related(proofDocs.relations, "non_adaptive_queries", "Non-adaptive queries", "The model fixes the requests before their responses are available."),
+            related(proofDocs.relations, "adaptive_queries", "Adaptive queries", "Later requests can depend on responses to earlier ones.")
           ]
         },
         {
@@ -2348,9 +2278,9 @@ export const AdversarialCapabilities = {
       name: "Named Models",
       description: "Convenience nodes that package several of the above capabilities.",
       nodes: [
-        { id: "shannon",   name: "Shannon / OTP",     description: "Unbounded attacker, perfect secrecy key ≥ message." },
-        { id: "dolev_yao", name: "Dolev–Yao", description: "Full network control, zero cryptanalytic power." },
-        { id: "uc_model",  name: "Universally Composable", description: "Same PPT bounds, analysed in the UC framework." }
+        related(proofDocs.joy, "shannon", "Shannon secrecy and the one-time pad", "A one-time pad uses uniformly random, independent key material as long as the message and uses it once."),
+        { id: "dolev_yao", name: "Dolev–Yao", description: "A symbolic network model. The protocol specifies the operations permitted on abstract messages." },
+        related(proofDocs.uc, "uc_model", "Universal composability", "A framework for comparing a protocol to an ideal service in an environment that can also use other protocols.")
       ]
     }
   ]
@@ -2436,29 +2366,29 @@ export const KeyManagementEntropy = {
       id: "key_wrapping",
       name: "Key-Wrapping Algorithms",
       nodes: [
-        { id: "aes_kw", name: "AES-KW", nodes: [] },
-        { id: "aes_kwp", name: "AES-KWP", nodes: [] },
-        { id: "rsa_wrap", name: "RSA-Wrapping", nodes: [] },
+        related(wrapping, "aes_kw", "AES-KW", "A method for wrapping key material that meets the input length requirements of AES Key Wrap."),
+        related(wrapping, "aes_kwp", "AES-KWP", "AES Key Wrap with Padding supports key material whose length is not a multiple of eight bytes."),
+        related(modeSpec.transport, "rsa_wrap", "RSA key transport", "A sender protects key material for the recipient using an RSA public key. Check the exact transport scheme and its parameters."),
       ],
     },
     {
       id: "secret_storage",
       name: "Secure Key Storage",
       nodes: [
-        { id: "hsm", name: "Hardware Security Module (HSM)", nodes: [] },
-        { id: "tpm", name: "Trusted Platform Module (TPM)", nodes: [] },
-        { id: "secure_enclave", name: "Secure Enclaves (SGX, TEE)", nodes: [] },
-        { id: "os_keystore", name: "OS Key Stores (Keychain, DPAPI, Android Keystore)", nodes: [] },
+        related(trustDocs.hardware, "hsm", "Hardware security module (HSM)", "A hardware module can hold keys and perform operations within its boundary. A managed key service may use one internally."),
+        related(algorithmDocs.tpm, "tpm", "Trusted Platform Module (TPM)", "A platform component that can protect keys and associate their use with measured device state."),
+        related(algorithmDocs.enclave, "secure_enclave", "Apple Secure Enclave", "An isolated subsystem on supported Apple devices that performs protected operations and manages sensitive key material."),
+        related(trustDocs.device, "os_keystore", "Operating system keystores", "An application can refer to a key by an alias and ask the platform to use it. Android Keystore is one example. Hardware support varies."),
       ],
     },
     {
       id: "key_rotation",
       name: "Rotation and Revocation",
       nodes: [
-        { id: "automated_rotation", name: "Automated Rotation (DevOps / Cloud)", nodes: [] },
-        { id: "manual_rotation", name: "Manual / Scheduled Rotation", nodes: [] },
-        { id: "revocation_lists", name: "Certificate status (CRLs and OCSP)", nodes: [] },
-        { id: "key_expiry", name: "Key Expiry Policies", nodes: [] },
+        related(lifecycle, "automated_rotation", "Automated key rotation", "A scheduled process changes the key used for new operations. Existing records may still depend on older keys."),
+        related(lifecycle, "manual_rotation", "Manual key rotation", "An operator coordinates the new key, updates consumers and checks whether older protected records still need the old key."),
+        related(algorithmDocs.ocsp, "revocation_lists", "Certificate status (CRLs and OCSP)", "A certificate revocation list publishes revoked certificates. OCSP lets a client request status for particular certificates. Check how current the information is."),
+        related(lifecycle, "key_expiry", "Key expiry policies", "A cryptoperiod limits when a key may serve a particular purpose. A key retired from signing may still be needed for verification."),
       ],
     },
   ],
@@ -2474,9 +2404,9 @@ export const SideChannelProtections = {
       id: "timing_attacks",
       name: "Timing Attack Defenses",
       nodes: [
-        { id: "constant_time_ops", name: "Constant-Time Primitives", nodes: [] },
-        { id: "ct_memcmp", name: "Constant-time comparison (OpenSSL CRYPTO_memcmp)", nodes: [] },
-        { id: "avoid_branching", name: "Avoiding secret-dependent branches and memory access", nodes: [] },
+        related(algorithmDocs.bear, "constant_time_ops", "Constant-time primitives", "Implementations aim to keep execution behavior independent of secret values. The hardware, compiler and surrounding code matter."),
+        related(algorithmDocs.memcmp, "ct_memcmp", "Constant-time comparison (CRYPTO_memcmp)", "OpenSSL compares equal-length buffers in time that depends on their length. Zero means equal. A nonzero result gives no ordering."),
+        related(algorithmDocs.bear, "avoid_branching", "Secret-independent control flow", "Defensive implementations avoid branching and selecting memory addresses based on secret data."),
       ],
     },
     {
@@ -2497,11 +2427,11 @@ export const SideChannelProtections = {
     },
     {
       id: "hardened_libraries",
-      name: "Hardened Cryptographic Libraries",
+      name: "Implementation resources",
       nodes: [
-        { id: "libsodium", name: "libsodium / NaCl", nodes: [] },
-        { id: "bearssl", name: "BearSSL ", nodes: [] },
-        { id: "fiat_crypto", name: "Fiat-Crypto", nodes: [] },
+        toolDocs.libsodium,
+        related(algorithmDocs.bear, "bearssl", "BearSSL", "The project documents how it approaches constant-time implementation. Review the guarantees of the particular routine."),
+        { ...toolDocs.fiat, id: "fiat_crypto" },
       ],
     },
   ],

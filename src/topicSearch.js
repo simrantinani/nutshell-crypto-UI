@@ -26,6 +26,7 @@ for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 const links = new Map(topics.map(topic => [topic.href, topic]));
 // Keep bookmarks working after a topic changes maps or duplicates are merged.
 const redirects = new Map([
+  ["KeyExchange/rlwe_dh", "KeyExchange/newhope"],
   // Keep old links when a definition moves. Ambiguous labels open their broader topic.
   ["HardnessAssumptions/idealized_models", "ProofModelsAndTechniques/idealized_models"],
   ["HardnessAssumptions/random_oracle", "ProofModelsAndTechniques/random_oracle"],

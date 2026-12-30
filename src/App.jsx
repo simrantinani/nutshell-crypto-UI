@@ -449,7 +449,7 @@ Start with the data, the people who should have access and the events the system
   <AutoTreeDOM destination={destination} raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
 </div>
   <p className="mb-6">
-    Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. Bit counts from different families measure different things.
+    Parameters determine which version of an operation the participants use. For example, AES-128 and AES-256 have different key lengths but the same block size. In elliptic-curve protocols, a named group identifies the mathematical parameters that both parties use. A group number only has meaning within its protocol. For example, IKE group 14 and TLS ffdhe2048 use different identifiers and parameters.
   </p>
   </section>
 
@@ -506,7 +506,7 @@ Start with the data, the people who should have access and the events the system
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
     A security proof states which observations and interactions its model allows. A real implementation can reveal extra information through timing, memory access or power consumption.
-    For instance, OpenSSL’s <a className="underline" href="https://docs.openssl.org/master/man3/CRYPTO_memcmp/">CRYPTO_memcmp</a> compares equal-length buffers in time independent of their contents. The running time can still depend on the length. This guarantee covers the comparison itself. The surrounding code needs its own review.
+    For instance, OpenSSL’s <a className="underline" href="https://docs.openssl.org/3.6/man3/CRYPTO_memcmp/">CRYPTO_memcmp</a> compares equal-length buffers in time independent of their contents. The running time can still depend on the length. This guarantee covers the comparison itself. The surrounding code needs its own review.
   </p>
 
 
@@ -575,7 +575,7 @@ Start with the data, the people who should have access and the events the system
     A <strong>block cipher</strong> transforms a fixed-size block under a secret key. AES always uses 16-byte blocks, whether its key is 128, 192 or 256 bits. A mode specifies how the cipher is used across a message.
   </p>
   <p className="mb-6">
-    Read the second part of an algorithm name carefully. AES-CTR encrypts a byte stream, AES-GCM also authenticates the message and associated data, and XTS-AES is designed for storage confidentiality. The choice of mode changes the guarantees.
+    Read the second part of an algorithm name carefully. AES-CTR encrypts a byte stream, AES-GCM also authenticates the message and associated data, and XTS-AES is designed for storage confidentiality. The choice of mode changes the guarantees. The lightweight branch lists ciphers by name. Check the protocol before pairing a cipher with a mode.
   </p>
     {/* Stream Ciphers */}
 <div id="StreamCiphers">

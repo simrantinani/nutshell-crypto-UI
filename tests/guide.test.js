@@ -286,3 +286,55 @@ test("each route has stable step IDs, complete lessons and catalogue sources", (
     }
   }
 });
+
+test("every map citation uses a matching catalogue entry and review date", () => {
+  const catalogue = new Map(StandardsByTopic.nodes.flatMap(group => group.nodes).map(item => [item.source, item]));
+  function visit(node) {
+    if (node.source) {
+      const record = catalogue.get(node.source);
+      assert.ok(record, node.name);
+      assert.equal(node.reference, record.reference, node.name);
+      assert.equal(node.reviewed, record.reviewed, node.name);
+    }
+    if (node.status) assert.ok(["legacy", "broken", "research", "caution"].includes(node.status), node.name);
+    assert.equal(node.name.trim(), node.name);
+    node.nodes?.forEach(visit);
+  }
+  Object.values(maps).forEach(visit);
+});
+
+test("shared mode labels retain the same source and warning across chapters", () => {
+  const groups = [
+    ["modes/ccm", "AEAD/ccm", "BlockCiphers/aes_ccm"],
+    ["modes/ocb", "AEAD/ocb", "BlockCiphers/aes_ocb"],
+    ["modes/siv", "AEAD/siv", "BlockCiphers/aes_siv"],
+    ["modes/ctr", "StreamCiphers/ctr_mode", "BlockCiphers/aes_ctr"],
+    ["modes/cbc", "BlockCiphers/aes_cbc"],
+    ["modes/ascon_128a", "AEAD/ascon128a"],
+    ...["xoodyak", "drygascon", "cwc", "hs1_siv", "eax"].map(id => ["modes/" + id, "AEAD/" + id]),
+    ...["3des", "rc5", "rc6", "des"].map(id => ["primitives/" + id, "BlockCiphers/" + id]),
+  ];
+  for (const paths of groups) {
+    const [first, ...others] = paths.map(path => resolveTopic("#topic/" + path).node);
+    assert.ok(first.source && first.description, first.id);
+    for (const item of others) {
+      assert.equal(item.source, first.source, item.id);
+      assert.equal(item.status, first.status, item.id);
+    }
+  }
+  assert.equal(resolveTopic("#topic/KeyExchange/rlwe_dh").href, "#topic/KeyExchange/newhope");
+  assert.equal(resolveTopic("#topic/EncodingFormats/pkcs1").node.status, undefined);
+  assert.equal(resolveTopic("#topic/asymmetric/pkcs1").node.status, "legacy");
+  assert.equal(resolveTopic("#topic/PaddingSchemes/pkcs1_v15_enc").node.status, "legacy");
+});
+
+test("AEAD, padding and key management have source-backed explanations throughout", () => {
+  function check(node) {
+    if (node.nodes?.length) return node.nodes.forEach(check);
+    assert.ok(node.description?.trim() && node.reference && node.source, node.id);
+  }
+  [maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy].forEach(check);
+  assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
+  assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
+  assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.status, undefined);
+});
