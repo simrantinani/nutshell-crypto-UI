@@ -1,4 +1,4 @@
-import { mathDocs, primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { modelDocs, mathDocs, primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -2168,7 +2168,7 @@ export const AdversarialCapabilities = {
   id: "adversarial_capabilities",
   name: "Adversarial Capabilities and Threat Models",
   description:
-    "Orthogonal classification of attacker models used in cryptographic proofs. Dimensions: resource bounds, interaction modes, adaptivity, and bundled formal-model families.",
+    "A threat model describes what someone can observe or change, when they can make choices and what resources they have.",
 
   nodes: [
     /*───────────────── 1. RESOURCES ─────────────────*/
@@ -2181,9 +2181,9 @@ export const AdversarialCapabilities = {
           id: "time_computation",
           name: "Time",
           nodes: [
-            { id: "unbounded", name: "Unbounded computation", description: "The model sets no computational time limit." },
-            { id: "ppt",       name: "Probabilistic Polynomial-Time", description: "Standard bounded adversary." },
-            { id: "quantum",   name: "Quantum PPT", description: "A model that permits quantum computation within a polynomial time bound." }
+            related(modelDocs.time, "unbounded", "Unbounded computation", "The definition sets no limit on computation time. It still specifies what information the observer receives. Perfect secrecy is an example of a guarantee framed this way."),
+            related(modelDocs.time, "ppt", "Probabilistic polynomial time (PPT)", "The model allows random choices and bounds running time by a polynomial in the security parameter. This describes how the budget grows as the parameter increases."),
+            related(modelDocs.quantum, "quantum", "Quantum polynomial time (QPT)", "This model permits quantum computation within a polynomial time budget. The protocol description must separately specify which inputs and outputs are classical.")
           ]
         },
         /* Memory / storage */
@@ -2191,9 +2191,9 @@ export const AdversarialCapabilities = {
           id: "memory_storage",
           name: "Storage",
           nodes: [
-            { id: "streaming",          name: "Streaming" },
-            { id: "poly_memory",        name: "Polynomial" },
-            { id: "unbounded_memory",   name: "Unbounded memory", description: "The model sets no limit on the amount of information retained." }
+            related(modelDocs.streaming, "streaming", "Streaming access", "Data arrives in sequence. A streaming model states how many passes are allowed and how much working memory is available. A counter can track the number of tickets seen without storing every ticket."),
+            related(modelDocs.space, "poly_memory", "Polynomial space", "The memory budget grows at most polynomially with the input length. A program can reuse the same workspace for many steps, so this alone gives no polynomial time guarantee."),
+            related(modelDocs.space, "unbounded_memory", "Unbounded memory", "The model places no separate cap on stored information. Time and access limits can still restrict how much information is available to store.")
           ]
         },
         /* Parallelism */
@@ -2201,8 +2201,8 @@ export const AdversarialCapabilities = {
           id: "parallelism",
           name: "Parallelism",
           nodes: [
-            { id: "sequential",         name: "Sequential" },
-            { id: "massively_parallel", name: "Parallel" }
+            related(modelDocs.work, "sequential", "Sequential computation", "A single sequence of operations runs one step at a time. For example, a scanner can process a queue of tickets one after another."),
+            related(modelDocs.work, "massively_parallel", "Parallel computation", "Independent steps can overlap. Total work counts all the steps. The longest chain of dependent steps sets a lower bound on completion time, even with many processors.")
           ]
         }
       ]
@@ -2216,13 +2216,19 @@ export const AdversarialCapabilities = {
         /* Oracle access */
         {
           id: "oracle_access",
-          name: "Oracle Access",
+          name: "Messages and oracle access",
           nodes: [
-            { id: "none",              name: "None" },
-            { id: "known_plaintext",   name: "Known-Plaintext" },
+            related(modelDocs.known, "none", "No oracle access", "An oracle is a service that answers a specified kind of request. Without oracle access, the observer works from the information given in the model and cannot request additional answers."),
+            related(modelDocs.known, "known_plaintext", "Known plaintext", "The model supplies examples of original messages paired with their ciphertexts. It does not give the observer a choice of which messages are encrypted."),
             related(proofDocs.relations, "chosen_plaintext", "Chosen-plaintext access", "A model in which encryptions of selected messages are available."),
-            related(proofDocs.relations, "chosen_ciphertext", "Chosen-ciphertext access", "A model allowing decryption queries subject to the restrictions of the security definition."),
-            { id: "state_recovery",    name: "Snapshot Access" }
+            related(proofDocs.relations, "chosen_ciphertext", "Chosen-ciphertext access", "A model allowing decryption queries subject to the restrictions of the security definition.")
+          ]
+        },
+        {
+          id: "endpoint_state",
+          name: "Endpoint state",
+          nodes: [
+            related(docs.mls, "state_recovery", "Endpoint state snapshot", "A snapshot represents the private state of an endpoint at one moment. Ongoing access is a separate assumption. In Messaging Layer Security, later key updates can restore privacy under the protocol’s recovery conditions.")
           ]
         },
         /* Network control */
@@ -2230,28 +2236,28 @@ export const AdversarialCapabilities = {
           id: "network_control",
           name: "Network Control",
           nodes: [
-            { id: "eavesdropper",        name: "Eavesdropper" },
-            { id: "active_nonadaptive",  name: "Active (Non-Adaptive)" },
-            { id: "mitm",                name: "Adaptive MITM" }
+            related(modelDocs.network, "eavesdropper", "Passive observer (eavesdropper)", "A passive observer can see network traffic while leaving it unchanged. Even when messages are encrypted, the model may expose their lengths and timing."),
+            related(modelDocs.network, "active_nonadaptive", "Active network control with fixed choices", "Active control can affect message delivery. In a non-adaptive model, the choices are fixed in advance. A test that delays every tenth message follows a fixed schedule."),
+            related(modelDocs.network, "mitm", "Adaptive on-path participant (MITM)", "An on-path participant sits between communicating endpoints. In an adaptive model, later choices can depend on earlier traffic. A protocol must specify which changes to delivery it allows.")
           ]
         },
         /* Position */
         {
           id: "attacker_position",
-          name: "Attacker Position",
+          name: "Position and authorization",
           nodes: [
-            { id: "external",  name: "External" },
+            related(modelDocs.outsider, "external", "External party (outsider)", "An outsider lacks authorization within the security domain under discussion. State the boundary explicitly. A passenger can hold a valid ticket while having no access to the railway’s internal systems."),
             related(trustDocs.insider, "insider", "Insider", "An insider has legitimate access to some part of a system. Define exactly which permissions the model grants."),
-            { id: "colocated", name: "Co-located" }
+            related(modelDocs.tenancy, "colocated", "Co-located workloads", "Two services may run on the same physical host even when different accounts own them. A threat model should say which resources are shared and which isolation guarantees it assumes.")
           ]
         },
         /* Side-channel surface */
         {
           id: "side_channel_surface",
-          name: "Side-Channel",
+          name: "Observable side channels",
           nodes: [
-            { id: "timing_only",  name: "Timing" },
-            { id: "physical",     name: "Physical Leakage" },
+            related(modelDocs.leakage, "timing_only", "Timing observations", "The model includes how long an operation takes. Specify whether this means time inside a device or the full delay seen by a remote client."),
+            related(modelDocs.leakage, "physical", "Physical observations", "A hardware review may include power consumption or electromagnetic emissions among the observable outputs. The review should state which measurements are in scope."),
           ]
         }
       ]
@@ -2280,10 +2286,10 @@ export const AdversarialCapabilities = {
         },
         {
           id: "identity_targeting",
-          name: "Targeting Scope",
+          name: "When is the target identity chosen?",
           nodes: [
-            { id: "selective",  name: "Selective Target" },
-            { id: "universal",  name: "Universal Target" }
+            related(proofDocs.course, "selective", "Selective target identity", "In a selective identity model for identity-based encryption, the challenge identity is fixed before the public parameters are available."),
+            related(proofDocs.course, "universal", "Adaptive target identity", "In an adaptive identity model, the challenge identity can be chosen after the public parameters are available, subject to the rules of the experiment. This describes when the choice is made.")
           ]
         }
       ]
@@ -2293,10 +2299,10 @@ export const AdversarialCapabilities = {
     {
       id: "frameworks",
       name: "Named Models",
-      description: "Convenience nodes that package several of the above capabilities.",
+      description: "These frameworks make different choices about what the participants and observers can do.",
       nodes: [
         related(proofDocs.joy, "shannon", "Shannon secrecy and the one-time pad", "A one-time pad uses uniformly random, independent key material as long as the message and uses it once."),
-        { id: "dolev_yao", name: "Dolev–Yao", description: "A symbolic network model. The protocol specifies the operations permitted on abstract messages." },
+        related(modelDocs.symbolic, "dolev_yao", "Dolev–Yao model", "A symbolic model represents messages as expressions. Rules describe how participants can combine or interpret them. A proof covers the modeled rules, so implementation timing needs separate treatment."),
         related(proofDocs.uc, "uc_model", "Universal composability", "A framework for comparing a protocol to an ideal service in an environment that can also use other protocols.")
       ]
     }

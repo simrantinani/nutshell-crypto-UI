@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 85);
+  assert.ok(glossary.length >= 90);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -337,6 +337,7 @@ test("completed maps cite and explain every leaf", () => {
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
     maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric, maps.primitives,
     maps.SecurityGoalsAndProperties, maps.GroupParametersTree, maps.MathematicalStructures,
+    maps.AdversarialCapabilities,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -434,4 +435,17 @@ test("the field and group examples point to the matching specifications", () => 
     assert.ok(app.includes('href="' + href + '"'));
     assert.equal(resolveTopic(href).node.reference, reference);
   }
+});
+
+test("the ticket example separates network observations and endpoint state", () => {
+  for (const [id, parent] of [
+    ["eavesdropper", "network_control"], ["mitm", "network_control"],
+    ["state_recovery", "endpoint_state"],
+  ]) {
+    const href = "#topic/AdversarialCapabilities/" + id;
+    assert.ok(app.includes('href="' + href + '"'));
+    assert.equal(resolveTopic(href).ancestors.at(-1), parent);
+  }
+  assert.equal(searchTopics("known plaintext")[0].ancestors.at(-1), "oracle_access");
+  assert.equal(findTerms("QPT")[0].topic.node.id, "quantum");
 });

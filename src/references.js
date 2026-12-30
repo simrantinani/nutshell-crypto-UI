@@ -453,10 +453,29 @@ export const mathDocs = {
   mq: publication("mq_example", "Multivariate quadratic maps", "Section 2 describes a public map made of multiple polynomials over a finite field.", "NIST PQC conference · Rainbow on Cortex-M4", "https://csrc.nist.gov/CSRC/media/Events/third-pqc-standardization-conference/documents/accepted-papers/kannwischer-rainbow-pqc2021.pdf", "Paper"),
 };
 
+export const modelDocs = {
+  time: publication("time_models", "Computational limits", "Lecture 4 compares perfect secrecy with definitions that bound computation time.", "MIT · Lecture 4", "https://mlcrypto.mit.edu/course/scribe-notes/lec4_scribe.pdf", "Lecture"),
+  quantum: publication("quantum_time", "Quantum polynomial time", "An introduction to computational complexity with quantum circuits.", "Arora and Barak · Quantum computation", "https://theory.cs.princeton.edu/complexity/ab_quantumchap.pdf", "Textbook"),
+  space: publication("space_models", "Space complexity", "How to describe memory limits as functions of input size.", "Trevisan · Space complexity", "https://theory.stanford.edu/~trevisan/notes/complexitynotes02.pdf", "Lecture"),
+  streaming: publication("stream_models", "Streaming algorithms", "The streaming model describes access to a sequence of inputs under a memory budget.", "Berkeley · Streaming algorithms", "https://people.eecs.berkeley.edu/~satishr/cs270/fa24/notes/streaming.pdf", "Lecture"),
+  work: publication("work_span", "Work and span", "Distinguishes total work from the longest chain of dependent steps.", "Carnegie Mellon · 15-210", "https://www.cs.cmu.edu/afs/cs/academic/class/15210-f11/www/lectures/all.pdf", "Lecture"),
+  known: publication("known_pairs", "Message access models", "Lecture 10 distinguishes given message pairs from queries to a service.", "Stony Brook · CSE 508", "https://www3.cs.stonybrook.edu/~mikepo/CSE508/2021/lectures/CSE508_2021_lecture_10_symmetric_key_cryptography.pdf", "Lecture"),
+  network: rfc("network_model", "Writing security considerations", "How to describe the scope of a network threat model and the difference between passive and active behavior.", 3552, "Best Current Practice"),
+  outsider: publication("outside_definition", "Outsider threat", "Defines the boundary in terms of a security domain and authorization.", "NIST glossary · Outsider threat", "https://csrc.nist.gov/glossary/term/outsider_threat", "Glossary"),
+  tenancy: publication("shared_tenancy", "Shared and dedicated hardware", "Amazon EC2 illustrates how workloads belonging to different accounts can share physical hardware.", "AWS · Dedicated instances", "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html", "Documentation"),
+  leakage: publication("observable_behavior", "Side channels", "Distinguishes intended outputs from observations such as elapsed time and power consumption.", "NIST glossary · Side channel", "https://csrc.nist.gov/glossary/term/side_channel", "Glossary"),
+  symbolic: publication("symbolic_network", "Symbolic communication model", "The Tamarin manual describes its Dolev–Yao network model and how protocol rules define the environment.", "Tamarin manual · Advanced features", "https://tamarin-prover.com/manual/master/book/011_advanced-features.html", "Documentation"),
+  logging: publication("safe_logging", "Handling sensitive log data", "The section on data to exclude discusses when to omit or mask personal information in application logs.", "OWASP · Logging Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", "Guidance"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    {
+      id: "threat_models", name: "Threat models and trust boundaries",
+      nodes: Object.values(modelDocs),
+    },
     {
       id: "math_examples", name: "Mathematical structures and group parameters",
       nodes: Object.values(mathDocs),

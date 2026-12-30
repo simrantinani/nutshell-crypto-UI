@@ -422,10 +422,10 @@ Start with the data, the people who should have access and the events the system
 
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-    A <strong>passive observer</strong> can watch traffic. An <strong>active participant</strong> can also change, delay or replay messages. A ticket scanner may receive an authentic ticket twice. Detecting a second use requires a freshness or redemption check in addition to verifying authenticity.
+    A <a className="underline" href="#topic/AdversarialCapabilities/eavesdropper">passive observer</a> can watch traffic. An <a className="underline" href="#topic/AdversarialCapabilities/mitm">active on-path participant</a> can also change, delay or replay messages. A ticket scanner may receive an authentic ticket twice. Detecting a second use requires a freshness or redemption check in addition to verifying authenticity.
   </p>
   <p className="mt-3">
-    A threat model also names the trusted components. TLS protects the connection between endpoints. A compromised browser can still read the ticket once it has been decrypted. Keeping that risk separate makes it easier to see which part of the system needs protection.
+    Now follow the ticket to the gate. Once the scanner decrypts the record, what happens to the passenger’s name? An <a className="underline" href="#topic/AdversarialCapabilities/state_recovery">endpoint snapshot</a> might include it in memory. If the scanner also writes the name to a log, a copy can remain long after the passenger leaves.
   </p>
 </section>
 

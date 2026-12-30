@@ -12,6 +12,13 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("PPT", "Probabilistic polynomial time", "AdversarialCapabilities/ppt"),
+  term("QPT", "Quantum polynomial time", "AdversarialCapabilities/quantum"),
+  term("Dolev–Yao", "Symbolic network model", "AdversarialCapabilities/dolev_yao"),
+  term("Eavesdropper", "Passive network observer", "AdversarialCapabilities/eavesdropper"),
+  term("Side channel", "Observable implementation behavior", "AdversarialCapabilities/physical",
+    "A property of an implementation, such as execution time or power consumption, that may reveal information beyond the intended output."),
+
   term("Binary field", "Finite field with 2ⁿ elements", "MathematicalStructures/gf_2n"),
   term("Bilinear pairing", "Two source groups and a target group", "MathematicalStructures/bilinear_pairings"),
   term("Group action", "Transformations of a set", "MathematicalStructures/group_actions_functions"),

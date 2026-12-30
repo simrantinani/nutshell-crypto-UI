@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { aead, proofDocs } from "../references.js";
+import { aead, proofDocs, modelDocs } from "../references.js";
 
 const claims = [
   {
@@ -25,6 +25,12 @@ const claims = [
     covered: false,
     reason: "An unchanged record can authenticate twice. Gates need a separate redemption check, such as a shared record of used ticket IDs.",
     source: aead,
+  },
+  {
+    question: "The scanner logs the passenger’s name after decryption. Does the ticket’s encryption protect that log entry?",
+    covered: false,
+    reason: "The log contains a separate plaintext copy. The railway can omit the name from routine logs and limit access to any sensitive records it needs to keep.",
+    source: modelDocs.logging,
   },
 ];
 
