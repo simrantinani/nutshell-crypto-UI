@@ -1,3 +1,4 @@
+import TopicBadge from "./TopicBadge";
 import React, { useRef, useState, useEffect } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton";
@@ -46,19 +47,7 @@ function getCenteredChildren(children, selectedId) {
 }
 
 function TopicLabel({ node }) {
-  const warning = {
-    broken: "Do not use",
-    legacy: "Legacy",
-    caution: "Caution",
-    research: "Research",
-  }[node.status];
-  const label = (
-    <>
-      {node.name}
-      {node.stage === "Internet-Draft" && <span className="ml-2 text-xs font-semibold">Draft</span>}
-      {warning && <span className="ml-2 rounded bg-amber-100 px-1 text-xs font-semibold text-amber-950">{warning}</span>}
-    </>
-  );
+  const label = <>{node.name}<TopicBadge node={node} /></>;
   const style = "rounded-theme border border-node-border bg-node-bg px-4 py-2.5 text-node-text";
   if (!node.description) return <span className={style + " inline-block"}>{label}</span>;
   return (

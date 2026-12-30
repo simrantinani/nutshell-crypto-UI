@@ -1,9 +1,15 @@
-import { algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
   const { reference, source, reviewed } = record;
   return { id, name, description, status, reference, source, reviewed, nodes: [] };
+}
+
+// A catalogue record can also serve as the full definition in the map.
+function implementation(key, id, status) {
+  const record = implementationDocs[key];
+  return { ...record, id, status };
 }
 
 const rc4 = related(rc4Policy, "rc4", "RC4", rc4Policy.description, "legacy");
@@ -85,7 +91,7 @@ export const primitives = {
             shared.sm4,
             shared.aria,
             shared.serpent,
-            { id: "kasumi", name: "KASUMI", nodes: [], status: "legacy" },
+            implementation("kasumi", "kasumi", "legacy"),
             {
               id: "block_legacy",
               name: "Legacy",
@@ -129,7 +135,7 @@ export const primitives = {
             related(algorithmDocs.cmac, "cbcmac", "CBC-MAC", "A block cipher authentication construction. Its input length rules matter. CMAC is a related standardized construction."),
             related(algorithmDocs.xcbc, "xcbcmac", "XCBC-MAC", "A block cipher based MAC. RFC 3566 specifies the AES-XCBC-MAC-96 variant for IPsec."),
             related(algorithmDocs.umac, "umac", "UMAC", "A message authentication code based on universal hashing. The sender and receiver share a key."),
-            { id: "vmac", name: "VMAC", nodes: [] }
+            implementation("vmac", "vmac")
           ]
         }
       ]
@@ -162,10 +168,10 @@ export const primitives = {
           id: "ripemd_family",
           name: "RIPEMD Family",
           nodes: [
-            { id: "ripemd160", name: "RIPEMD-160" }
+            implementation("ripemd", "ripemd160", "legacy")
           ]
         },
-        { id: "whirlpool", name: "Whirlpool", nodes: [] }
+        implementation("whirlpool", "whirlpool", "legacy")
       ]
     },
     {
@@ -260,14 +266,14 @@ export const primitives = {
       nodes: [
         {
           id: "drbg",
-          name: "DRBGs",
+          name: "Random bit generators",
           nodes: [
             related(modeSpec.drbg, "ctr_drbg", "CTR_DRBG", "A deterministic random bit generator based on a block cipher in counter mode. It needs an appropriate entropy source."),
             related(modeSpec.drbg, "hash_drbg", "Hash_DRBG", "A deterministic mechanism that uses a hash function and updates its internal state as it produces output."),
             related(modeSpec.drbg, "hmac_drbg", "HMAC_DRBG", "A deterministic random bit generator built from HMAC. It also needs seeding and reseeding rules."),
-            { id: "chacha20_drbg", name: "ChaCha20-DRBG", nodes: [] },
-            { id: "fortuna", name: "Fortuna", nodes: [] },
-            { id: "yarrow", name: "Yarrow", nodes: [] },
+            implementation("random", "chacha20_drbg"),
+            implementation("fortuna", "fortuna"),
+            implementation("yarrow", "yarrow", "legacy"),
             related(algorithmDocs.dual, "dual_ec_drbg", "Dual_EC_DRBG", "NIST removed this mechanism from SP 800-90A in 2015.", "legacy")
           ]
         },
@@ -602,7 +608,7 @@ export const modes = {
       nodes: [
         shared.ecb,
         shared.cbc,
-        { id: "pcbc", name: "PCBC", description: "Propagating CBC – obsolete variant of CBC with added error propagation.", status: "legacy", nodes: [] },
+        implementation("pcbc", "pcbc", "legacy"),
         shared.cfb,
         shared.ofb,
         shared.ctr
@@ -620,7 +626,7 @@ export const modes = {
         shared.eax,
         shared.cwc,
         shared.ocb,
-        { id: "aez", name: "AEZ", description: "An experimental authenticated encryption construction from the CAESAR competition.", status: "research", nodes: [] }
+        implementation("aez", "aez", "research")
       ]
     },
 
@@ -643,8 +649,8 @@ export const modes = {
       description: "Modes designed to support tweaks – used in disk and format-preserving encryption.",
       nodes: [
         related(modeSpec.xts, "xts", "XTS-AES", "A storage mode that protects the confidentiality of data units such as disk sectors. It provides no authentication."),
-        { id: "lrw", name: "LRW", description: "Liskov-Rivest-Wagner tweakable mode – precursor to XTS.", status: "legacy", nodes: [] },
-        { id: "xex", name: "XEX", description: "XOR-Encrypt-XOR core tweakable construction; theoretical basis for XTS.", status: "research", nodes: [] }
+        implementation("lrw", "lrw", "legacy"),
+        implementation("xex", "xex", "research")
       ]
     },
 
@@ -667,7 +673,7 @@ export const modes = {
       name: "Experimental",
       description: "Additional constructions documented for research.",
       nodes: [
-        { id: "hbsh", name: "HBSH", description: "An experimental wide-block construction combining hashing, a block cipher and a stream cipher.", status: "research", nodes: [] }
+        implementation("hbsh", "hbsh", "research")
       ]
     }
   ]
@@ -802,12 +808,12 @@ export const BlockCiphers = {
       id: "lightweight",
       name: "Lightweight block ciphers",
       nodes: [
-        { id: "present_ctr", name: "PRESENT", status: "research", nodes: [] },
-        { id: "gift_cbc", name: "GIFT", status: "research", nodes: [] },
-        { id: "prince_eax", name: "PRINCE", status: "research", nodes: [] },
-        { id: "simeck_ofb", name: "Simeck", status: "research", nodes: [] },
-        { id: "skinny_siv", name: "SKINNY", status: "research", nodes: [] },
-        { id: "lblock_ctr", name: "LBlock", status: "research", nodes: [] },
+        implementation("present", "present_ctr"),
+        implementation("gift", "gift_cbc", "research"),
+        implementation("prince", "prince_eax", "research"),
+        implementation("simeck", "simeck_ofb", "research"),
+        implementation("skinny", "skinny_siv", "research"),
+        implementation("lblock", "lblock_ctr", "research"),
       ],
     },
     {
@@ -817,16 +823,16 @@ export const BlockCiphers = {
         shared.sm4,
         shared.seed,
         related(algorithmDocs.clefia, "clefia", "CLEFIA", "A 128-bit block cipher supporting 128-, 192- and 256-bit keys."),
-        { id: "lea", name: "LEA", nodes: [] },
+        related(algorithmDocs.engines, "lea", "LEA", "A block cipher available through the LEAEngine interface in Bouncy Castle. The caller also needs to select the protocol’s mode and encoding."),
         related(algorithmDocs.kuz, "kuznyechik", "Kuznyechik", "A block cipher with 128-bit blocks and a 256-bit key, described in RFC 7801."),
         shared.twofish,
         shared.serpent,
-        { id: "threefish", name: "Threefish", nodes: [] },
+        related(algorithmDocs.engines, "threefish", "Threefish", "A tweakable block cipher family with 256-, 512- and 1024-bit blocks. Select the variant required by the data format."),
         related(algorithmDocs.cast, "cast256", "CAST-256", "A 128-bit block cipher in the CAST family. Its block format differs from CAST-128."),
         related(algorithmDocs.aescontest, "mars", "MARS", "One of the five finalists considered during AES selection."),
-        { id: "noekeon", name: "NOEKEON", nodes: [] },
-        { id: "anubis", name: "Anubis", nodes: [] },
-        { id: "khazad", name: "Khazad", nodes: [] },
+        related(algorithmDocs.engines, "noekeon", "Noekeon", "A block cipher with a direct-key implementation in Bouncy Castle. Check the key handling convention when matching an existing format.", "research"),
+        implementation("anubis", "anubis", "research"),
+        implementation("khazad", "khazad", "legacy"),
       ],
     },
     {
@@ -840,10 +846,10 @@ export const BlockCiphers = {
         related(algorithmDocs.openlegacy, "cast128", "CAST-128", "Also called CAST5. OpenSSL includes this cipher in its legacy provider.", "legacy"),
         shared.rc5,
         shared.rc6,
-        { id: "tea", status: "legacy", name: "TEA", nodes: [] },
-        { id: "xtea", status: "legacy", name: "XTEA", nodes: [] },
+        related(algorithmDocs.engines, "tea", "TEA", "The Tiny Encryption Algorithm. Bouncy Castle exposes TEA and XTEA as separate cipher engines for distinct formats.", "legacy"),
+        related(algorithmDocs.engines, "xtea", "XTEA", "An extended design related to TEA. A format that specifies XTEA requires the matching engine.", "legacy"),
         related(algorithmDocs.misty, "misty1", "MISTY1", "An older cipher with a 64-bit block and a 128-bit key.", "legacy"),
-        { id: "kasumi", name: "KASUMI", status: "legacy", nodes: [] },
+        implementation("kasumi", "kasumi", "legacy"),
       ],
     },
   ],
@@ -875,27 +881,27 @@ export const StreamCiphers = {
       ],
     },
 
-    /* 3. eSTREAM portfolio (software profile) */
+    /* 3. Other stream cipher families */
     {
       id: "estream_finalists",
       name: "Other stream ciphers",
       nodes: [
         shared.rabbit,
-        { id: "grain128a", name: "Grain-128a", nodes: [] },
-        { id: "trivium",   name: "Trivium",    nodes: [] },
-        { id: "mickey_v2", name: "MICKEY v2",  nodes: [] },
-        { id: "sober128",  name: "SOBER-128",  nodes: [] },
+        implementation("grain", "grain128a"),
+        implementation("trivium", "trivium"),
+        implementation("mickey", "mickey_v2"),
+        implementation("sober", "sober128"),
       ],
     },
 
-    /* 4. Telecom ciphers and proposals ciphers */
+    /* 4. Telecom ciphers and proposals */
     {
       id: "telecom",
       name: "Telecom ciphers and proposals",
       nodes: [
-        { id: "snow_3g", name: "SNOW 3G",                     nodes: [] },
-        { id: "snow_v",  name: "SNOW-V",                      nodes: [] },
-        { id: "zuc",     name: "ZUC (128-EEA3 / 128-EIA3)",   nodes: [] },
+        implementation("snow3g", "snow_3g"),
+        implementation("snowv", "snow_v", "research"),
+        implementation("zuc", "zuc"),
       ],
     },
 
@@ -916,11 +922,11 @@ export const StreamCiphers = {
       name: "Legacy",
       nodes: [
         rc4,
-        { id: "a5_1", status: "legacy",  name: "A5/1 (GSM)",     nodes: [] },
-        { id: "a5_2", status: "legacy",  name: "A5/2 (GSM)", nodes: [] },
-        { id: "e0", status: "legacy",    name: "E0 (Bluetooth)", nodes: [] },
-        { id: "fish", status: "legacy",  name: "FISH",           nodes: [] },
-        { id: "helix", status: "legacy", name: "Helix",          nodes: [] },
+        related(implementationDocs.gsm, "a5_1", "A5/1 (GSM)", "An older GSM radio cipher. A mobile network and handset negotiate the ciphering option for the radio link.", "legacy"),
+        related(implementationDocs.gsm, "a5_2", "A5/2 (GSM)", "The GSM specification prohibits implementation of A5/2 in mobile stations. This entry is for interpreting historical material.", "broken"),
+        implementation("bluetooth", "e0", "legacy"),
+        implementation("fish", "fish", "legacy"),
+        implementation("helix", "helix", "legacy"),
       ],
     },
   ],
@@ -2397,7 +2403,7 @@ export const KeyManagementEntropy = {
 
 export const SideChannelProtections = {
   id: "side_channel_protections",
-  name: "Side-Channel Resilience",
+  name: "Side-Channel Resilience and Fault Detection",
   description: "Defensive coding and hardened libraries against timing, power, and fault-based attacks.",
   nodes: [
     {
@@ -2413,16 +2419,16 @@ export const SideChannelProtections = {
       id: "masking_defenses",
       name: "Masking and Blinding Techniques",
       nodes: [
-        { id: "blinding", name: "RSA / ECC Blinding", nodes: [] },
-        { id: "secret_sharing_masks", name: "Masked intermediate values", nodes: [] },
+        implementation("blinding", "blinding"),
+        implementation("masking", "secret_sharing_masks"),
       ],
     },
     {
       id: "fault_attack_defense",
-      name: "Fault Injection Resistance",
+      name: "Fault detection and integrity",
       nodes: [
-        { id: "redundant_checks", name: "Redundant Signature Checks", nodes: [] },
-        { id: "checksum_integrity", name: "Integrity Checks and Checksums", nodes: [] },
+        implementation("recheck", "redundant_checks"),
+        implementation("checksum", "checksum_integrity"),
       ],
     },
     {

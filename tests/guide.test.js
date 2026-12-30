@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 60);
+  assert.ok(glossary.length >= 66);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -328,13 +328,28 @@ test("shared mode labels retain the same source and warning across chapters", ()
   assert.equal(resolveTopic("#topic/PaddingSchemes/pkcs1_v15_enc").node.status, "legacy");
 });
 
-test("AEAD, padding and key management have source-backed explanations throughout", () => {
+test("cipher, mode, padding, key management and implementation maps cite every leaf", () => {
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
     assert.ok(node.description?.trim() && node.reference && node.source, node.id);
   }
-  [maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy].forEach(check);
+  [
+    maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
+    maps.StreamCiphers, maps.modes, maps.SideChannelProtections,
+  ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.status, undefined);
+});
+
+test("cipher search preserves publication details and historical warnings", () => {
+  const present = resolveTopic("#topic/BlockCiphers/present_ctr").node;
+  assert.equal(present.reference, "ISO/IEC 29192-2:2019");
+  assert.equal(present.status, undefined);
+  assert.equal(resolveTopic("#topic/StreamCiphers/trivium").node.reference, "ISO/IEC 29192-3:2012");
+  assert.equal(searchTopics("A5/2")[0].node.status, "broken");
+  assert.equal(searchTopics("Yarrow")[0].node.status, "legacy");
+  const kasumi = ["primitives", "BlockCiphers"].map(tree => resolveTopic("#topic/" + tree + "/kasumi").node);
+  assert.equal(kasumi[0].source, kasumi[1].source);
+  assert.ok(kasumi.every(node => node.status === "legacy"));
 });

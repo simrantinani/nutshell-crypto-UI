@@ -1,3 +1,4 @@
+import TopicBadge from "./components/TopicBadge";
 import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
@@ -144,7 +145,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary }) {
                   event.preventDefault();
                   selectTopic(topic);
                 }}>
-                <span className="block font-semibold">{topic.title}</span>
+                <span className="block font-semibold"><span>{topic.title}</span><TopicBadge node={topic.node} /></span>
                 <span className="block text-xs text-slate-600 dark:text-slate-300">{topic.trail || "Map overview"}</span>
               </a>
             ))}
@@ -234,7 +235,7 @@ const maps = [
       { id: "modes", name: "Modes of Operation" },
       { id: "PaddingSchemes", name: "Padding Schemes" },
       { id: "KeyManagementEntropy", name: "Key Management & Entropy" },
-      { id: "SideChannelProtections", name: "Side-Channel Protections" },
+      { id: "SideChannelProtections", name: "Side Channels and Fault Detection" },
     ],
   },
   {
