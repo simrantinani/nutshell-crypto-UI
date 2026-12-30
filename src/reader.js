@@ -1,0 +1,146 @@
+import { lookupLesson } from "./cheatsheets/lessons.js";
+import { resolveTopic } from "./topicSearch.js";
+
+// Share map descriptions and citations. Only supply extra copy for terms that
+// need a simpler definition or whose map entry opens a lesson directly.
+function term(name, expansion, location, definition) {
+  const topic = resolveTopic("#topic/" + location);
+  const { node } = topic;
+  const entry = lookupLesson(node.id);
+  const source = node.source ? node : entry.path.lessons[entry.index].source;
+  return { name, expansion, topic, source, definition: definition ?? node.description };
+}
+
+export const glossary = [
+  term("Nonce", "Number used once", "AEAD/gcm",
+    "An input used alongside the key and message. AES-GCM requires a different nonce for every encryption under the same key. The nonce can be public."),
+  term("KEM", "Key encapsulation mechanism", "FormalSecurityModels/ind_cpa_kem",
+    "A sender uses a public key to produce a shared secret and an encapsulation. The recipient uses a private key and the encapsulation to recover the secret."),
+  term("Hash function", "Message digest", "primitives/sha256",
+    "A function that maps a message to a digest. SHA-256, for example, produces 256 bits. Anyone can recompute it, so a digest alone cannot identify the sender."),
+  term("Digital signature", "Signing and verification", "signatures/ed25519",
+    "The signer uses a private key to sign a message. Someone with the corresponding public key can check the signature without learning the private key."),
+  term("AEAD", "Authenticated encryption with associated data", "FormalSecurityModels/record_correctness",
+    "Protects the message and checks it together with any visible context, such as a route ID. The context stays readable."),
+  term("AES", "Advanced Encryption Standard", "primitives/aes",
+    "A block cipher that transforms 128-bit blocks using a secret key. Applications use it in a mode such as GCM."),
+  term("AES-GCM", "AES in Galois/Counter Mode", "AEAD/gcm",
+    "Encrypts data and authenticates it together with optional visible information. Each encryption needs a unique nonce for its key."),
+  term("AKE", "Authenticated key exchange", "FormalSecurityModels/ake_security"),
+  term("Argon2", "Password hashing", "primitives/argon2"),
+  term("ASN.1", "Abstract Syntax Notation One", "EncodingFormats/asn1"),
+  term("Base64", "Binary-to-text encoding", "EncodingFormats/base64"),
+  term("CBOR", "Concise Binary Object Representation", "EncodingFormats/cbor"),
+  term("Commitment", "Hiding and binding", "MathematicalStructures/commitment_schemes"),
+  term("Confidentiality", "Message privacy", "FormalSecurityModels/record_privacy"),
+  term("Correctness", "Recovering the original message", "FormalSecurityModels/record_correctness"),
+  term("CRS", "Common reference string", "ProofModelsAndTechniques/crs_model"),
+  term("DER", "Distinguished Encoding Rules", "EncodingFormats/der"),
+  term("DTLS", "Datagram Transport Layer Security", "Protocols/dtls"),
+  term("Ed25519", "Digital signatures", "signatures/ed25519",
+    "A signature scheme in the EdDSA family. A signer uses a private key and verifiers use the matching public key."),
+  term("Entropy", "Unpredictability", "KeyManagementEntropy/entropy_source",
+    "A measure of uncertainty. A random bit generator needs a source of unpredictable input before it can produce secret keys."),
+  term("Envelope encryption", "Data keys and wrapping keys", "DeploymentArchitectures/envelope_encryption"),
+  term("EUF-CMA", "Existential unforgeability under chosen-message attack", "FormalSecurityModels/euf_cma"),
+  term("HKDF", "HMAC-based extract-and-expand key derivation function", "primitives/hkdf",
+    "Derives keys from input key material. Distinct context labels can separate keys for different jobs."),
+  term("HMAC", "Keyed-hash message authentication code", "primitives/hmac"),
+  term("HSM", "Hardware security module", "DeploymentArchitectures/hardware_module"),
+  term("IND-CPA", "Indistinguishability under chosen-plaintext attack", "FormalSecurityModels/ind_cpa"),
+  term("Integrity", "Ciphertext integrity (INT-CTXT)", "FormalSecurityModels/ae_ind_cpa_int_ctxt",
+    "A receiver can detect unauthorized changes to protected data. Detecting a second use of an unchanged record requires a separate check."),
+  term("JWE", "JSON Web Encryption", "EncodingFormats/jwe"),
+  term("JWK", "JSON Web Key", "EncodingFormats/jwk"),
+  term("JWS", "JSON Web Signature", "EncodingFormats/jws"),
+  term("JWT", "JSON Web Token", "EncodingFormats/jwt"),
+  term("Key rotation", "Changing keys", "DeploymentArchitectures/issuer_rotation"),
+  term("KMS", "Key management service", "DeploymentArchitectures/managed_signer"),
+  term("MAC", "Message authentication code", "FormalSecurityModels/uf_cma_mac",
+    "A short tag computed with a shared secret. Anyone with that secret can check a tag and can also create one."),
+  term("ML-DSA", "Module-lattice-based digital signature algorithm", "primitives/mldsa"),
+  term("ML-KEM", "Module-lattice-based key-encapsulation mechanism", "asymmetric/mlkem",
+    "A NIST standard derived from Kyber. Two parties use it to establish shared key material."),
+  term("OAuth 2.0", "Delegated authorization", "Protocols/oauth2"),
+  term("OIDC", "OpenID Connect", "Protocols/openid_connect"),
+  term("ORAM", "Oblivious RAM", "FormalSecurityModels/priv_oram"),
+  term("PEM", "Privacy-Enhanced Mail textual encoding", "EncodingFormats/pem"),
+  term("PIR", "Private information retrieval", "FormalSecurityModels/private_retrieval"),
+  term("PRF", "Pseudorandom function", "FormalSecurityModels/prf_security"),
+  term("PRG", "Pseudorandom generator", "FormalSecurityModels/prg_security"),
+  term("PRP", "Pseudorandom permutation", "FormalSecurityModels/prp_security"),
+  term("QUIC", "Transport protocol", "Protocols/quic"),
+  term("Replay", "Repeated use of an authentic record", "FormalSecurityModels/record_replay"),
+  term("ROM", "Random oracle model", "ProofModelsAndTechniques/random_oracle"),
+  term("SAML", "Security Assertion Markup Language", "Protocols/saml"),
+  term("SHA-256", "Secure Hash Algorithm, 256-bit output", "primitives/sha256"),
+  term("SLH-DSA", "Stateless hash-based digital signature algorithm", "primitives/slhdsa"),
+  term("Soundness", "Limits on accepting false claims", "FormalSecurityModels/zk_soundness"),
+  term("SPKI", "SubjectPublicKeyInfo", "EncodingFormats/spki"),
+  term("SSH", "Secure Shell", "Protocols/ssh2"),
+  term("TLS", "Transport Layer Security", "Protocols/tls13",
+    "A protocol that protects a connection between endpoints. A browser uses it to authenticate an HTTPS server and protect data in transit."),
+  term("TOFU", "Trust on first use", "DesignTrustModels/tofu"),
+  term("Trust anchor", "Starting point for verification", "DesignTrustModels/trust_anchor"),
+  term("UC", "Universal composability", "FormalSecurityModels/uc_model"),
+  term("X.509", "Public key certificates", "EncodingFormats/x509",
+    "A certificate format that links a public key to a subject. A verifier checks the certificate path and whether the identity fits its purpose."),
+  term("X25519", "Key agreement", "KeyExchange/x25519"),
+  term("Zero knowledge", "ZK proofs and simulation", "ProofModelsAndTechniques/zero_knowledge_simulation"),
+].sort((a, b) => a.name.localeCompare(b.name, "en"));
+
+const compact = text => text.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+export function findTerms(query) {
+  if (!query.trim()) return glossary;
+  const key = compact(query);
+  if (!key) return [];
+  const words = query.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  const ranked = [[], [], [], []];
+  for (const entry of glossary) {
+    const name = compact(entry.name);
+    const expansion = compact(entry.expansion);
+    const full = name + " " + expansion + " " + compact(entry.definition);
+    if (key === name || key === expansion) ranked[0].push(entry);
+    else if (name.startsWith(key)) ranked[1].push(entry);
+    else if (name.includes(key) || expansion.includes(key)) ranked[2].push(entry);
+    else if (words.length && words.every(word => full.includes(word))) ranked[3].push(entry);
+  }
+  return ranked.flat();
+}
+
+function lesson(id) {
+  const { path, index } = lookupLesson(id);
+  return path.lessons[index];
+}
+
+function theoryStep(id, question, example, limit) {
+  const { node } = resolveTopic("#topic/ProofModelsAndTechniques/" + id);
+  return { id, title: node.name, source: node, question, answer: node.description, example, limit };
+}
+
+export const routes = [
+  {
+    id: "beginner", name: "Beginner",
+    goal: "Follow a train ticket from the browser to the station gate.",
+    lessons: ["protection", "tls13", "x509", "trust_anchor", "local_verification"].map(lesson),
+  },
+  {
+    id: "developer", name: "Developer",
+    goal: "Protect a booking, manage its keys and plan for a key change.",
+    lessons: ["gcm", "tink_record", "tink_context", "aes_kw", "tink_storage", "tink_rotation"].map(lesson),
+  },
+  {
+    id: "theory", name: "Theory",
+    goal: "Read a security claim and understand what its proof covers.",
+    lessons: [
+      ...["record_correctness", "record_privacy", "ae_ind_cpa_int_ctxt", "record_replay"].map(lesson),
+      theoryStep("sequence_of_games", "How is a long proof organized?",
+        "One experiment uses the real ticket service. Later experiments replace individual components with idealized ones. The author accounts for each change.",
+        "Check that the final experiment still measures the event the original claim was about."),
+      theoryStep("concrete_bound", "Which limits matter to the railway?",
+        "A theorem may count records protected under one key. Compare that count with the total issued across all stations sharing the key.",
+        "A bound for a single key needs additional justification before applying it to a whole fleet of independent keys."),
+    ],
+  },
+];

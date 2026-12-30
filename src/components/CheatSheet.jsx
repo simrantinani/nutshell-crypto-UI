@@ -3,16 +3,13 @@ import AsymmetricAlgorithmsCheatSheet from "../cheatsheets/AsymmetricAlgorithmsC
 import AESCheatSheet from "../cheatsheets/AESCheatSheet";
 import { lookupLesson } from "../cheatsheets/lessons.js";
 
-export function hasCheatSheet(id) {
-  return Boolean(lookupLesson(id));
-}
 
 export default function CheatSheet({ node, onBack }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   const entry = lookupLesson(node.id);
-  const [index, setIndex] = useState(entry?.index ?? 0);
-  const path = entry?.path;
+  const [index, setIndex] = useState(node.start ?? entry?.index ?? 0);
+  const path = node.route ?? entry?.path;
   const lesson = path?.lessons[index];
 
   useEffect(() => {
@@ -30,6 +27,12 @@ export default function CheatSheet({ node, onBack }) {
 
   if (!lesson && node.id !== "asymmetric-overview") return null;
 
+  function move(next) {
+    node.saveStep?.(next);
+    if (next === path.lessons.length) close();
+    else setIndex(next);
+  }
+
   function close() {
     dialog.current.close();
     onBack();
@@ -39,7 +42,7 @@ export default function CheatSheet({ node, onBack }) {
     <dialog ref={dialog} aria-label={lesson?.title ?? node.name} onCancel={onBack}
       className="m-auto w-11/12 max-w-xl max-h-[88dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 text-sm sm:text-base sm:p-7 text-gray-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-gray-900 dark:text-white">
       <button type="button" onClick={close} className="mb-5 text-sm font-medium underline">
-        ← Back to mind map
+        ← Back to {node.route ? "reading routes" : node.fromGlossary ? "glossary" : "mind map"}
       </button>
       {!lesson ? <AsymmetricAlgorithmsCheatSheet /> : (
         <>
@@ -65,9 +68,9 @@ export default function CheatSheet({ node, onBack }) {
             <span className="ml-3">Source checked {lesson.source.reviewed}</span>
           </p>
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-300 pt-4">
-            {index > 0 && <button type="button" onClick={() => setIndex(index - 1)} className="underline">Previous</button>}
+            {index > 0 && <button type="button" onClick={() => move(index - 1)} className="underline">Previous</button>}
             <button type="button" className="ml-auto rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800"
-              onClick={index + 1 === path.lessons.length ? close : () => setIndex(index + 1)}>
+              onClick={() => move(index + 1)}>
               {index + 1 === path.lessons.length ? "Finish" : "Next →"}
             </button>
           </div>

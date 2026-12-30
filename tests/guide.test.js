@@ -248,3 +248,41 @@ test("older proof categories point to the appropriate model or property", () => 
   }
   assert.equal(resolveTopic("#topic/ProofModelsAndTechniques/tight_reduction").ancestors.at(-1), "proof_bounds");
 });
+
+import { findTerms, glossary, routes } from "../src/reader.js";
+
+test("glossary definitions have unique names, live map destinations and matching citations", () => {
+  const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
+  assert.ok(glossary.length >= 60);
+  assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
+  for (const { name, expansion, definition, topic, source } of glossary) {
+    assert.ok(expansion.trim() && definition.trim(), name);
+    assert.equal(resolveTopic(topic.href).node, topic.node);
+    assert.ok(sources.some(record => record.source === source.source && record.reference === source.reference), name);
+    assert.equal(findTerms(name)[0].name, name);
+  }
+});
+
+test("glossary ranks exact acronyms before mentions and accepts expanded names", () => {
+  for (const [query, name] of [
+    ["mac", "MAC"], ["  ML KEM ", "ML-KEM"], ["X509", "X.509"], ["sha256", "SHA-256"],
+    ["key derivation", "HKDF"], ["json web token", "JWT"], ["transport layer security", "TLS"],
+    ["subject public key info", "SPKI"], ["GCM", "AES-GCM"],
+  ]) assert.equal(findTerms(query)[0].name, name);
+  assert.equal(findTerms(" "), glossary);
+  assert.deepEqual(findTerms("..."), []);
+  assert.deepEqual(findTerms("nonexistentterm"), []);
+});
+
+test("each route has stable step IDs, complete lessons and catalogue sources", () => {
+  const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
+  assert.deepEqual(routes.map(route => route.id), ["beginner", "developer", "theory"]);
+  for (const { goal, lessons } of routes) {
+    assert.ok(goal && lessons.length > 1);
+    assert.equal(new Set(lessons.map(item => item.id)).size, lessons.length);
+    for (const item of lessons) {
+      assert.ok(item.id && item.title && item.question && item.answer && item.example && item.limit);
+      assert.ok(sources.some(record => record.source === item.source.source), item.id);
+    }
+  }
+});

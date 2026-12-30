@@ -6,18 +6,27 @@ import ClaimCheck from "./components/ClaimCheck";
 import LibraryPicker from "./components/LibraryPicker";
 import DeploymentComparison from "./components/DeploymentComparison";
 import PemLabels from "./components/PemLabels";
+import { findTerms } from "./reader.js";
+import Glossary from "./components/Glossary";
+import ReadingRoutes from "./components/ReadingRoutes";
 import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
-function Sidebar({ maps, onReferences, onTopic }) {
+function Sidebar({ maps, onReferences, onTopic, onGlossary }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const query = searchQuery.trim();
   const results = searchTopics(query);
+  const definitions = query ? findTerms(query) : [];
+  function showGlossary() {
+    setMenuOpen(false);
+    onGlossary(definitions.length ? query : "");
+    document.getElementById("glossary")?.scrollIntoView({ behavior: "smooth" });
+  }
   const [limit, setLimit] = useState(12);
   const selectTopic = topic => {
     setMenuOpen(false);
@@ -42,6 +51,10 @@ function Sidebar({ maps, onReferences, onTopic }) {
       }
       if (results.length) {
         selectTopic(results[0]);
+        return;
+      }
+      if (definitions.length || query === "glossary") {
+        showGlossary();
         return;
       }
       if (referencesMatch && filteredMaps.every(section => section.id === "standards")) {
@@ -118,6 +131,11 @@ function Sidebar({ maps, onReferences, onTopic }) {
             <p role="status" className="mb-1 text-xs font-semibold">
               {results.length} map {results.length === 1 ? "match" : "matches"}
             </p>
+            {definitions.length > 0 && (
+              <button type="button" className="mb-1 px-2 py-2 text-left text-sm font-semibold underline" onClick={showGlossary}>
+                Glossary · {definitions[0].name}{definitions.length > 1 ? " and more" : ""}
+              </button>
+            )}
             {results.slice(0, limit).map(topic => (
               <a key={topic.href} href={topic.href}
                 className="block rounded-lg px-2 py-2 text-sm hover:bg-violet-100 focus-visible:ring-2 dark:hover:bg-slate-800"
@@ -135,13 +153,13 @@ function Sidebar({ maps, onReferences, onTopic }) {
                 Show more matches
               </button>
             )}
-            {!results.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
+            {!results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
           </div>
         )}
         {filteredMaps.map((m) => (
           <div key={m.id}>
             <button
-              onClick={m.id === "standards" ? showReferences : () =>
+              onClick={m.id === "standards" ? showReferences : m.id === "glossary" ? showGlossary : () =>
                 document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })
               }
               className="group w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-node-text dark:text-white"
@@ -181,6 +199,7 @@ function App() {
     return () => window.removeEventListener("hashchange", restore);
   }, []);
 
+  const [glossaryQuery, setGlossaryQuery] = useState("");
   const [referenceQuery, setReferenceQuery] = useState("");
   const [darkMode, setDarkMode] = useState(false);
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
@@ -190,6 +209,8 @@ function App() {
   }, [darkMode]);
 
 const maps = [
+  { id: "reading-routes", name: "Reading Routes", children: [] },
+  { id: "glossary", name: "Glossary", children: [] },
   {
     id: "goals-threats",
     name: "Goals and Threats",
@@ -288,7 +309,7 @@ const maps = [
      {/* 🔸 Foreground content above background */}
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
-      <Sidebar onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
+      <Sidebar onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="min-w-0 flex-1 flex flex-col">
@@ -361,6 +382,10 @@ What happens when you open a train ticket in your browser? Follow the ticket fro
     </div>
   </section>
 <div className="h-px bg-border my-12" />
+
+<div id="reading-routes" className="scroll-mt-16">
+  <ReadingRoutes openLesson={setCheatSheetNode} />
+</div>
 
 <section id="goals-threats" className="mb-12 scroll-mt-24 mb-12">
 
@@ -767,6 +792,9 @@ Start with the data, the people who should have access and the events the system
   </div>
 </section>
 
+<div id="glossary" className="scroll-mt-16">
+  <Glossary query={glossaryQuery} onQuery={setGlossaryQuery} openLesson={setCheatSheetNode} onTopic={setDestination} />
+</div>
 <Standards query={referenceQuery} onQuery={setReferenceQuery} />
   </div>
 

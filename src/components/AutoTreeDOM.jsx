@@ -1,10 +1,10 @@
 import React, { useRef, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import UiButton from "./UiButton";
 import { Minimize2 } from "lucide-react";
 import RippleButton from "./RippleButton";
 import * as maps from "../mindMaps.js";
-import { hasCheatSheet } from "./CheatSheet";
+import { lookupLesson } from "../cheatsheets/lessons.js";
 
 // ────────────────────────────────────────────────────────────
 // Animation variants
@@ -114,7 +114,7 @@ useEffect(() => {
     });
   }, 20);
   return () => clearTimeout(timer);
-}, [isActive]);
+}, [isActive, containerRef]);
 
 
 
@@ -183,7 +183,7 @@ useEffect(() => {
 
             </RippleButton>
           </div>
-        ) : isLeaf && !hasCheatSheet(node.id) ? (
+        ) : isLeaf && !lookupLesson(node.id) ? (
           <TopicLabel node={node} />
         ) : (
           <RippleButton
@@ -213,16 +213,16 @@ className={`rounded-theme px-4 py-2.5
 
       <AnimatePresence initial={false}>
         {expanded && hasChildren && (
-          <motion.div
+          <Motion.div
             initial="collapsed"
             animate="open"
             exit="collapsed"
             variants={containerVariants}
             className="flex flex-col items-center  min-w-0"
           >
-            <motion.div className="w-0.5 bg-node-connection" style={{ height: "1.8rem" }} />
-            <motion.div className="w-full flex flex-col items-center  min-w-0">
-              <motion.div className="w-full h-0.5 bg-child-connection rounded-full" />
+            <Motion.div className="w-0.5 bg-node-connection" style={{ height: "1.8rem" }} />
+            <Motion.div className="w-full flex flex-col items-center  min-w-0">
+              <Motion.div className="w-full h-0.5 bg-child-connection rounded-full" />
               <div
                 className="flex flex-row mt-1.5 inline-flex"
                 style={{
@@ -236,7 +236,7 @@ className={`rounded-theme px-4 py-2.5
                 {getCenteredChildren(node.nodes, selectedChildId).map((child) => {
                   const isSelected = child.id === selectedChildId;
                   return (
-                    <motion.div
+                    <Motion.div
                       key={child.id}
                       variants={childVariants}
                       transition={{ duration: 0.0015, ease: "easeOut" }}
@@ -257,12 +257,12 @@ className={`rounded-theme px-4 py-2.5
                         setSelectedNodes={setSelectedNodes}
                         containerRef={containerRef}
                       />
-                    </motion.div>
+                    </Motion.div>
                   );
                 })}
               </div>
-            </motion.div>
-          </motion.div>
+            </Motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -270,14 +270,6 @@ className={`rounded-theme px-4 py-2.5
 }
 
 // ────────────────────────────────────────────────────────────
-// Helper: Recursively collect all IDs in the tree
-// ────────────────────────────────────────────────────────────
-function getAllIds(node) {
-  let ids = [node.id];
-  if (node.nodes) node.nodes.forEach(child => { ids = ids.concat(getAllIds(child)); });
-  return ids;
-}
-
 function getNodeStyle(level = 0) {
   if (level === 0) { // Root
     return {
@@ -312,7 +304,6 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
   const target = destination && maps[destination.tree] === raw ? destination : null;
   const containerRef = useRef(null);
   const treeRef = useRef(null);
-  const [scale, setScale] = useState(1);
   const [expandedSet, setExpandedSet] = useState(new Set());
   const [recentlyCollapsed, setRecentlyCollapsed] = useState(false);
   // Per-level selected nodes
@@ -347,57 +338,14 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
     setPending(null);
   }, [pending, target]);
 
-  // Auto-scale logic
+  // Center the root once. Later selections and deep links control their own scroll.
   useEffect(() => {
-    function fitTree() {
-      if (!containerRef.current || !treeRef.current) return;
-      const containerWidth = containerRef.current.offsetWidth;
-      const treeWidth   = treeRef.current.getBoundingClientRect().width; // already scaled
-
-      const minScale = 1;
-      const maxScale = 1;
-      // If the tree is only root, don't scale
-      if (expandedSet.size === 0) {
-        setScale(1);
-        return;
-      }
-      const scaleFactor = containerWidth / treeWidth;
-      const newScale = Math.max(minScale, Math.min(maxScale, scaleFactor));
-      setScale(newScale);
-    }
-    fitTree();
-    window.addEventListener("resize", fitTree);
-    return () => window.removeEventListener("resize", fitTree);
-  }, [raw, expandedSet, selectedNodes]);
-
-useEffect(() => {
-  if (!containerRef.current || !treeRef.current) return;
-
-  const container = containerRef.current;
-  const tree = treeRef.current;
-
-  const treeRect = tree.getBoundingClientRect();
-  const containerRect = container.getBoundingClientRect();
-
-  // Correct for scaling
-  const scaledWidth = tree.offsetWidth * scale;
-
-  // Compute center point
-  const scrollLeftTarget =
-    tree.offsetLeft + scaledWidth / 2 - container.offsetWidth / 2;
-
-  // Animate scroll (optional)
-  container.scrollTo({
-    left: Math.max(0, scrollLeftTarget),
-    behavior: "smooth", // or "auto"
-  });
-
-}, []);
-
-
-  const triggerExpand = () => {
-    setExpandedSet(new Set(getAllIds(raw)));
-  };
+    const container = containerRef.current;
+    const tree = treeRef.current;
+    if (!container || !tree) return;
+    const center = tree.offsetLeft + (tree.offsetWidth - container.offsetWidth) / 2;
+    container.scrollTo({ left: Math.max(0, center), behavior: "smooth" });
+  }, []);
 
   const triggerCollapse = () => {
     setExpandedSet(new Set());
@@ -405,9 +353,7 @@ useEffect(() => {
     setTimeout(() => setRecentlyCollapsed(false), 150);
   };
 
-  const allIds = getAllIds(raw);
-  const expandedIds = Array.from(expandedSet);
-  const isAnyExpanded = expandedIds.length > 0;
+  const isAnyExpanded = expandedSet.size > 0;
 
   return (
     <div
@@ -442,11 +388,6 @@ useEffect(() => {
       <div 
         ref={treeRef}
         className="w-max mx-auto"
-        style={{
-          transform: `scale(${scale})`,
-          transformOrigin: "center left",
-          transition: "transform 0.3s",
-        }}
       >
         <TreeNode
           key={pathKey}
