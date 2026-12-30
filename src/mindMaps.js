@@ -1,4 +1,4 @@
-import { exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -302,22 +302,22 @@ export const primitives = {
       name: "Commitment Schemes",
       description: "Primitives that bind a value while hiding it.",
       nodes: [
-        { id: "pedersen", name: "Pedersen" },
-        { id: "hash_commit", name: "Hash-based" },
-        { id: "elgamal_commit", name: "ElGamal-style" },
-        { id: "rsa_commit", name: "RSA-based commitments" },
+        related(primitiveDocs.pedersen, "pedersen", "Pedersen commitments", "A sender combines a value with fresh randomness. Later, the sender can reveal both to let others check the commitment. Commitments can also be combined to represent a sum."),
+        related(primitiveDocs.hash, "hash_commit", "Hash-based commitments", "The sender hashes a clear encoding of the value together with fresh secret randomness. To open it, the sender reveals both inputs so the recipient can recompute the digest."),
+        related(primitiveDocs.twisted, "elgamal_commit", "Commitments in Twisted ElGamal", "In this encryption scheme, the ciphertext pairs a Pedersen commitment with a second component called a decryption handle. The commitment is only part of the ciphertext."),
+        related(primitiveDocs.integer, "rsa_commit", "RSA-based integer commitments", "These schemes use an RSA modulus to commit to an integer. The recipient checks a later opening instead of decrypting a message."),
         related(proofDocs.poly, "kzg", "Polynomial commitments (KZG)", "A commitment can support verification of claimed polynomial evaluations at chosen points."),
-        { id: "fri", name: "FRI (STARK-style)" },
-        { id: "bulletproofs", name: "Bulletproofs" }
       ]
     },
     {
       id: "zk",
-      name: "Zero-Knowledge Proofs",
-      description: "Protocols to prove knowledge without revealing the witness.",
+      name: "Zero-knowledge proofs and related tools",
+      description: "Proof systems and the tests they use to check claims about private data.",
       nodes: [
-        { id: "zk_snarks", name: "zk-SNARKs" },
-        { id: "zk_starks", name: "zk-STARKs" },
+        related(primitiveDocs.bullet, "bulletproofs", "Bulletproofs", "A range proof can show that a committed number is between 0 and 255 without revealing the number. Bulletproofs support such proofs without a trusted setup ceremony."),
+        related(primitiveDocs.fri, "fri", "FRI proximity test", "FRI tests whether a table of values is close to the evaluations of a low-degree polynomial. A proof system can use this test as one step in verifying a computation."),
+        related(primitiveDocs.snark, "zk_snarks", "zk-SNARKs", "A prover sends a short proof that it knows private data satisfying a public statement. The verifier can check the proof without a back-and-forth conversation."),
+        related(primitiveDocs.stark, "zk_starks", "zk-STARKs", "A prover can demonstrate that a computation was performed correctly while keeping private inputs secret. Transparent setup means the system needs no trusted ceremony to generate secret setup parameters."),
         related(proofDocs.zk, "zk_sigma", "Sigma protocols", "An interactive pattern with an initial message, a challenge and a response."),
         related(proofDocs.zk, "zk_aoek", "Arguments of knowledge", "A proof system where the definition of knowledge refers to the existence of an extractor.")
       ]
@@ -326,9 +326,9 @@ export const primitives = {
       id: "oblivious_transfer",
       name: "Oblivious Transfer",
       nodes: [
-        { id: "ot_1of2", name: "1-out-of-2 OT" },
-        { id: "ot_extension", name: "OT Extension" },
-        { id: "ot_flexible", name: "Flexible OT" }
+        related(primitiveDocs.ot, "ot_1of2", "1-out-of-2 oblivious transfer (OT)", "A sender holds two messages. The receiver learns one and gains no information about the other. The sender does not learn which message the receiver chose."),
+        related(primitiveDocs.extension, "ot_extension", "OT extension", "The parties perform a small set of initial transfers called base OTs. They use those results to carry out a much larger batch efficiently."),
+        related(primitiveDocs.ot, "ot_flexible", "1-out-of-N oblivious transfer", "A receiver privately selects one message from a menu of N messages. Increasing N changes the number of choices. OT extension instead changes how many transfers the parties can run efficiently.")
       ]
     },
     {
@@ -344,10 +344,10 @@ export const primitives = {
     {
       id: "vdfs",
       name: "Verifiable Delay Functions (VDFs)",
-      description: "Functions requiring time to evaluate but are quickly verifiable.",
+      description: "Evaluation requires sequential work. Anyone can efficiently check the claimed output.",
       nodes: [
-        { id: "vdf_rsa", name: "RSA-based delay functions" },
-        { id: "vdf_isogeny", name: "Isogeny-based" }
+        related(primitiveDocs.delay, "vdf_rsa", "RSA-based delay functions", "Some verifiable delay functions use an RSA group. A verifier can check the result without repeating the full sequence of operations. The work parameter counts steps, so elapsed time varies with hardware.", "research"),
+        related(primitiveDocs.isogeny, "vdf_isogeny", "Isogeny-based delay functions", "A research direction that uses maps between elliptic curves to define sequential work. The goal is to make the final result much faster to verify than to compute.", "research")
       ]
     }
   ]
@@ -2055,9 +2055,9 @@ export const SecurityGoalsAndProperties = {
             definitions.euf_cma,
             definitions.suf_cma,
             /* hash-function trio */
-            { id: "collision_resistance",       name: "Collision Resistance",       description: "It should be infeasible to find two distinct inputs with the same digest." },
-            { id: "preimage_resistance",        name: "Pre-image Resistance",       description: "Given a digest, it should be infeasible to find an input that hashes to it." },
-            { id: "second_preimage_resistance", name: "Second-Pre-image Resistance", description: "Given an input, it should be infeasible to find a different input with the same digest." },
+            related(goalDocs.hashes, "collision_resistance", "Collision Resistance", "It should be infeasible to find two distinct inputs with the same digest."),
+            related(goalDocs.hashes, "preimage_resistance", "Pre-image Resistance", "Given a digest, it should be infeasible to find an input that hashes to it."),
+            related(goalDocs.hashes, "second_preimage_resistance", "Second-Pre-image Resistance", "Given an input, it should be infeasible to find a different input with the same digest."),
             /* AEAD integrity */
             related(proofDocs.properties, "int_ctxt", "INT-CTXT", "Ciphertext integrity concerns the acceptance of fresh unauthorized ciphertexts. A separate freshness policy handles replay.")
           ]
@@ -2119,9 +2119,9 @@ export const SecurityGoalsAndProperties = {
           name: "Commitment Properties",
           nodes: [
             related(proofDocs.course, "commitment_basic_properties", "Binding and hiding", "A commitment conceals a value until opening and limits the sender to a single value at opening."),
-            { id: "non_malleable_commitment",     name: "Non-Malleable Commitment",  description: "Commitment resilient to related openings." },
-            { id: "extractability",  name: "Extractability",  description: "Witness can be extracted." },
-            { id: "equivocability",  name: "Equivocability",  description: "Simulator can open arbitrarily." }
+            related(primitiveDocs.nonmalleable, "non_malleable_commitment", "Non-malleable commitment", "Hiding keeps a bid private. Non-malleability additionally prevents another bidder from using the commitment to commit to a related bid, such as one more, without knowing the original amount."),
+            related(primitiveDocs.extract, "extractability", "Commitment extractability", "The security definition describes an extractor that can recover the value bound by a valid commitment from the committing process. An ordinary recipient still sees a hidden value."),
+            related(primitiveDocs.equivocal, "equivocability", "Commitment equivocation", "A simulator in a security proof can create a special commitment before it knows the value it will later need to reveal. Real senders remain bound to their choices.")
           ]
         },
 
@@ -2131,10 +2131,10 @@ export const SecurityGoalsAndProperties = {
           name: "Zero-Knowledge Proofs",
           nodes: [
             related(proofDocs.zk, "completeness_and_soundness", "Completeness and soundness", "Completeness concerns acceptance of true statements by honest participants. Soundness bounds acceptance of false statements."),
-            { id: "special_soundness",          name: "Special soundness", description: "A condition relating accepting transcripts with a shared first message and distinct challenges to knowledge of a witness." },
+            related(primitiveDocs.sigma, "special_soundness", "Special soundness", "In a Sigma protocol, two accepting transcripts with the same first message and different challenges suffice to recover a witness in the security proof."),
             related(proofDocs.zk, "zero_knowledge", "Zero knowledge", "A verifier’s view can be simulated from the allowed information without supplying the private witness."),
             related(proofDocs.zk, "hvzk", "Honest-verifier zero knowledge", "The guarantee applies to a verifier that follows the protocol as specified."),
-            { id: "special_hvzk",               name: "Special HVZK",             description: "Statistical variant for Σ-protocols." },
+            related(primitiveDocs.sigma, "special_hvzk", "Special honest-verifier zero knowledge (HVZK)", "The simulator is given the challenge in advance and produces a transcript distributed like an honest conversation for that challenge. The word “special” refers to the supplied challenge."),
             related(proofDocs.zk, "knowledge_extraction", "Knowledge extraction", "A proof of knowledge specifies a theoretical extractor for the witness under stated conditions."),
             { ...definitions.zk_simulation, id: "simulation_soundness" }
           ]

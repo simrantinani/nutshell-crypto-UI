@@ -446,6 +446,10 @@ Start with the data, the people who should have access and the events the system
 
       Compare AES with AES-GCM. AES transforms one 128-bit block at a time. GCM specifies how to use a block cipher to protect a message and authenticate associated data. AES-GCM accepts a message whose length is not a multiple of 16 bytes, so the application does not have to add block padding.
     </p>
+    <p className="mb-6">
+      <strong>How can an auction check a sealed bid?</strong> Suppose bids must be whole numbers from 0 to 255. A bidder chooses 42 and sends a <a className="underline" href="#topic/primitives/pedersen">Pedersen commitment</a> to that amount.
+      A <a className="underline" href="#topic/primitives/bulletproofs">range proof</a> lets the auction check the limit while the amount stays hidden. When bidding closes, the bidder reveals 42 and the original randomness so everyone can check the opening.
+    </p>
 <div id="GroupParametersTree">
   <AutoTreeDOM destination={destination} raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
 </div>

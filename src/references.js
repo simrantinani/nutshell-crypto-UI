@@ -384,6 +384,7 @@ export const signingDocs = {
 };
 
 export const goalDocs = {
+  hashes: publication("hash_goals", "Cryptographic hash function", "Definitions of the three resistance properties expected of cryptographic hash functions.", "NIST glossary · Cryptographic hash function", "https://csrc.nist.gov/glossary/term/Cryptographic_hash_function", "Glossary"),
   privacy: rfc("privacy_terms", "Privacy considerations for Internet protocols", "Defines anonymity and unlinkability from the perspective of an observer.", 6973, "Informational"),
   covert: publication("covert_channel_goal", "Steganography", "What it means for an observer to be unable to tell whether a hidden message is present.", "Hopper · Carnegie Mellon", "https://csd.cs.cmu.edu/academics/doctoral/degrees-conferred/nicholas-j-hopper", "Thesis abstract"),
   availability: publication("availability_goal", "Availability", "Timely and reliable access to information and services.", "NIST glossary · Availability", "https://csrc.nist.gov/glossary/term/Availability", "Glossary"),
@@ -408,10 +409,33 @@ export const exchangeDocs = {
   csidh: publication("csidh_project", "CSIDH project", "A research proposal for non-interactive key exchange.", "CSIDH · project overview", "https://csidh.isogeny.org/", "Research"),
 };
 
+export const primitiveDocs = {
+  pedersen: publication("pedersen_notes", "Pedersen commitments", "Explains hiding, binding and the additive property.", "ZKDocs · Pedersen", "https://www.zkdocs.com/docs/zkdocs/commitments/pedersen/", "Reference"),
+  hash: publication("hash_notes", "Hash commitments", "Lecture 17 discusses committing to a value with randomness.", "MIT OpenCourseWare · MAS.S62", "https://ocw.mit.edu/courses/mas-s62-cryptocurrency-design-and-engineering-fall-2025/mitmas_s62f25_lec17_1080p_transcript.pdf", "Lecture"),
+  twisted: publication("twisted_elgamal", "Twisted ElGamal encryption", "Section 2 describes a ciphertext that contains a Pedersen commitment.", "Solana · Twisted ElGamal", "https://spl.solana.com/assets/files/twisted_elgamal-2115c6b1e6c62a2bb4516891b8ae9ee0.pdf", "Specification"),
+  integer: publication("integer_commitments", "Integer commitments", "Background on commitments to integers using an RSA modulus.", "IACR ePrint · 2025/081", "https://eprint.iacr.org/2025/081", "Preprint"),
+  nonmalleable: publication("nm_commits", "Non-malleable commitments", "Explains why hiding alone leaves open the question of related commitments.", "Constant-Round Non-Malleable Commitments", "https://www.cs.cornell.edu/~rafael/papers/cnmc-full.pdf", "Paper"),
+  extract: publication("extract_commits", "Extractable commitments", "Section 4.1 describes the committed value an extractor should recover.", "Cornell · extractable commitments", "https://www.cs.cornell.edu/~rafael/papers/BBsmc.pdf", "Paper"),
+  equivocal: publication("equivocal_commits", "Equivocal commitments", "Describes simulated commitments in a secure computation proof.", "Adaptive and Concurrent Secure Computation", "https://www.cs.rochester.edu/u/muthuv/adapuc.pdf", "Paper"),
+  sigma: publication("sigma_notes", "On Σ-protocols", "Definitions of special soundness and special honest-verifier zero knowledge.", "Damgård · On Σ-protocols", "https://cs.au.dk/~ivan/Sigma.pdf", "Lecture"),
+  bullet: publication("bulletproofs_paper", "Bulletproofs", "Short zero-knowledge proofs for range statements and other claims.", "Stanford · Bulletproofs", "https://crypto.stanford.edu/bulletproofs/", "Project"),
+  snark: publication("snark_intro", "What are zk-SNARKs?", "An introduction to succinct non-interactive proofs in Zcash.", "Zcash · zk-SNARKs", "https://z.cash/learn/what-are-zk-snarks/", "Overview"),
+  stark: publication("stark_intro", "STARK technology", "Explains transparency and verification of computations.", "StarkWare · STARKs", "https://starkware.co/stark/", "Overview"),
+  fri: publication("fri_paper", "Fast Reed-Solomon Interactive Oracle Proofs of Proximity", "The original FRI paper describes testing proximity to a Reed–Solomon code.", "ICALP 2018 · FRI", "https://doi.org/10.4230/LIPIcs.ICALP.2018.14", "Paper"),
+  ot: publication("ot_notes", "Oblivious transfer", "A comparison of two choices and a larger menu of possible messages.", "Stanford · Oblivious Transfer", "https://crypto.stanford.edu/pbc/notes/crypto/ot.html", "Lecture"),
+  extension: publication("ot_ext", "More Efficient Oblivious Transfer Extensions", "How base transfers support larger batches of transfers.", "ALSZ · OT extensions", "https://encrypto.de/papers/ALSZ17.pdf", "Paper"),
+  delay: publication("vdf_survey", "A Survey of Two Verifiable Delay Functions", "Covers sequential evaluation, public verification and RSA groups.", "Stanford · VDF survey", "https://crypto.stanford.edu/~dabo/pubs/papers/VDFsurvey.pdf", "Survey"),
+  isogeny: publication("vdf_curves", "Delay functions from curves", "Places isogeny-based delay functions in the context of earlier proposals.", "Cybersecurity · delay functions", "https://link.springer.com/article/10.1186/s42400-023-00189-2", "Paper"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    {
+      id: "advanced_primitives", name: "Commitments, proofs, oblivious transfer and delay functions",
+      nodes: Object.values(primitiveDocs),
+    },
     {
       id: "implementation_blindingList", name: "Implementation safeguards and random generation",
       nodes: [

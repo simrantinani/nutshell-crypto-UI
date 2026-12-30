@@ -12,6 +12,11 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("FRI", "Fast Reed–Solomon interactive oracle proof of proximity", "primitives/fri"),
+  term("OT", "Oblivious transfer", "primitives/ot_1of2"),
+  term("VDF", "Verifiable delay function", "primitives/vdf_rsa"),
+  term("zk-SNARK", "Zero-knowledge succinct non-interactive argument of knowledge", "primitives/zk_snarks"),
+  term("zk-STARK", "Zero-knowledge scalable transparent argument of knowledge", "primitives/zk_starks"),
   term("FROST", "Flexible Round-Optimized Schnorr Threshold", "signatures/frost"),
   term("KCI", "Key-compromise impersonation resistance", "SecurityGoalsAndProperties/kci_resistance"),
   term("VSS", "Verifiable secret sharing", "primitives/vss"),

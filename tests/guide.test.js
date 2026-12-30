@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 74);
+  assert.ok(glossary.length >= 79);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -328,14 +328,15 @@ test("shared mode labels retain the same source and warning across chapters", ()
   assert.equal(resolveTopic("#topic/PaddingSchemes/pkcs1_v15_enc").node.status, "legacy");
 });
 
-test("cipher, signature, mode, padding, key management and implementation maps cite every leaf", () => {
+test("completed maps cite and explain every leaf", () => {
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
     assert.ok(node.description?.trim() && node.reference && node.source, node.id);
   }
   [
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
-    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric,
+    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric, maps.primitives,
+    maps.SecurityGoalsAndProperties,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -389,4 +390,22 @@ test("historical names keep their destinations and warnings", () => {
   assert.equal(topic("primitives/ntru").reference, "NIST · PQC round three");
   assert.match(topic("KeyExchange/curve3617").name, /Curve41417/);
   assert.equal(topic("KeyExchange/threebears").reference, "NIST · PQC round two");
+});
+
+test("the sealed bid example links to separate commitment and proof branches", () => {
+  for (const [id, branch] of [["pedersen", "commitments"], ["bulletproofs", "zk"], ["fri", "zk"]]) {
+    const href = "#topic/primitives/" + id;
+    const topic = resolveTopic(href);
+    assert.equal(topic.ancestors.at(-1), branch);
+    assert.equal(searchTopics(id)[0].href, href);
+    if (id !== "fri") assert.ok(app.includes('href="' + href + '"'));
+  }
+});
+
+test("special soundness and special HVZK share a source and have distinct definitions", () => {
+  const sound = resolveTopic("#topic/SecurityGoalsAndProperties/special_soundness").node;
+  const privacy = resolveTopic("#topic/SecurityGoalsAndProperties/special_hvzk").node;
+  assert.ok(sound.source && sound.source === privacy.source);
+  assert.notEqual(sound.description, privacy.description);
+  assert.equal(searchTopics("special HVZK")[0].node, privacy);
 });
