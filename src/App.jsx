@@ -2,11 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
+import DeploymentComparison from "./components/DeploymentComparison";
 import PemLabels from "./components/PemLabels";
 import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
-import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, ProofModelsAndTechniques} from "./mindMaps";
+import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
 
 // Sidebar component
 function Sidebar({ maps, onReferences, onTopic }) {
@@ -240,6 +241,7 @@ const maps = [
     children: [
       { id: "DesignTrustModels", name: "Design & Trust Models" },
       { id: "deployment", name: "Deployment Architectures" },
+      { id: "compare-deployments", name: "Compare Ticket Signers" },
     ],
   },
   {
@@ -632,31 +634,30 @@ Start with the data, the people who should have access and the events the system
 <section id="trust" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Trust Models and Deployment Architectures</h2>
 
-  <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-Cryptographic protocols establish mechanisms for secure communication, but their security guarantees ultimately depend on how trust is introduced, managed, and verified within a system.
-In particular, the question of which public key corresponds to which entity, and who attests to that binding, is foundational.
-Trust and deployment models specify the environment in which cryptographic systems are instantiated. They define how public keys are bound to identities, how credentials are verified, and what assumptions users and systems are expected to accept. 
- </p>
-<div id="DesignTrustModels">
-  <AutoTreeDOM destination={destination} raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} />
-</div>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-  Trust models govern how entities in a system establish and evaluate the authenticity of cryptographic credentials. 
-  They define the assumptions and structures under which a participant decides to accept a public key, a certificate, or an attestation as valid. 
-  In centralized settings, this often takes the form of certificate hierarchies rooted in trusted authorities, such as in X.509-based PKI.
-   Alternative models include web-of-trust systems, in which trust is decentralized and transitive, and out-of-band verification schemes tailored for peer-to-peer applications. 
-  The choice of trust model reflects a system’s threat assumptions, administrative control, and usability requirements, shaping how identity, authorization, and revocation are managed across its lifecycle. 
+  <p className="mb-5">
+    A gate scanner can check a ticket’s signature with a public key. But why should it trust that key? And who can ask the railway to sign a new ticket?
   </p>
+  <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
+    onClick={() => setCheatSheetNode({ id: "trust_anchor" })}>
+    How a ticket gets signed · 4 steps
+  </button>
+  <p className="mb-4">
+    A <strong>trust model</strong> explains whose claims you accept and under which conditions. For example, a university can confirm that a passenger is a student. The railway decides whether that student qualifies for a discount.
+  </p>
+  <div id="DesignTrustModels">
+    <AutoTreeDOM destination={destination} raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} />
+  </div>
 
   <h3 id="deployment" className="mt-8 text-xl font-semibold">Deployment architectures</h3>
-  <p className="mt-4 text-base text-gray-700 dark:text-gray-300">
-    Deployment architectures give physical and procedural form to the abstract assumptions codified in trust models. 
-    They define where keys are generated and stored, how cryptographic operations are distributed across clients, servers, and hardware modules, and what trust boundaries are enforced at runtime. 
-    In centralized architectures, such as those based on public key infrastructures (PKIs), trust is anchored in a small number of well-known authorities that issue and revoke certificates.
-    Federated architectures, which are used in systems like SAML or OpenID Connect, distribute trust across domains, allowing each organization or service provider to manage its own users and credentials while relying on shared protocols for interoperability.
-    In hardware-rooted architectures, cryptographic keys are stored and used within secure hardware, such as Trusted Platform Modules (TPMs), secure elements, or Hardware Security Modules (HSMs).
-Decentralized systems like blockchains replace centralized roots of trust with consensus among distributed nodes, while systems like Key Transparency, Certificate Transparency, and Rekor introduce public logs that allow clients to verify key bindings and detect equivocation.
-</p>
+  <p className="my-4">
+    A <strong>deployment architecture</strong> determines where keys live and which systems use them. A key management service (KMS) can control who requests signatures. It can also use a hardware security module (HSM) to protect the key. These choices can work together.
+  </p>
+  <div id="DeploymentArchitectures">
+    <AutoTreeDOM destination={destination} raw={DeploymentArchitectures} openCheatSheet={setCheatSheetNode} />
+  </div>
+  <div id="compare-deployments">
+    <DeploymentComparison />
+  </div>
 </section>
 <div className="h-px bg-border my-12" />
 

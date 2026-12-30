@@ -167,7 +167,7 @@ test("each certificate lesson opens from its searchable map entry", () => {
   });
 });
 
-test("every protocol and encoding leaf has a description and a catalogued source", () => {
+test("every protocol, encoding, trust and deployment leaf has a description and a catalogued source", () => {
   const records = StandardsByTopic.nodes.flatMap(group => group.nodes);
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
@@ -177,6 +177,20 @@ test("every protocol and encoding leaf has a description and a catalogued source
     assert.equal(node.reference, source.reference, node.name);
     assert.equal(node.reviewed, source.reviewed, node.name);
   }
+  check(maps.DesignTrustModels);
+  check(maps.DeploymentArchitectures);
   check(maps.Protocols);
   check(maps.EncodingFormats);
+});
+
+test("ticket lessons follow searchable trust and deployment bookmarks", () => {
+  const path = lookupLesson("trust_anchor").path;
+  const ids = ["trust_anchor", "managed_signer", "local_verification", "issuer_rotation"];
+  assert.deepEqual(path.lessons.map(step => step.id), ids);
+  ids.forEach((id, i) => {
+    const tree = i === 0 ? "DesignTrustModels" : "DeploymentArchitectures";
+    const { node } = resolveTopic("#topic/" + tree + "/" + id);
+    assert.ok(searchTopics(node.name).some(result => result.node === node));
+    assert.equal(node.source, path.lessons[i].source.source);
+  });
 });

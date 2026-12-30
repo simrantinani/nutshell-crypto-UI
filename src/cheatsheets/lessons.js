@@ -1,4 +1,4 @@
-import { docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
+import { trustDocs, docs, x25519, ed25519, mlkem, hybridTls, entropy, randomBits, wrapping, lifecycle, aead, aes, gcm, hkdf, hmac, sha256, tls13 } from "../references.js";
 
 export const paths = [
   {
@@ -170,6 +170,39 @@ export const paths = [
         answer: "A common PEM representation wraps the certificate bytes in Base64 and surrounds them with BEGIN CERTIFICATE and END CERTIFICATE lines.",
         example: "Exporting the same certificate as DER and PEM gives two different files. Decoding the Base64 body of this PEM recovers the DER bytes.",
         limit: "The .pem extension alone cannot tell you what the file contains. A PEM file can also hold a private key. Check the label before sharing.",
+      },
+    ],
+  },
+  {
+    name: "How a ticket gets signed",
+    lessons: [
+      {
+        id: "trust_anchor", title: "Trust anchors", source: docs.certificate,
+        question: "How does the gate recognize the railway?",
+        answer: "The operator provisions a trusted root key on the scanner. The scanner can then validate a path from the ticket signer’s certificate to that root.",
+        example: "The scanner also checks that the certified key belongs to a permitted railway and is authorized for ticket signing.",
+        limit: "A root key supplied only by the ticket itself would let the ticket choose whom the scanner trusts.",
+      },
+      {
+        id: "managed_signer", title: "Managed signing", source: trustDocs.signing,
+        question: "Where does the private key go?",
+        answer: "The railway can keep it inside a key management service. An authorized application sends a signing request and receives the signature.",
+        example: "After approving payment, the app requests a signature over the ticket ID, route and expiry encoded together.",
+        limit: "The key service checks access to the key. The railway app is responsible for checking the sale.",
+      },
+      {
+        id: "local_verification", title: "Offline verification", source: trustDocs.signing,
+        question: "Can the gate check the ticket in a tunnel?",
+        answer: "Yes, if the gate already has the trusted verification key and the necessary validation data. It checks the signature over the signed ticket bytes locally.",
+        example: "The gate can also compare the signed route and expiry with its station and clock.",
+        limit: "Two gates can verify the same signature. Detecting a second use across gates requires shared redemption records.",
+      },
+      {
+        id: "issuer_rotation", title: "Changing signing keys", source: lifecycle,
+        question: "What happens to tickets sold before a planned key change?",
+        answer: "Distribute the new verification key first. Switch issuance to the new key while retaining the old public key for outstanding tickets.",
+        example: "A Sunday ticket still works on Monday because the gate can select the previous trusted public key by its identifier.",
+        limit: "This assumes routine rotation. A suspected compromise requires a separate decision about revocation and outstanding tickets.",
       },
     ],
   },

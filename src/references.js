@@ -127,10 +127,34 @@ export const docs = {
   capnp: publication("capnp", "Cap’n Proto", "A binary serialization format organized into segments and words for direct access to structured messages.", "Cap’n Proto encoding", "https://capnproto.org/encoding.html", "Specification"),
 };
 
+export const trustDocs = {
+  federation: publication("federation_guidance", "Identity federation", "How a relying party evaluates assertions from an identity provider.", "SP 800-63C-4", "https://pages.nist.gov/800-63-4/sp800-63c.html", "Final"),
+  hosts: publication("host_check", "SSH host keys", "How StrictHostKeyChecking handles new and changed keys.", "OpenSSH ssh_config(5)", "https://man.openbsd.org/ssh_config.5", "Manual"),
+  web: publication("gnu_trust", "Web of trust", "Chapter 3 distinguishes key validity from trust in an introducer.", "GNU Privacy Handbook", "https://www.gnupg.org/gph/en/manual.pdf", "Handbook"),
+  mpc: publication("mpc_models", "Participant models", "Assumptions about how participants behave in secure computation.", "NIST STPPA 2 · MPC", "https://csrc.nist.gov/CSRC/media/Projects/pec/documents/stppa-02-MPC-lu-ostrovsky.pdf", "Workshop slides"),
+  threshold: nist("threshold_report", "Threshold schemes", "Distributed cryptographic operations and their implementation assumptions.", "NIST IR 8214", "ir/8214"),
+  setup: publication("setup_notes", "Setup assumptions", "A discussion of reference strings and transparent setup.", "Arboretum", "https://arboretum.z.cash/pdf/arboretum-complete.pdf#page=200", "Background"),
+  insider: publication("insider_definition", "Insider threat", "Risks involving someone with authorized access.", "NIST glossary · Insider threat", "https://csrc.nist.gov/glossary/term/insider_threat", "Glossary"),
+  quantum: publication("quantum_definition", "Post-quantum terminology", "What it means to consider a quantum-capable adversary.", "NIST glossary · Post-quantum algorithm", "https://csrc.nist.gov/glossary/term/post_quantum_algorithm", "Glossary"),
+  failure: publication("failure_definition", "Fail secure", "Preserving security properties during a failure.", "NIST glossary · Fail secure", "https://csrc.nist.gov/glossary/term/fail_secure", "Glossary"),
+  clocks: rfc("time_ops", "Time synchronization", "Operational guidance for network time services.", 8633, "Best Current Practice"),
+  storage: publication("key_storage", "Key storage", "Protection of key material throughout its lifetime.", "OWASP Key Management Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html", "Guidance"),
+  signing: publication("aws_signing", "Asymmetric keys in a managed service", "How private key operations and public key use differ.", "AWS KMS · Key types", "https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html", "Product guide"),
+  policy: publication("aws_policy", "Key policies", "Permissions for principals using a managed key.", "AWS KMS · Key policies", "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html", "Product guide"),
+  audit: publication("aws_audit", "Key activity logs", "How CloudTrail records KMS API activity.", "AWS KMS · CloudTrail", "https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html", "Product guide"),
+  hardware: publication("cloud_hsm", "Hardware-backed keys", "How Cloud KMS integrates hardware security modules.", "Google Cloud HSM", "https://cloud.google.com/kms/docs/hsm", "Product guide"),
+  envelope: publication("cloud_envelope", "Envelope encryption", "Using separate keys for data and for wrapping data keys.", "Google Cloud KMS · Envelope encryption", "https://cloud.google.com/kms/docs/envelope-encryption", "Product guide"),
+  device: publication("android_keys", "Device keys", "Key use restrictions and hardware support on Android.", "Android Keystore", "https://developer.android.com/privacy-and-security/keystore", "Platform guide"),
+  ct: rfc("ct_v2", "Certificate Transparency v2", "Public logs for observing certificate issuance.", 9162, "Experimental"),
+  rats: rfc("rats_arch", "Remote attestation", "How a verifier appraises evidence for a relying party.", 9334, "Informational"),
+  rekor: publication("rekor_log", "Software signing transparency", "How Rekor records software signing events.", "Sigstore · Rekor", "https://docs.sigstore.dev/logging/overview/", "Project guide"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    { id: "trust_sources", name: "Trust and deployment", nodes: Object.values(trustDocs) },
     {
       id: "modules", name: "Cryptographic modules and policy",
       nodes: [

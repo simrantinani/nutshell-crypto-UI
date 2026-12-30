@@ -1,4 +1,4 @@
-import { docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -1977,75 +1977,121 @@ export const GroupParametersTree = {
 };
 
 export const DesignTrustModels = {
-  id: "design_trust_models",
-  name: "Design and Trust Models",
+  id: "design_trust_models", name: "Design and Trust Models",
   nodes: [
     {
-      id: "adversarial_models",
-      name: "Adversary Models",
+      id: "trust_paths", name: "How trust starts",
       nodes: [
-        {
-          id: "by_capability",
-          name: "By Capability",
-          nodes: [
-            { id: "honest_but_curious", name: "Honest-but-Curious (Semi-Honest)", nodes: [] },
-            { id: "malicious", name: "Malicious Adversary", nodes: [] },
-            { id: "covert", name: "Covert Adversary", nodes: [] }
-          ]
-        },
-        {
-          id: "by_positioning",
-          name: "By Positioning or Adaptivity",
-          nodes: [
-            { id: "static", name: "Static Adversary", nodes: [] },
-            { id: "adaptive", name: "Adaptive Adversary", nodes: [] },
-            { id: "insider", name: "Insider Attacker", nodes: [] },
-            { id: "quantum", name: "Quantum Adversary", nodes: [] }
-          ]
-        }
-      ]
+        related(docs.certificate, "trust_anchor", "Trust anchors", "A verifier starts with a key it already trusts. In X.509, it validates a certificate path against a configured trust anchor and the applicable constraints."),
+        related(trustDocs.hosts, "tofu", "Trust on first use (TOFU)", "An SSH client can remember a host key on first contact and flag later changes. The first connection still needs a reason to trust that key."),
+        related(trustDocs.hosts, "fingerprint_check", "Out-of-band verification", "Compare a new host key fingerprint with one obtained from the administrator over a separate, authenticated channel."),
+        related(trustDocs.web, "web_of_trust", "Web of trust", "You decide whose identity checks to rely on. Knowing that a key belongs to a friend is separate from trusting that friend to certify other people’s keys."),
+        related(trustDocs.federation, "identity_federation", "Identity federation", "A service accepts an assertion from an agreed identity provider after checking its issuer, audience and validity. The service decides what that user may do."),
+      ],
     },
     {
-      id: "participant_models",
-      name: "Participant & Authority Trust",
+      id: "adversarial_models", name: "Adversary models",
       nodes: [
-        { id: "trusted_setup", name: "Trusted Setup Assumption", nodes: [] },
-        { id: "no_trusted_setup", name: "Transparent Setup", nodes: [] },
-        { id: "semi_trusted_authority", name: "Semi-Trusted Authorities", nodes: [] },
-        { id: "multi_party_computation", name: "Threshold / MPC Trust Model", nodes: [] }
-      ]
+      {
+        id: "by_capability", name: "Participant behavior",
+        nodes: [
+          related(trustDocs.mpc, "honest_but_curious", "Honest-but-curious (semi-honest)", "A participant follows the protocol but may draw inferences from everything it sees."),
+          related(trustDocs.mpc, "malicious", "Malicious adversary", "The model allows a participant to depart from the prescribed protocol."),
+          related(trustDocs.mpc, "covert", "Covert adversary", "The model assumes participants are deterred by a meaningful chance of being caught cheating."),
+        ],
+      },
+      {
+        id: "by_positioning", name: "Access and timing",
+        nodes: [
+          related(trustDocs.mpc, "static", "Static adversary", "The model fixes which participants are compromised before the protocol begins."),
+          related(trustDocs.mpc, "adaptive", "Adaptive adversary", "The model lets the set of compromised participants change as the protocol runs."),
+          related(trustDocs.insider, "insider", "Insider threat", "A person with legitimate access may misuse it or cause harm by mistake."),
+        ],
+      },
+      {
+        id: "resources_model", name: "Computing resources",
+        nodes: [
+          related(trustDocs.quantum, "quantum", "Quantum adversary", "The security model allows the adversary to perform quantum computations."),
+        ],
+      },
+      ],
     },
     {
-      id: "network_assumptions",
-      name: "Network & Communication Assumptions",
+      id: "participant_models", name: "Participants and authorities",
       nodes: [
-        { id: "secure_channels", name: "Secure Channels ", nodes: [] },
-        { id: "authenticated_channels", name: "Authenticated Channels", nodes: [] },
-        { id: "global_clock", name: "Global Time / Clock Assumption", nodes: [] }
-      ]
+        related(trustDocs.federation, "semi_trusted_authority", "Limited authority", "A university may vouch for enrollment while a rail operator decides who qualifies for a discount."),
+        related(trustDocs.mpc, "multi_party_computation", "Multiparty computation (MPC)", "Several parties compute a result from private inputs. The protocol states what each party may learn and which parties may collude."),
+        related(trustDocs.threshold, "threshold_use", "Threshold signing", "A policy might require two of three participants to cooperate on one signature. The system can distribute the signing operation across key shares."),
+      ],
     },
     {
-      id: "setup_models",
-      name: "Setup and Environment Models",
+      id: "network_assumptions", name: "Communication and time",
       nodes: [
-        { id: "crs_model", name: "Common Reference String (CRS) Model", nodes: [] },
-        { id: "randomness_model", name: "Randomness Generation Assumption", nodes: [] }
-      ]
+        related(tls13, "secure_channels", "Secure channels", "TLS protects application data in transit between its endpoints. Each endpoint still handles the plaintext."),
+        related(tls13, "authenticated_channels", "Authenticated channels", "Check which peer identities the channel authenticates. A server certificate alone does not identify a passenger."),
+        related(trustDocs.clocks, "global_clock", "Clock assumptions", "An expiry check depends on the reader’s time. Specify how clocks stay synchronized and how much drift is acceptable."),
+      ],
     },
     {
-      id: "failure_resilience",
-      name: "Failure and Resilience Models",
+      id: "setup_models", name: "Setup and environment",
       nodes: [
-        { id: "fail_secure", name: "Fail-Secure", nodes: [] },
-        { id: "fail_open", name: "Fail-Open", nodes: [] },
-        { id: "robustness", name: "Robustness to Faults or Corruption", nodes: [] },
-        { id: "leakage_resilience", name: "Leakage Resilience", nodes: [] }
-      ]
-    }
-  ]
+        related(trustDocs.setup, "trusted_setup", "Trusted setup", "Some schemes need a parameter generation process that keeps certain intermediate secrets from being retained."),
+        related(trustDocs.setup, "no_trusted_setup", "Transparent setup", "Participants can reproduce or check how public parameters were generated without relying on someone to erase a secret."),
+        related(trustDocs.setup, "crs_model", "Common reference string (CRS)", "Participants use the same public string drawn from a specified distribution. The scheme determines how to generate it."),
+        related(randomBits, "randomness_model", "Randomness generation", "Key generation depends on the generator receiving enough unpredictable input from its entropy source."),
+      ],
+    },
+    {
+      id: "failure_resilience", name: "Failure and resilience",
+      nodes: [
+        related(trustDocs.failure, "fail_secure", "Fail-secure", "Preserve the required security property during a fault. A ticket office can suspend issuance when its signing key is unavailable."),
+        related(trustDocs.failure, "fail_open", "Fail-open", "A gate that admits everyone when its reader fails prioritizes passage over ticket enforcement. Consider safety and access policy separately."),
+        related(trustDocs.threshold, "robustness", "Robustness", "Specify how many unavailable or faulty participants the operation can tolerate and still finish correctly."),
+        related(trustDocs.threshold, "leakage_resilience", "Leakage resilience", "A model may allow limited information about internal state to escape. Its guarantees depend on what leakage it permits."),
+      ],
+    },
+  ],
 };
 
-
+export const DeploymentArchitectures = {
+  id: "deployment_architectures", name: "Deployment Architectures",
+  nodes: [
+    {
+      id: "key_location", name: "Where keys live",
+      nodes: [
+        related(trustDocs.storage, "app_key", "Application-held key", "The process loads the private key to sign locally. Protect its memory as well as the stored key and any backups."),
+        related(trustDocs.signing, "managed_signer", "Managed KMS", "A key management service can sign on an application’s behalf. With an asymmetric AWS KMS signing key, the private key stays in the service."),
+        related(trustDocs.hardware, "hardware_module", "Hardware security module (HSM)", "A hardware module can hold keys and perform operations inside its boundary. A managed KMS can use an HSM underneath."),
+        related(trustDocs.device, "device_keystore", "Device keystore", "A phone app can request a signature using an Android Keystore key. Hardware support and user authentication requirements vary by key and device."),
+      ],
+    },
+    {
+      id: "key_operations", name: "Who can use a key",
+      nodes: [
+        related(trustDocs.policy, "signing_permission", "Signing permission", "A service identity can receive permission to request signatures. The application still has to check the order before requesting one."),
+        related(trustDocs.signing, "local_verification", "Offline verification", "A scanner with a trusted copy of the issuer’s public key can verify signatures locally. A signature cannot tell it whether another gate already accepted the ticket."),
+        related(trustDocs.envelope, "envelope_encryption", "Envelope encryption", "Encrypt the file with a data key and wrap that key with a separate key in a KMS. Store the wrapped data key alongside the ciphertext."),
+      ],
+    },
+    {
+      id: "key_continuity", name: "Keeping service running",
+      nodes: [
+        related(lifecycle, "issuer_rotation", "Signing key rotation", "Distribute the next trusted public key before switching signers. During routine rotation, keep the old verification key for tickets that are still valid."),
+        related(trustDocs.failure, "signer_outage", "Signer outage", "If signing fails, hold the order for retry. An unsigned ticket would break the promise that every ticket has an issuer signature."),
+        related(lifecycle, "key_recovery", "Key recovery", "Plan separately for lost decryption keys and unavailable signers. Old encrypted records may require the original decryption key, while a new signer can issue future tickets."),
+      ],
+    },
+    {
+      id: "deployment_evidence", name: "Evidence and oversight",
+      nodes: [
+        related(trustDocs.audit, "kms_audit", "Audit logs", "An operator can review which identity requested a signing operation and when. Correlate that activity with the order record to check why."),
+        related(trustDocs.rats, "remote_attestation", "Remote attestation", "A verifier checks evidence about a device against policy. A relying party uses the result to decide whether to grant access."),
+        related(trustDocs.ct, "certificate_transparency", "Certificate Transparency", "Monitors can spot unexpected certificate issuance in public logs. Inclusion alone does not establish that the issuer followed its policy."),
+        related(trustDocs.rekor, "rekor", "Rekor", "Sigstore records software signing events in a transparency log. A release policy still needs to specify which signers to accept."),
+      ],
+    },
+  ],
+};
 
 export const SecurityGoalsAndProperties = {
   id: "security_goals",
