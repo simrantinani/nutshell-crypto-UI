@@ -148,24 +148,14 @@ useEffect(() => {
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out min-w-0">
       <div ref={nodeRef} data-topic={node.id} tabIndex={-1} className="w-max max-w-[min(16rem,75vw)] rounded-xl focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2">
         {isRoot ? (
-          <div className="
-            rounded-3xl p-2 
-            bg-node-gradient
-            shadow-soft ring-1 ring-node-ring border border-node-border
-            transition-all
-          ">
+          <div className="rounded-2xl bg-teal-500/15 p-1.5">
             <RippleButton
+              aria-expanded={hasChildren ? expanded : undefined}
               onClick={handleNodeClick}
-              rippleColor="rgba(124, 58, 237, 0.15)"
-              className={`
-                rounded-theme px-4 py-2.5
-                text-base font-semibold text-node-text
-                 bg-node-bg text-node-text
-    border border-node-border
-    hover:bg-node-hover hover:border-node-border
-    focus:outline-none focus:ring-2 focus:node-ring
-              `}
+              rippleColor="rgba(255,255,255,0.3)"
+              className="rounded-xl px-4 py-3 font-semibold text-white bg-teal-700 hover:bg-teal-800"
             >
+              {hasChildren && <span aria-hidden="true" className="mr-2">{expanded ? "−" : "+"}</span>}
              <span title={node.description || ""}>
   {node.name}
 </span>
@@ -176,7 +166,7 @@ useEffect(() => {
           <TopicLabel node={node} />
         ) : (
           <RippleButton
-            onClick={handleNodeClick}
+            aria-expanded={hasChildren ? expanded : undefined} onClick={handleNodeClick}
             rippleColor="rgba(124, 58, 237, 0.12)"
 className={`rounded-theme px-4 py-2.5
   text-base font-medium
@@ -352,7 +342,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
   return (
     <div
       ref={containerRef}
-      className="w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
+      className="map-board w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
     >
       <style>{`
         .ripple {
@@ -371,10 +361,10 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
         <div className="absolute bottom-2 right-2 z-10">
           <UiButton
             onClick={triggerCollapse}
-            className="w-3 h-3 flex items-center absolute bottom-2 right-0 z-0 !p-0"
-            title="Collapse All"
+            className="w-10 h-10 flex items-center justify-center !p-0"
+            aria-label="Collapse all" title="Collapse All"
           >
-            <Minimize2 className="w-3 h-3" />
+            <Minimize2 className="w-5 h-5" aria-hidden="true" />
           </UiButton>
         </div>
       )}

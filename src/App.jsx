@@ -1,6 +1,9 @@
+import Knot from "./components/Knot";
 import TopicBadge from "./components/TopicBadge";
 import React, { useState, useEffect } from "react";
-import { Sun, Moon, FolderTree, ChevronRight } from "lucide-react";
+import { Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
+  House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
+  Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import ClaimCheck from "./components/ClaimCheck";
@@ -15,8 +18,53 @@ import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
 
-// Sidebar component
-function Sidebar({ maps, onReferences, onTopic, onGlossary }) {
+const icons = {
+  overview: House, introduction: BookOpen, "reading-routes": Route, glossary: BookMarked, standards: Library,
+  "goals-threats": ShieldCheck, "building-blocks": Blocks, "modes-schemes": SlidersHorizontal,
+  algorithms: Binary, protocols: Network, trust: Handshake, libraries: Wrench, "under-the-hood": Cpu,
+};
+
+function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleTheme }) {
+  const [opened, setOpened] = useState({});
+  const [active, setActive] = useState("overview");
+  const search = React.useRef(null);
+  const toggle = React.useRef(null);
+
+  function focusSearch() {
+    setMenuOpen(Boolean(toggle.current.offsetWidth));
+    requestAnimationFrame(() => search.current?.select());
+  }
+
+  useEffect(() => {
+    const shortcut = event => {
+      if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+          event.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      focusSearch();
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  useEffect(() => {
+    const sections = maps.map(item => document.getElementById(item.id)).filter(Boolean);
+    function track() {
+      let top = -Infinity;
+      let current = "overview";
+      for (const section of sections) {
+        const y = section.getBoundingClientRect().top;
+        if (y <= 110 && y > top) {
+          top = y;
+          current = section.id;
+        }
+      }
+      setActive(current);
+    }
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    return () => window.removeEventListener("scroll", track);
+  }, [maps]);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -107,26 +155,46 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary }) {
     })
     .filter(Boolean);
 
-  return (
-    <aside onKeyDown={event => { if (event.key === "Escape") setMenuOpen(false); }}
-      className="sticky top-0 z-40 w-full shrink-0 lg:h-screen lg:w-72 flex flex-col bg-gradient-to-b from-[#f8fbff] to-[#e2e8f0] dark:from-[#0f172a] dark:to-[#1e293b] border-r border-border shadow-lg backdrop-blur-md">
-      <button type="button" className="flex items-center gap-2 px-4 py-3 font-semibold lg:hidden"
-        aria-controls="topics-menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-        <FolderTree size={18} aria-hidden="true" />{menuOpen ? "Close topics" : "Browse topics"}
-      </button>
-      <div id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[75dvh] flex-col bg-white shadow-lg dark:bg-slate-900 lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:bg-transparent lg:shadow-none lg:dark:bg-transparent`}>
-      <div className="px-4 py-2">
-        <input aria-label="Search topics"
-          type="search"
-          placeholder="Search topics..."
-          value={searchQuery}
-          onChange={(e) => { setLimit(12); setSearchQuery(e.target.value); }}
-          onKeyDown={handleSearchKeyDown}
-  className="mb-1 w-full px-3 py-2 rounded-md border border-muted shadow-sm bg-white dark:bg-gray-800 text-sm text-black dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
-       />
-      </div>
+  function jump(id) {
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView();
+  }
 
-      <nav onClick={() => setMenuOpen(false)} className="min-h-0 overflow-y-auto lg:flex-1 px-2 py-0 space-y-0">
+  return (
+    <aside onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false); }} className="guide-nav sticky top-0 z-40 w-full shrink-0 flex flex-col lg:h-screen lg:w-72"
+      onKeyDown={event => {
+        if (event.key !== "Escape") return;
+        setSearchQuery("");
+        setMenuOpen(false);
+        if (toggle.current.offsetWidth) toggle.current.focus();
+      }}>
+      <div className="flex items-center gap-1 px-4 h-14 lg:h-20 lg:px-6">
+        <button className="brand mr-auto" onClick={() => jump("overview")}>
+          <Layers size={30} strokeWidth={2.5}/> Nutshell
+        </button>
+        <button aria-label="Open search" className="lg:hidden p-2" onClick={focusSearch}><Search size={21}/></button>
+        <button aria-label="Toggle dark mode" aria-pressed={darkMode} onClick={toggleTheme} className="theme-switch">
+          {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
+          <span className="hidden lg:block">{darkMode ? "Light mode" : "Dark mode"}</span>
+        </button>
+        <button ref={toggle} className="lg:hidden p-2" aria-label={menuOpen ? "Close topics" : "Browse topics"}
+          aria-controls="topics-menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? <X/> : <Menu/>}
+        </button>
+      </div>
+      {menuOpen && <div aria-hidden="true" className="fixed inset-0 top-14 bg-slate-950/30 lg:hidden" onClick={() => setMenuOpen(false)}/>}
+      <div id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[80dvh] flex-col lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:pb-16`}>
+        <label className="topic-search">
+          <Search size={18}/>
+          <input aria-label="Search topics" type="search" ref={search} placeholder="Search topics"
+            value={searchQuery} onChange={event => {
+              setLimit(12);
+              setSearchQuery(event.target.value);
+              event.target.closest("aside").querySelector("nav").scrollTop = 0;
+            }} onKeyDown={handleSearchKeyDown}/>
+          {!searchQuery && <kbd className="hidden lg:block">/</kbd>}
+        </label>
+      <nav aria-label="Guide topics" className="min-h-0 overflow-y-auto overscroll-contain lg:flex-1 px-4 pb-4">
         {query && (
           <div className="px-2 pb-2">
             <p role="status" className="mb-1 text-xs font-semibold">
@@ -157,32 +225,30 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary }) {
             {!results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
           </div>
         )}
-        {filteredMaps.map((m) => (
-          <div key={m.id}>
-            <button
-              onClick={m.id === "standards" ? showReferences : m.id === "glossary" ? showGlossary : () =>
-                document.getElementById(m.id)?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="group w-full flex items-center gap-3 px-3 py-2 text-sm font-semibold text-node-text dark:text-white"
-            >
-              <FolderTree size={18} className="shrink-0" />
-              <span>{m.id === "standards" && referencesMatch ? "Search references" : m.name}</span>
-            </button>
-
-            {m.children?.map((child) => (
-              <button
-                key={child.id}
-                onClick={() =>
-                  document.getElementById(child.id)?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="pl-9 w-full flex items-center text-sm pr-3 py-1 text-muted-foreground hover:text-primary dark:hover:text-white"
-              >
-                <ChevronRight size={14} className="mr-2" />
-                {child.name}
-              </button>
-            ))}
-          </div>
-        ))}
+        {filteredMaps.map(m => {
+          const Icon = icons[m.id];
+          const expanded = Boolean(query || opened[m.id]);
+          const group = {overview: "Guide", "goals-threats": "Chapters", glossary: "Reference"}[m.id];
+          return (
+            <div key={m.id}>
+              {!query && group && <h2 className="nav-group">{group}</h2>}
+              <div className="nav-row" data-active={active === m.id}>
+                <button aria-current={active === m.id ? "location" : undefined}
+                  onClick={m.id === "standards" ? showReferences : m.id === "glossary" ? showGlossary : () => jump(m.id)}>
+                  <Icon size={18} className="shrink-0"/>
+                  {m.id === "standards" && referencesMatch ? "Search references" : m.name}
+                </button>
+                {!query && m.children.length > 0 &&
+                  <button aria-expanded={expanded} aria-label={m.name + " topics"}
+                    onClick={() => setOpened({...opened, [m.id]: !expanded})}>
+                    <ChevronRight size={16} className={expanded ? "rotate-90" : ""}/>
+                  </button>}
+              </div>
+              {expanded && m.children.map(child =>
+                <button key={child.id} onClick={() => jump(child.id)} className="nav-child">{child.name}</button>)}
+            </div>
+          );
+        })}
       </nav>
       </div>
     </aside>
@@ -202,7 +268,15 @@ function App() {
 
   const [glossaryQuery, setGlossaryQuery] = useState("");
   const [referenceQuery, setReferenceQuery] = useState("");
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    try { return localStorage.getItem("nutshell.theme") === "dark"; }
+    catch { return false; }
+  });
+  function toggleTheme() {
+    setDarkMode(!darkMode);
+    try { localStorage.setItem("nutshell.theme", darkMode ? "light" : "dark"); }
+    catch { /* Browsing without storage still supports switching themes. */ }
+  }
   const [cheatSheetNode, setCheatSheetNode] = useState(null);
 
   useEffect(() => {
@@ -210,8 +284,9 @@ function App() {
   }, [darkMode]);
 
 const maps = [
+  { id: "overview", name: "Overview", children: [] },
   { id: "reading-routes", name: "Reading Routes", children: [] },
-  { id: "glossary", name: "Glossary", children: [] },
+  { id: "introduction", name: "Introduction", children: [] },
   {
     id: "goals-threats",
     name: "Goals and Threats",
@@ -290,83 +365,36 @@ const maps = [
       { id: "HardnessAssumptions", name: "Hardness Assumptions" },
     ],
   },
+  { id: "glossary", name: "Glossary", children: [] },
   { id: "standards", name: "Standards & References", children: [] },
 ];
 
 
   return (
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
-  {/* Light mode only: tiled background + gradient */}
-{!darkMode && (
-  <div className="fixed inset-0 -z-10 pointer-events-none select-none" aria-hidden="true">
-    <div className="absolute inset-0 bg-[url('/data/img1.png')] bg-repeat bg-[length:1000px_1000px] opacity-[0.20]" />
-    <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/40 to-white/90" />
-  </div>
-)}
-
-
-
-
-     {/* 🔸 Foreground content above background */}
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
-      <Sidebar onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
+      <Sidebar darkMode={darkMode} toggleTheme={toggleTheme} onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="min-w-0 flex-1 flex flex-col">
-        {/* Top Bar */}
-        <header className="relative w-full h-[250px]">
-  {/* Banner content */}
-
- <div className="relative w-full h-[250px]">
-  <img
-    src="/data/img6.png"
-    alt=""
-    className="absolute inset-0 w-full h-full object-cover object-center z-0"
-  />
-  <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 to-[#1e293b]/50 z-10" />
-<div className="relative z-20 px-4 sm:px-8 py-8 sm:py-12 flex justify-between items-start">
-        {/* Title + Subtitle container */}
-      <div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white font-heading drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
-          Cryptography in a Nutshell
-        </h1>
-        <p className="text-base sm:text-xl text-white font-medium font-heading mt-5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.2)]">
-          Digestible Cryptography + Go-To Cheat Sheets
-        </p>
-      </div>
-
-  <button
-    onClick={() => setDarkMode(!darkMode)}
-    className="p-2 rounded-full bg-muted dark:bg-gray-700 hover:bg-primary/20 dark:hover:bg-primary-dark/20 transition shadow-md"
-    aria-label="Toggle dark mode"
-  >
-    {darkMode ? (
-      <Sun className="h-5 w-5 text-yellow-400" />
-    ) : (
-      <Moon className="h-5 w-5 text-primary" />
-    )}
-  </button>
-</div>
-</div>
-
-</header>
-
-  {cheatSheetNode && (
-  <CheatSheet node={cheatSheetNode} onBack={() => setCheatSheetNode(null)} />
-)}
-
-
-    <div className="flex-1 flex justify-start">
-<main className="relative min-w-0 [overflow-wrap:anywhere] w-full max-w-6xl py-10 lg:py-12 px-4 sm:px-8 lg:px-12 space-y-12 bg-transparent dark:bg-[#0f172a]">
-
-  {/* Tiled background image as a separate layer */}
-  {/* Main content sits above it */}
+        {cheatSheetNode && <CheatSheet node={cheatSheetNode} onBack={() => setCheatSheetNode(null)} />}
+        <div className="flex-1 flex justify-center">
+<main className="guide min-w-0 [overflow-wrap:anywhere] w-full max-w-6xl py-4 lg:py-8 px-4 sm:px-8 lg:px-10">
   <div className="relative z-10">
-    {/* All your content starts here */}
-
-  {/* Intro */}
-  <section className="mb-10">
+    <header id="overview" className="cover">
+      <Knot/>
+      <div className="relative z-10">
+        <div className="eyebrow"><BookOpen size={17}/> Interactive guide</div>
+        <h1>Cryptography <br/><span>in a Nutshell</span></h1>
+        <p>Digestible Cryptography <span className="block sm:inline">+ Go-To Cheat Sheets</span></p>
+        <a href="#introduction">Start reading <ArrowRight size={17}/></a>
+      </div>
+    </header>
+    <div id="reading-routes" className="scroll-mt-4">
+      <ReadingRoutes openLesson={setCheatSheetNode} />
+    </div>
+  <section id="introduction" className="mb-10 scroll-mt-6">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
       Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models.
@@ -389,10 +417,6 @@ const maps = [
     </div>
   </section>
 <div className="h-px bg-border my-12" />
-
-<div id="reading-routes" className="scroll-mt-16">
-  <ReadingRoutes openLesson={setCheatSheetNode} />
-</div>
 
 <section id="goals-threats" className="mb-12 scroll-mt-24 mb-12">
 
