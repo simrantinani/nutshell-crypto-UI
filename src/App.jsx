@@ -565,6 +565,11 @@ Start with the data, the people who should have access and the events the system
     In an ephemeral Diffie–Hellman exchange, both parties contribute fresh public values. Each uses its own private value and the other party’s public value to derive the shared secret. X25519 is one way to do this.
     The TLS 1.3 group <code>X25519MLKEM768</code> combines X25519 and ML-KEM-768. The handshake must also authenticate the peer.
   </p>
+  <p className="mb-6">
+    <strong>Who knows the password?</strong> In <a className="underline" href="#topic/KeyExchange/spake2">SPAKE2</a>, both parties share it.
+    In <a className="underline" href="#topic/KeyExchange/spake2_plus">SPAKE2+</a>, the verifier holds a registration record instead.
+    <a className="underline ml-1" href="#topic/KeyExchange/opaque">OPAQUE</a> also keeps the password hidden from the server during registration.
+  </p>
     {/* Signatures */}
 <div id="signatures">
   <AutoTreeDOM destination={destination} raw={signatures} openCheatSheet={setCheatSheetNode} />

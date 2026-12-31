@@ -471,6 +471,13 @@ export const KeyExchange = {
   nodes: [
     { id: "hybrid_tls", name: "Hybrid TLS 1.3", nodes: [hybridTls] },
     {
+      id: "pake",
+      name: "Password-authenticated key exchange (PAKE)",
+      showDescription: true,
+      description: "A PAKE lets two parties use a password to authenticate a session and agree on a key. The inputs depend on whether both parties know the password or one holds a registration record.",
+      nodes: [exchangeDocs.spake2, exchangeDocs.spake2_plus, exchangeDocs.opaque],
+    },
+    {
       id: "ffdhe",
       name: "Finite Field DH",
       nodes: [
@@ -499,13 +506,13 @@ export const KeyExchange = {
     {
       id: "isogeny",
       name: "Isogeny-based",
+      showDescription: true,
+      description: "This branch collects historical and research proposals. Older bookmarks for SIDW and TACKE lead here because the guide could not verify those names as distinct key exchange protocols.",
       nodes: [
         related(exchangeDocs.sike, "sidh", "SIDH", "A historical key agreement protocol used in the design of SIKE. The project advises against using either one.", "broken"),
         shared.csidh,
-        { id: "bsidh", name: "B-SIDH", status: "caution", nodes: [] },
-        { id: "sidw", name: "SIDW (Supersingular Isogeny Walks)", status: "caution", nodes: [] },
-        { id: "csurf", name: "CSURF-DH", status: "research", nodes: [] },
-        { id: "tacke", name: "TACKE (unverified name)", status: "caution", nodes: [] },
+        { ...exchangeDocs.bsidh, status: "caution" },
+        { ...exchangeDocs.csurf, status: "research" },
       ],
     },
     {
@@ -519,7 +526,7 @@ export const KeyExchange = {
       id: "algebraic",
       name: "Algebraic",
       nodes: [
-        { id: "aedh", name: "Algebraic Eraser DH (AE-DH)", status: "caution", nodes: [] },
+        { ...exchangeDocs.eraser, status: "caution" },
       ],
     },
     {

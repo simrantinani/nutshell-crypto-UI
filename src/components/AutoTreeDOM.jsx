@@ -198,6 +198,11 @@ className={`rounded-theme px-4 py-2.5
 
           </RippleButton>
         )}
+        {expanded && node.showDescription && node.description && (
+          <p className="mt-2 max-w-[min(16rem,75vw)] whitespace-normal text-left text-sm">
+            {node.description}
+          </p>
+        )}
       </div>
 
       <AnimatePresence initial={false}>

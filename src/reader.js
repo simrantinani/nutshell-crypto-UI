@@ -12,6 +12,11 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("PAKE", "Password-authenticated key exchange", "KeyExchange/spake2",
+    "A protocol that uses a password to authenticate a session and establish a shared key. SPAKE2 is an example where both parties know the password."),
+  term("SPAKE2", "Balanced password-authenticated key exchange", "KeyExchange/spake2"),
+  term("SPAKE2+", "Augmented SPAKE2", "KeyExchange/spake2_plus"),
+  term("OPAQUE", "Augmented password-authenticated key exchange", "KeyExchange/opaque"),
   term("PPT", "Probabilistic polynomial time", "AdversarialCapabilities/ppt"),
   term("QPT", "Quantum polynomial time", "AdversarialCapabilities/quantum"),
   term("Dolev–Yao", "Symbolic network model", "AdversarialCapabilities/dolev_yao"),
@@ -121,7 +126,7 @@ export const glossary = [
   term("Zero knowledge", "ZK proofs and simulation", "ProofModelsAndTechniques/zero_knowledge_simulation"),
 ].sort((a, b) => a.name.localeCompare(b.name, "en"));
 
-const compact = text => text.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
+const compact = text => text.normalize("NFKC").toLowerCase().replace(/([a-z0-9])\+/g, "$1plus").replace(/[^a-z0-9]/g, "");
 
 export function findTerms(query) {
   if (!query.trim()) return glossary;

@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 90);
+  assert.ok(glossary.length >= 94);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -337,7 +337,7 @@ test("completed maps cite and explain every leaf", () => {
     maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
     maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric, maps.primitives,
     maps.SecurityGoalsAndProperties, maps.GroupParametersTree, maps.MathematicalStructures,
-    maps.AdversarialCapabilities,
+    maps.AdversarialCapabilities, maps.KeyExchange,
   ].forEach(check);
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
@@ -448,4 +448,29 @@ test("the ticket example separates network observations and endpoint state", () 
   }
   assert.equal(searchTopics("known plaintext")[0].ancestors.at(-1), "oracle_access");
   assert.equal(findTerms("QPT")[0].topic.node.id, "quantum");
+});
+
+test("password exchanges keep distinct names, links and RFCs", () => {
+  for (const [name, id, number] of [
+    ["SPAKE2", "spake2", 9382], ["SPAKE2+", "spake2_plus", 9383], ["OPAQUE", "opaque", 9807],
+  ]) {
+    const href = "#topic/KeyExchange/" + id;
+    const topic = resolveTopic(href);
+    assert.equal(topic.node.reference, "RFC " + number);
+    assert.equal(topic.node.stage, "Informational");
+    assert.equal(searchTopics(name)[0].href, href);
+    assert.equal(findTerms(name)[0].topic.href, href);
+    assert.ok(app.includes('href="' + href + '"'));
+  }
+  assert.equal(searchTopics("spake2 plus")[0].node.id, "spake2_plus");
+  assert.equal(searchTopics("SPHINCS+")[0].title, "SPHINCS+");
+});
+
+test("retired exchange names open the section and published proposals retain warnings", () => {
+  for (const id of ["tacke", "sidw"]) {
+    assert.equal(resolveTopic("#topic/KeyExchange/" + id).href, "#topic/KeyExchange/isogeny");
+  }
+  for (const [id, status] of [["bsidh", "caution"], ["csurf", "research"], ["aedh", "caution"]]) {
+    assert.equal(resolveTopic("#topic/KeyExchange/" + id).node.status, status);
+  }
 });

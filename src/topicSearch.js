@@ -3,7 +3,7 @@ import * as maps from "./mindMaps.js";
 // Node IDs are unique within each map. Scope links to that map so a topic
 // keeps its URL when it moves between branches in the same tree.
 function normalize(text) {
-  return text.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return text.toLowerCase().normalize("NFKC").replace(/([a-z0-9])\+/g, "$1 plus ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 const topics = [];
@@ -26,6 +26,8 @@ for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 const links = new Map(topics.map(topic => [topic.href, topic]));
 // Keep bookmarks working after a topic changes maps or duplicates are merged.
 const redirects = new Map([
+  ["KeyExchange/sidw", "KeyExchange/isogeny"],
+  ["KeyExchange/tacke", "KeyExchange/isogeny"],
   ["KeyExchange/rlwe_dh", "KeyExchange/newhope"],
   // Keep old links when a definition moves. Ambiguous labels open their broader topic.
   ["HardnessAssumptions/idealized_models", "ProofModelsAndTechniques/idealized_models"],

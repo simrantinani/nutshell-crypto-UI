@@ -14,8 +14,8 @@ function iso(id, name, description, edition, number) {
   return publication(id, name, description, "ISO/IEC " + edition, "https://www.iso.org/standard/" + number + ".html", "Published");
 }
 
-function rfc(id, name, description, number, stage) {
-  return publication(id, name, description, "RFC " + number, "https://www.rfc-editor.org/info/rfc" + number, stage);
+function rfc(id, name, description, number, stage, reviewed) {
+  return publication(id, name, description, "RFC " + number, "https://www.rfc-editor.org/info/rfc" + number, stage, reviewed);
 }
 
 function draft(id, name, description, slug) {
@@ -392,6 +392,12 @@ export const goalDocs = {
 };
 
 export const exchangeDocs = {
+  spake2: rfc("spake2", "SPAKE2", "A balanced password-authenticated key exchange (PAKE). Two parties that share a password derive a session key and confirm that they agree on the key.", 9382, "Informational", "2026-12-31"),
+  spake2_plus: rfc("spake2_plus", "SPAKE2+", "An augmented PAKE. The client uses a password and the verifier uses a registration record derived from it. The two roles have different inputs.", 9383, "Informational", "2026-12-31"),
+  opaque: rfc("opaque", "OPAQUE", "An augmented PAKE for client and server authentication. The protocol keeps the password hidden from the server even during registration.", 9807, "Informational", "2026-12-31"),
+  bsidh: publication("bsidh", "B-SIDH", "Craig Costello’s historical variant of SIDH. The name identifies a separate proposal from the CSIDH family. This entry is for reading older papers.", "Costello · B-SIDH", "https://www.microsoft.com/en-us/research/publication/b-sidh-supersingular-isogeny-diffie-hellman-using-twisted-torsion/", "Paper", "2026-12-31"),
+  csurf: publication("csurf", "CSURF", "A research variant of CSIDH described in the paper CSIDH on the Surface. The authors use CSURF-512 for a particular parameter set.", "PQCrypto 2020 · CSIDH on the Surface", "https://biblio.ugent.be/publication/8665496", "Paper", "2026-12-31"),
+  eraser: publication("aedh", "Algebraic Eraser", "Older entries in this guide used the label AE-DH. The 2015 NIST Lightweight Cryptography Workshop slides describe this historical key agreement proposal as Algebraic Eraser.", "Lightweight Cryptography Workshop · Algebraic Eraser", "https://csrc.nist.gov/csrc/media/events/lightweight-cryptography-workshop-2015/documents/presentations/session8-atkins-gunnell.pdf", "Presentation", "2026-12-31"),
   hpke: rfc("rfc9180", "Hybrid Public Key Encryption (HPKE)", "Combines key encapsulation, key derivation and authenticated encryption. Hybrid here refers to public-key and symmetric techniques.", 9180, "Informational"),
   dh: rfc("dh_ansi", "Finite-field DH in CMS", "Documents a Diffie-Hellman method based on an ANSI X9.42 draft.", 2631, "Proposed Standard"),
   cms: rfc("dh_cms", "X25519 and X448 in CMS", "Describes ECDH and the X9.63 key derivation function in Cryptographic Message Syntax.", 8418, "Proposed Standard"),
