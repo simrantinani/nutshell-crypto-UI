@@ -369,7 +369,13 @@ const maps = [
   <section className="mb-10">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-What happens when you open a train ticket in your browser? Follow the ticket from a security goal to a protected connection, or explore the maps below. Select an underlined topic to open its cheat sheet.
+      Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models.
+    </p>
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+      This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level, from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.
+    </p>
+    <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
+      What happens when you open a train ticket in your browser? Follow the ticket from a security goal to a protected connection, or explore the maps below. Select an underlined topic to open its cheat sheet.
     </p>
     <div className="flex flex-wrap gap-3">
       <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"

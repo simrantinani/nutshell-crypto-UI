@@ -21,7 +21,7 @@ export const paths = [
       {
         id: "aes", title: "AES", source: aes,
         question: "Which number tells you the size of the block?",
-        answer: "The Advanced Encryption Standard always processes 128 bits (16 bytes) per block. The number in AES-128, AES-192 or AES-256 gives the key length.",
+        answer: "NIST published the Advanced Encryption Standard in 2001. AES always processes 128 bits (16 bytes) per block. The number in AES-128, AES-192 or AES-256 gives the key length.",
         example: "With AES-256 the key occupies 32 bytes. Each block of the cipher still occupies 16 bytes.",
         limit: "Choosing a longer key does not add message authentication. A mode such as GCM supplies that part.",
       },

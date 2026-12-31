@@ -26,6 +26,8 @@ for (const [tree, root] of Object.entries(maps)) visit(tree, root, []);
 const links = new Map(topics.map(topic => [topic.href, topic]));
 // Keep bookmarks working after a topic changes maps or duplicates are merged.
 const redirects = new Map([
+  ["AdversarialCapabilities/universal", "AdversarialCapabilities/identity_targeting"],
+  ["primitives/ot_flexible", "primitives/oblivious_transfer"],
   ["KeyExchange/sidw", "KeyExchange/isogeny"],
   ["KeyExchange/tacke", "KeyExchange/isogeny"],
   ["KeyExchange/rlwe_dh", "KeyExchange/newhope"],

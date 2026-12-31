@@ -327,10 +327,12 @@ export const primitives = {
     {
       id: "oblivious_transfer",
       name: "Oblivious Transfer",
+      showDescription: true,
+      description: "The old label “Flexible OT” did not specify how many messages the receiver can select. The examples below distinguish the number of choices from the number of transfers.",
       nodes: [
         related(primitiveDocs.ot, "ot_1of2", "1-out-of-2 oblivious transfer (OT)", "A sender holds two messages. The receiver learns one and gains no information about the other. The sender does not learn which message the receiver chose."),
         related(primitiveDocs.extension, "ot_extension", "OT extension", "The parties perform a small set of initial transfers called base OTs. They use those results to carry out a much larger batch efficiently."),
-        related(primitiveDocs.ot, "ot_flexible", "1-out-of-N oblivious transfer", "A receiver privately selects one message from a menu of N messages. Increasing N changes the number of choices. OT extension instead changes how many transfers the parties can run efficiently.")
+        related(primitiveDocs.ot, "ot_1ofn", "1-out-of-N oblivious transfer", "A receiver privately selects one message from a menu of N messages. Increasing N changes the number of choices. OT extension instead changes how many transfers the parties can run efficiently.")
       ]
     },
     {
@@ -1197,6 +1199,8 @@ export const Libraries = {
       nodes: [
         toolDocs.jose,
         toolDocs.asn,
+        toolDocs.asn1crypto,
+        toolDocs.asn1js,
         toolDocs.pem,
         toolDocs.saml,
         toolDocs.acme,
@@ -1563,7 +1567,8 @@ export const MathematicalStructures = {
         related(proofDocs.zk, "zero_knowledge_structure", "Sigma protocols", "A common three-message pattern has a first message, a challenge and a response. The definition specifies which verifier the proof covers."),
         related(proofDocs.course, "commitment_schemes", "Commitment schemes", "A sender commits to a value now and opens it later. The receiver checks the opening against the original commitment."),
         related(proofDocs.zk, "proof_system_models", "Statements and witnesses", "The statement is the public claim. A witness is information that satisfies the relation expressed by that claim."),
-        related(proofDocs.beacon, "coin_flipping", "Public randomness beacons", "A beacon publishes time-stamped random values that many parties can reference. The output is public and unsuitable as a private key."),
+        proofDocs.coin,
+        related(proofDocs.beacon, "public_beacon", "Public randomness beacons", "A beacon publishes time-stamped random values that many parties can reference. The output is public and unsuitable as a private key."),
       ],
     },
   ],
@@ -2280,9 +2285,11 @@ export const AdversarialCapabilities = {
         {
           id: "identity_targeting",
           name: "When is the target identity chosen?",
+          showDescription: true,
+          description: "Older guides used the label “Universal Target” here. Check the experiment’s timing rules to distinguish a target chosen in advance from one selected later.",
           nodes: [
             related(proofDocs.course, "selective", "Selective target identity", "In a selective identity model for identity-based encryption, the challenge identity is fixed before the public parameters are available."),
-            related(proofDocs.course, "universal", "Adaptive target identity", "In an adaptive identity model, the challenge identity can be chosen after the public parameters are available, subject to the rules of the experiment. This describes when the choice is made.")
+            related(proofDocs.course, "adaptive_identity", "Adaptive target identity", "In an adaptive identity model, the challenge identity can be chosen after the public parameters are available, subject to the rules of the experiment. This describes when the choice is made.")
           ]
         }
       ]
@@ -2389,11 +2396,14 @@ export const KeyManagementEntropy = {
     },
     {
       id: "secret_storage",
-      name: "Secure Key Storage",
+      name: "Key storage and protected execution",
       nodes: [
         related(trustDocs.hardware, "hsm", "Hardware security module (HSM)", "A hardware module can hold keys and perform operations within its boundary. A managed key service may use one internally."),
         related(algorithmDocs.tpm, "tpm", "Trusted Platform Module (TPM)", "A platform component that can protect keys and associate their use with measured device state."),
         related(algorithmDocs.enclave, "secure_enclave", "Apple Secure Enclave", "An isolated subsystem on supported Apple devices that performs protected operations and manages sensitive key material."),
+        trustDocs.sgx,
+        trustDocs.keychain,
+        trustDocs.dpapi,
         related(trustDocs.device, "os_keystore", "Operating system keystores", "An application can refer to a key by an alias and ask the platform to use it. Android Keystore is one example. Hardware support varies."),
       ],
     },
@@ -2430,6 +2440,7 @@ export const SideChannelProtections = {
       name: "Masking and Blinding Techniques",
       nodes: [
         implementation("blinding", "blinding"),
+        toolDocs.eccRandomization,
         implementation("masking", "secret_sharing_masks"),
       ],
     },

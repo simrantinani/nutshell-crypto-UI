@@ -128,6 +128,9 @@ export const docs = {
 };
 
 export const trustDocs = {
+  keychain: publication("apple_keychain", "Apple Keychain Services", "Apps store passwords, keys and other secrets as keychain items. Access rules determine when the app can retrieve an item.", "Apple · Keychain Services", "https://developer.apple.com/documentation/security/keychain-services", "Documentation", "2026-12-31"),
+  dpapi: publication("windows_dpapi", "Windows Data Protection API (DPAPI)", "CryptProtectData returns an encrypted blob for the application to store. By default, recovery typically requires the same user credentials and computer.", "Microsoft · CryptProtectData", "https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata", "Documentation", "2026-12-31"),
+  sgx: publication("intel_sgx", "Intel Software Guard Extensions (SGX)", "An application can isolate selected code and data in an enclave. This is an example of a trusted execution environment (TEE).", "Intel · SGX", "https://www.intel.com/content/www/us/en/developer/tools/software-guard-extensions/overview.html", "Documentation", "2026-12-31"),
   federation: publication("federation_guidance", "Identity federation", "How a relying party evaluates assertions from an identity provider.", "SP 800-63C-4", "https://pages.nist.gov/800-63-4/sp800-63c.html", "Final"),
   hosts: publication("host_check", "SSH host keys", "How StrictHostKeyChecking handles new and changed keys.", "OpenSSH ssh_config(5)", "https://man.openbsd.org/ssh_config.5", "Manual"),
   web: publication("gnu_trust", "Web of trust", "Chapter 3 distinguishes key validity from trust in an introducer.", "GNU Privacy Handbook", "https://www.gnupg.org/gph/en/manual.pdf", "Handbook"),
@@ -151,6 +154,9 @@ export const trustDocs = {
 };
 
 export const toolDocs = {
+  asn1crypto: publication("asn1crypto", "asn1crypto", "A Python library for parsing and serializing ASN.1 data. It includes definitions for common cryptographic formats such as X.509.", "wbond · asn1crypto", "https://github.com/wbond/asn1crypto", "Repository", "2026-12-31"),
+  asn1js: publication("asn1js", "asn1.js", "The indutny/asn1.js package describes ASN.1 schemas in JavaScript and supports DER encoding and decoding.", "indutny · asn1.js", "https://github.com/indutny/asn1.js", "Repository", "2026-12-31"),
+  eccRandomization: publication("ecc_randomization", "ECC blinding and randomization", "Mbed TLS documents randomization of intermediate values during elliptic curve multiplication. The cited API describes the 2.28 release.", "Mbed TLS 2.28 · ECP", "https://mbed-tls.readthedocs.io/projects/api/en/mbedtls-2.28/api/file/ecp_8h/", "Archive", "2026-12-31"),
   cryptoKit: publication("corecrypto", "Apple CryptoKit", "Use CryptoKit for Swift apps on Apple platforms. Older code may mention CommonCrypto or corecrypto, which are separate interfaces.", "Apple CryptoKit · documentation", "https://developer.apple.com/documentation/cryptokit", "Documentation"),
   swift: publication("swift_crypto", "Swift Crypto", "Apple’s Swift package brings much of the CryptoKit interface to other platforms. Check which APIs your target supports.", "Swift Crypto · project page", "https://github.com/apple/swift-crypto", "Documentation"),
   cng: publication("cng", "Windows CNG", "Windows Cryptography API Next Generation exposes algorithms and key storage providers. Here BCrypt names the Windows API, separate from the bcrypt password hash.", "Windows CNG · documentation", "https://learn.microsoft.com/en-us/windows/win32/seccng/cng-portal", "Documentation"),
@@ -242,6 +248,7 @@ export const toolDocs = {
 };
 
 export const proofDocs = {
+  coin: publication("coin_flipping", "Coin flipping by commitment", "Two parties can agree on a random bit. One commits to a bit before the other announces a choice. After the opening, they combine the bits. A party can still refuse to finish.", "UC San Diego · CSE 107, Lecture 15", "https://cseweb.ucsd.edu/classes/sp22/cse107-a/slides/cse107-lecture-15.pdf", "Lecture", "2026-12-31"),
   properties: rfc("aead_properties", "Properties of authenticated encryption", "Terminology for confidentiality, data integrity and other AEAD properties.", 9771, "Informational"),
   kem: nist("kem_guidance", "Key encapsulation mechanisms", "Definitions and guidance for secure key establishment with a KEM.", "SP 800-227", "sp/800/227"),
   joy: publication("proof_joy", "The Joy of Cryptography", "A first course on security definitions, pseudorandomness and hybrid arguments.", "Rosulek", "https://joyofcryptography.com/", "Textbook"),
@@ -682,7 +689,7 @@ export const StandardsByTopic = {
         toolDocs.tinkhandle,
         toolDocs.tinkrotate,
         toolDocs.jose,
-        toolDocs.asn,
+        toolDocs.asn, toolDocs.asn1crypto, toolDocs.asn1js,
         toolDocs.pem,
         toolDocs.saml,
         toolDocs.acme,
@@ -717,7 +724,7 @@ export const StandardsByTopic = {
         toolDocs.karamel,
         toolDocs.hacl,
         toolDocs.vale,
-        toolDocs.ctverif,
+        toolDocs.ctverif, toolDocs.eccRandomization,
         toolDocs.mask,
         toolDocs.klee,
       ],

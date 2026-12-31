@@ -504,3 +504,20 @@ test("the reading examples and glossary distinguish similar questions", () => {
     assert.ok(searchTopics(topic.title).some(result => result.href === topic.href));
   }
 });
+
+test("original examples remain searchable alongside newer alternatives", () => {
+  for (const [query, path] of [
+    ["Keychain", "KeyManagementEntropy/apple_keychain"],
+    ["DPAPI", "KeyManagementEntropy/windows_dpapi"],
+    ["SGX", "KeyManagementEntropy/intel_sgx"],
+    ["asn1crypto", "Libraries/asn1crypto"],
+    ["asn1.js", "Libraries/asn1js"],
+    ["ECC blinding", "SideChannelProtections/ecc_randomization"],
+    ["coin flipping", "MathematicalStructures/coin_flipping"],
+    ["public randomness beacons", "MathematicalStructures/public_beacon"],
+  ]) {
+    assert.equal(searchTopics(query)[0].href, "#topic/" + path, query);
+  }
+  assert.equal(resolveTopic("#topic/AdversarialCapabilities/universal").node.id, "identity_targeting");
+  assert.equal(resolveTopic("#topic/primitives/ot_flexible").node.id, "oblivious_transfer");
+});
