@@ -802,8 +802,18 @@ Start with the data, the people who should have access and the events the system
 
   <h3 className="mt-8 mb-2 text-xl font-semibold">Where assumptions enter</h3>
   <p className="mb-4">
-    A conditional theorem takes an assumption as a premise. The map below is a vocabulary index for reading those premises.
-    A topic’s inclusion gives no deployment recommendation. For implementation choices, consult the <a className="underline" href="#standards">standards and references</a>.
+    A <strong>problem</strong> says what you are given and what counts as an answer.
+    A <strong>hardness assumption</strong> adds a claim about how often someone with specified resources can answer correctly when inputs are sampled in a particular way.
+    A proof that relies on the assumption leaves that claim conditional.
+  </p>
+  <p className="mb-4">
+    <strong>Try reading the question first.</strong> Given a list of ticket prices and a budget, can some selection add up to the budget exactly?
+    That version of <a className="underline" href="#topic/HardnessAssumptions/subset_sum">subset sum</a> asks for yes or no. A search version asks which tickets to choose.
+  </p>
+  <p className="mb-4">
+    The same distinction helps when reading a protocol paper. <a className="underline" href="#topic/HardnessAssumptions/cdh">CDH</a> asks for a value.
+    <a className="underline ml-1" href="#topic/HardnessAssumptions/ddh">DDH</a> asks which distribution produced the input.
+    For deployment guidance, check the applicable <a className="underline" href="#standards">standards and references</a>.
   </p>
   <div id="HardnessAssumptions">
     <AutoTreeDOM destination={destination} raw={HardnessAssumptions} openCheatSheet={setCheatSheetNode} />

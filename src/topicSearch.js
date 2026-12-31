@@ -30,6 +30,17 @@ const redirects = new Map([
   ["KeyExchange/tacke", "KeyExchange/isogeny"],
   ["KeyExchange/rlwe_dh", "KeyExchange/newhope"],
   // Keep old links when a definition moves. Ambiguous labels open their broader topic.
+  // Route misplaced examples to their existing maps. Underspecified names
+  // open their parent category without asserting that two terms are synonyms.
+  ["HardnessAssumptions/ideal_lwe", "HardnessAssumptions/learning_lattice"],
+  ["HardnessAssumptions/goppa_code", "MathematicalStructures/goppa_codes"],
+  ["HardnessAssumptions/qc_mdpc_decoding", "MathematicalStructures/qc_mdpc"],
+  ["HardnessAssumptions/sidh", "KeyExchange/sidh"],
+  ["HardnessAssumptions/csidh", "KeyExchange/csidh"],
+  ["HardnessAssumptions/sscdh", "HardnessAssumptions/isogeny_based"],
+  ["HardnessAssumptions/hfe", "asymmetric/hfe"],
+  ["HardnessAssumptions/one_way_hash", "HardnessAssumptions/preimage"],
+  ["HardnessAssumptions/aowf", "HardnessAssumptions/hash_based"],
   ["HardnessAssumptions/idealized_models", "ProofModelsAndTechniques/idealized_models"],
   ["HardnessAssumptions/random_oracle", "ProofModelsAndTechniques/random_oracle"],
   ["HardnessAssumptions/ideal_cipher", "ProofModelsAndTechniques/ideal_cipher_model"],

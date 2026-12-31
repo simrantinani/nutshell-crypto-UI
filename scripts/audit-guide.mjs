@@ -33,19 +33,19 @@ const visit = (tree, node, row) => {
   row.leaves++;
   const entry = lookupLesson(node.id);
   const lesson = entry?.path.lessons[entry.index];
-  const citation = lesson?.source ?? node;
+  // A lesson may supplement a topic. It must not mask an uncited map entry.
   const gaps = [];
-  if (!node.description?.trim() && !lesson) {
+  if (!node.description?.trim()) {
     row.noExplanation++;
     gaps.push("explanation");
   }
-  if (!citation.source) {
+  if (!node.source || !node.reference || !node.reviewed) {
     row.noSource++;
     gaps.push("source");
   }
   if (gaps.length) missing.push([link, node.name, gaps.join(" + ")]);
-  for (const item of new Set([node, citation])) {
-    if (!item.source) continue;
+  for (const item of new Set([node, lesson?.source])) {
+    if (!item?.source) continue;
     const record = byUrl.get(item.source);
     if (!record || record.reference !== item.reference || record.reviewed !== item.reviewed) {
       errors.push(link + " has a missing or inconsistent catalogue record");
@@ -74,7 +74,8 @@ console.table([...rows, totals]);
 if (process.argv.includes("--missing")) {
   for (const line of missing) console.log(line.join("\t"));
 }
-console.log(references.length + " references, " + errors.length + " consistency errors");
+console.log(references.length + " references, " + missing.length + " incomplete topics, " + errors.length + " consistency errors");
+if (missing.length) process.exitCode = 1;
 if (errors.length) {
   for (const message of errors) console.error(message);
   process.exitCode = 1;

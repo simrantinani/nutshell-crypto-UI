@@ -12,6 +12,17 @@ function term(name, expansion, location, definition) {
 }
 
 export const glossary = [
+  term("DLP", "Discrete logarithm problem", "HardnessAssumptions/dlog"),
+  term("ECDLP", "Elliptic curve discrete logarithm problem", "HardnessAssumptions/ecdlp"),
+  term("CDH", "Computational Diffie–Hellman", "HardnessAssumptions/cdh"),
+  term("DDH", "Decisional Diffie–Hellman", "HardnessAssumptions/ddh"),
+  term("SIS", "Short integer solution", "HardnessAssumptions/sis"),
+  term("SVP", "Shortest vector problem", "HardnessAssumptions/svp"),
+  term("SIVP", "Shortest independent vectors problem", "HardnessAssumptions/sivp"),
+  term("CVP", "Closest vector problem", "HardnessAssumptions/cvp"),
+  term("BDD", "Bounded distance decoding", "HardnessAssumptions/bdd"),
+  term("LPN", "Learning parity with noise", "HardnessAssumptions/lpn"),
+  term("HSP", "Hidden subgroup problem", "HardnessAssumptions/hsp"),
   term("PAKE", "Password-authenticated key exchange", "KeyExchange/spake2",
     "A protocol that uses a password to authenticate a session and establish a shared key. SPAKE2 is an example where both parties know the password."),
   term("SPAKE2", "Balanced password-authenticated key exchange", "KeyExchange/spake2"),

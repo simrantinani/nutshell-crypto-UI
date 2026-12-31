@@ -1,4 +1,4 @@
-import { modelDocs, mathDocs, primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
+import { terminology, modelDocs, mathDocs, primitiveDocs, exchangeDocs, signingDocs, goalDocs, implementationDocs, algorithmDocs, modeSpec, wrapping, gcm, proofDocs, aead, toolDocs, trustDocs, lifecycle, docs, x25519, ed25519, rsaSchemes, dss, stateful, lms, chacha, gcmSiv, rc4Policy, hqcSelection, entropy, randomBits, cms, sha256, hmac, aes, mlkem, mldsa, slhdsa, ascon, hkdf, tls13, hybridTls, mlkemTls, mlkemIke, argon2 } from "./references.js";
 
 // Preserve each map's node ID while sharing its source and review date.
 function related(record, id, name, description, status) {
@@ -1675,125 +1675,111 @@ export const HardnessAssumptions = {
   name: "Hardness Assumptions",
   nodes: [
     {
-      id: "number_theory",
-      name: "Number-Theoretic",
+      id: "number_theory", name: "Number theory and groups",
       nodes: [
         {
-          id: "factorization_rsa",
-          name: "Integer & Factorization Problems",
+          id: "factorization_rsa", name: "Integer problems",
           nodes: [
-            { id: "rsa", name: "Integer Factorization / RSA Problem", nodes: [] },
-            { id: "qr", name: "Quadratic Residuosity", nodes: [] }
-          ]
+            related(proofDocs.course, "factorization", "Integer factorization", "The input is a composite integer. The task is to express it as a product of prime factors. A statement about factoring should specify how the input integers are chosen."),
+            related(proofDocs.course, "rsa", "RSA problem", "The RSA problem asks for a preimage of a given value under the public RSA function. The requested output is a function input. The separate factoring problem asks for the prime factors of the modulus."),
+            related(terminology.residues, "qr", "Quadratic residuosity", "A quadratic residue is a square modulo a specified integer. Residuosity is a yes-or-no question about whether a given value is such a square."),
+          ],
         },
         {
-          id: "discrete_log_family",
-          name: "DLP and Diffie-Hellman Family",
+          id: "discrete_log_family", name: "Discrete logarithms and Diffie–Hellman",
           nodes: [
-            { id: "dlog", name: "Discrete Logarithm Problem (DLP)", nodes: [] },
-            { id: "ecdlp", name: "Elliptic Curve Discrete Log (ECDLP)", nodes: [] },
-            { id: "cdh", name: "Computational Diffie-Hellman (CDH)", nodes: [] },
-            { id: "ddh", name: "Decisional Diffie-Hellman (DDH)", nodes: [] },
-            { id: "strong_dh", name: "Strong Diffie-Hellman", nodes: [] },
-            { id: "dlp_composite", name: "DLP in Composite Moduli", nodes: [] }
-          ]
-        }
-      ]
+            related(proofDocs.course, "dlog", "Discrete logarithm problem (DLP)", "In a cyclic group, a generator and an element of the group are given. The discrete logarithm is the exponent representing the element as a power of the generator."),
+            related(exchangeDocs.sec1, "ecdlp", "Elliptic curve discrete logarithm (ECDLP)", "This is the discrete logarithm problem for a group of curve points. In additive notation the unknown is a scalar relating a base point to a given point in its subgroup."),
+            related(proofDocs.course, "cdh", "Computational Diffie–Hellman (CDH)", "A computational question asks for a group element. In CDH the requested element is the shared value associated with two public Diffie–Hellman values."),
+            related(proofDocs.course, "ddh", "Decisional Diffie–Hellman (DDH)", "A distinguishing question asks which distribution produced the input. DDH compares a Diffie–Hellman tuple with one whose final element was sampled independently."),
+            related(terminology.strong, "strong_dh", "Strong Diffie–Hellman (q-SDH)", "The q in this name indexes a family of assumptions. It specifies how many successive powers the definition includes. The definition in the cited paper specifies the groups and the requested output."),
+            related(proofDocs.course, "dlp_composite", "Discrete logarithms with a composite modulus", "The modulus alone does not identify a cyclic group. Look for the subgroup and generator specified in the statement."),
+          ],
+        },
+      ],
     },
     {
-      id: "lattice_based",
-      name: "Lattice-Based",
+      id: "lattice_based", name: "Lattices and noisy equations",
       nodes: [
         {
-          id: "learning_lattice",
-          name: "Learning Problems",
+          id: "learning_lattice", name: "Learning with errors",
+          showDescription: true,
+          description: "Older bookmarks for Ideal-LWE lead here. Check how the source defines the sample space and error distribution before matching that label to a specific variant.",
           nodes: [
-            { id: "lwe", name: "Learning With Errors (LWE)", nodes: [] },
-            { id: "ring_lwe", name: "Ring-LWE", nodes: [] },
-            { id: "module_lwe", name: "Module-LWE", nodes: [] },
-            { id: "ideal_lwe", name: "Ideal-LWE", nodes: [] },
-            { id: "lpn", name: "Learning Parity with Noise (LPN)", nodes: [] }
-          ]
+            related(terminology.lattices, "lwe", "Learning with errors (LWE)", "LWE concerns noisy linear observations. The search version asks for the hidden vector. The decision version asks whether samples follow the specified noisy distribution or a uniform distribution."),
+            related(terminology.lattices, "ring_lwe", "Ring-LWE", "Ring-LWE uses ring elements in noisy equations. A common representation uses polynomials. The ring and error distribution form part of the definition."),
+            related(terminology.modules, "module_lwe", "Module-LWE", "The observations involve vectors over a ring. Module rank counts entries in a vector, while polynomial degree describes the ring representation. These are separate parameters."),
+          ],
         },
         {
-          id: "sis_family",
-          name: "SIS Family",
+          id: "sis_family", name: "Short integer solutions",
           nodes: [
-            { id: "sis", name: "Short Integer Solution (SIS)", nodes: [] },
-            { id: "msis", name: "Module-SIS", nodes: [] }
-          ]
+            related(terminology.sis, "sis", "Short integer solution (SIS)", "The requested output is a nonzero integer vector satisfying a modular linear relation and a length bound. The definition specifies how length is measured."),
+            related(terminology.modules, "msis", "Module-SIS", "This version of SIS uses vectors over a ring. The statement must specify the ring, dimensions and the bound on the size of a solution."),
+          ],
         },
         {
-          id: "vector_lattice",
-          name: "Lattice Vector Problems",
+          id: "vector_lattice", name: "Geometric lattice problems",
           nodes: [
-            { id: "svp", name: "Shortest Vector Problem (SVP)", nodes: [] },
-            { id: "approx_svp", name: "Approximate SVP", nodes: [] },
-            { id: "gap_svp", name: "GapSVP", nodes: [] },
-            { id: "ideal_svp", name: "Ideal-SVP", nodes: [] },
-            { id: "sivp", name: "Shortest Independent Vector Problem", nodes: [] },
-            { id: "cvp", name: "Closest Vector Problem (CVP)", nodes: [] },
-            { id: "bdd", name: "Bounded Distance Decoding (BDD)", nodes: [] }
-          ]
+            related(terminology.vectors, "svp", "Shortest vector problem (SVP)", "The task asks for a shortest nonzero lattice vector under a specified norm. Excluding zero matters because the origin belongs to every lattice."),
+            related(terminology.vectors, "approx_svp", "Approximate SVP", "The answer is still a nonzero lattice vector. Its length may exceed the minimum by a specified multiplicative factor."),
+            related(terminology.lattices, "gap_svp", "GapSVP", "A promise problem with two thresholds. The shortest nonzero length is promised to be at most the lower threshold or greater than the upper one. The answer identifies which case holds."),
+            related(terminology.lattices, "ideal_svp", "Ideal-SVP", "The shortest vector question is restricted to lattices that represent ideals of a specified ring. The representation determines the geometry used to measure length."),
+            related(terminology.vectors, "sivp", "Shortest independent vectors problem (SIVP)", "The output consists of as many linearly independent vectors as the rank of the lattice. The goal is to minimize the length of the longest vector in that collection."),
+            related(terminology.vectors, "cvp", "Closest vector problem (CVP)", "A target point is supplied alongside the lattice. The task asks for a lattice point nearest to that target. The target can lie outside the lattice."),
+            related(terminology.lattices, "bdd", "Bounded distance decoding (BDD)", "The input includes a promise that the target lies within a specified distance of a lattice point. The decoding task asks for that nearby point."),
+          ],
         },
+      ],
+    },
+    {
+      id: "code_based", name: "Coding theory",
+      nodes: [
+        related(terminology.syndrome, "syndrome_decoding", "Syndrome decoding", "A syndrome records the results of parity checks. The problem asks for an error pattern with a given syndrome and a specified weight condition. Weight counts the nonzero positions."),
+        related(terminology.equivalence, "code_equivalence", "Code equivalence", "The question is whether an allowed transformation carries one code to another. A permutation can reorder coordinates. Other definitions also permit scaling individual coordinates."),
+      ],
+    },
+    {
+      id: "isogeny_based", name: "Isogeny graphs",
+      showDescription: true,
+      description: "An isogeny graph is a mathematical structure. The Key Exchanges map covers individual protocols and their status. Older SSCDH bookmarks lead here because the abbreviated label did not specify a protocol or a precise assumption.",
+      nodes: [
+        related(terminology.graphs, "isogeny_path", "Isogeny path problem", "Vertices represent classes of elliptic curves and edges represent specified maps between them. A path question asks for a sequence of permitted edges connecting two given vertices."),
+      ],
+    },
+    {
+      id: "multivariate", name: "Multivariate polynomials",
+      nodes: [
+        related(terminology.polynomials, "mq", "Multivariate quadratic problem (MQ)", "Several quadratic equations share variables over a specified field. A search question asks for values satisfying every equation. A decision question asks whether any such values exist."),
+        related(terminology.polynomials, "ip", "Isomorphism of polynomials (IP)", "The inputs are two polynomial maps. The question concerns invertible changes of coordinates that relate them. Check whether the definition permits linear or affine changes."),
+      ],
+    },
+    {
+      id: "hash_based", name: "Related hash properties",
+      showDescription: true,
+      description: "These properties describe different guarantees. The old label “almost one-wayness” (AOWF) was too ambiguous to identify a precise definition. Check which inputs are fixed in the statement you are reading.",
+      nodes: [
+        related(goalDocs.hashes, "preimage", "Preimage resistance", "Hash one-wayness usually refers to preimage resistance. Given a digest, it should be infeasible to find any input that produces it."),
+        related(goalDocs.hashes, "second_preimage", "Second-preimage resistance", "Given a particular message, it should be infeasible to find a different message with the same digest."),
+        related(goalDocs.hashes, "collision", "Collision resistance", "It should be infeasible to find two distinct messages with the same digest. Neither message is fixed in advance."),
+        related(terminology.hash, "nm_hash", "Hash non-malleability", "A non-malleability claim must say which relationships between messages or digests it covers. The name alone does not define a security experiment."),
+      ],
+    },
+    {
+      id: "quantum_relevant", name: "Other mathematical problems",
+      nodes: [
+        related(terminology.subgroup, "hsp", "Hidden subgroup problem (HSP)", "The given function has the same value within each coset of a subgroup and different values on different cosets. The question asks which subgroup defines those classes."),
+        related(terminology.isomorphism, "gi", "Graph isomorphism (GI)", "Can one graph be turned into the other by renaming vertices while preserving adjacency? Drawings of the same graph can look different."),
+        related(terminology.parity, "lpn", "Learning parity with noise (LPN)", "Each observation is a parity bit subject to random flips. The noise rate describes how often the reported bit differs from the underlying parity."),
         {
-          id: "subset_sum_family",
-          name: "Knapsack-Type",
+          id: "subset_sum_family", name: "Combinatorial problems",
           nodes: [
-            { id: "subset_sum", name: "Subset Sum Problem", nodes: [] }
-          ]
-        }
-      ]
+            related(terminology.subset, "subset_sum", "Subset sum", "Given a list of integers and a target, does some selection of entries add up to that target? Each position in the list can be selected at most once."),
+          ],
+        },
+      ],
     },
-    {
-      id: "code_based",
-      name: "Code-Based",
-      nodes: [
-        { id: "syndrome_decoding", name: "Syndrome Decoding Problem", nodes: [] },
-        { id: "goppa_code", name: "Goppa Code Decoding", nodes: [] },
-        { id: "qc_mdpc_decoding", name: "QC-MDPC Code Decoding", nodes: [] },
-        { id: "code_equivalence", name: "Code Equivalence Problem", nodes: [] }
-      ]
-    },
-    {
-      id: "isogeny_based",
-      name: "Isogeny-Based",
-      nodes: [
-        { id: "sidh", name: "SIDH (historical protocol)", status: "broken", nodes: [] },
-        { id: "sscdh", name: "Supersingular CDH (SSCDH)", nodes: [] },
-        { id: "csidh", name: "CSIDH Class Group Action", status: "research", nodes: [] },
-        { id: "isogeny_path", name: "Isogeny Path Problem", nodes: [] }
-      ]
-    },
-    {
-      id: "multivariate",
-      name: "Multivariate Polynomial",
-      nodes: [
-        { id: "mq", name: "MQ Problem (Multivariate Quadratic)", nodes: [] },
-        { id: "hfe", name: "Hidden Field Equations (HFE)", nodes: [] },
-        { id: "ip", name: "Isomorphism of Polynomials", nodes: [] }
-      ]
-    },
-    {
-      id: "hash_based",
-      name: "Hash Functions",
-      nodes: [
-        { id: "preimage", name: "Preimage Resistance", nodes: [] },
-        { id: "collision", name: "Collision Resistance", nodes: [] },
-        { id: "one_way_hash", name: "One-Wayness", nodes: [] },
-        { id: "nm_hash", name: "Non-Malleability", nodes: [] },
-        { id: "aowf", name: "Almost One-Wayness", nodes: [] }
-      ]
-    },
-    {
-      id: "quantum_relevant",
-      name: "Quantum-Relevant Generic Problems",
-      nodes: [
-        { id: "hsp", name: "Hidden Subgroup Problem (HSP)", nodes: [] },
-        { id: "gi", name: "Graph Isomorphism Problem (GI)", nodes: [] }
-      ]
-    }
-  ]
+  ],
 };
 
 export const GroupParametersTree = {

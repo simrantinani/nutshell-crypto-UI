@@ -474,10 +474,33 @@ export const modelDocs = {
   logging: publication("safe_logging", "Handling sensitive log data", "The section on data to exclude discusses when to omit or mask personal information in application logs.", "OWASP · Logging Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", "Guidance"),
 };
 
+// Bibliographic entries for terminology. Existing records keep their own review dates.
+export const terminology = {
+  residues: publication("qr_notes", "Quadratic residues", "Defines squares modulo an integer and the terminology of quadratic residues.", "Stanford · Quadratic residues", "https://crypto.stanford.edu/pbc/notes/numbertheory/qr.html", "Lecture", "2026-12-31"),
+  strong: publication("strong_dh_notes", "Short group signatures", "Defines the parameterized strong Diffie–Hellman assumption used by the authors.", "Boneh, Boyen and Shacham · Short Group Signatures", "https://crypto.stanford.edu/~dabo/pubs/papers/groupsigs.pdf", "Paper", "2026-12-31"),
+  vectors: publication("vector_terms", "The mathematics of lattices", "Geometric definitions of lattice vectors, distance and linear independence.", "Simons Institute · The Mathematics of Lattices", "https://simons.berkeley.edu/sites/default/files/docs/14953/intro.pdf", "Lecture", "2026-12-31"),
+  lattices: publication("lattice_terms", "A decade of lattice cryptography", "Reference for lattice notation, ideal lattices and learning problems.", "Peikert · A Decade of Lattice Cryptography", "https://web.eecs.umich.edu/~cpeikert/pubs/lattice-survey.pdf", "Survey", "2026-12-31"),
+  sis: publication("sis_terms", "Short integer solutions", "Lecture notes introducing SIS and the role of the length bound.", "UT Austin · Topics in Cryptography", "https://www.cs.utexas.edu/~dwu4/courses/sp24/static/notes.pdf", "Lecture", "2026-12-31"),
+  modules: publication("module_terms", "NIST third-round report", "The report defines Module-LWE and Module-SIS in its discussion of lattice terminology.", "NIST IR 8413 · Update 1", "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8413-upd1.pdf", "Report", "2026-12-31"),
+  parity: publication("parity_terms", "Learning parity with noise", "Describes parity observations with binary noise.", "UT Austin · Burton and Cheng", "https://www.cs.utexas.edu/~dwu4/courses/sp22/static/projects/BurtonCheng.pdf", "Course paper", "2026-12-31"),
+  subset: publication("subset_terms", "Subset sum", "Decision problem for a collection of numbers and a target sum.", "UC Davis · Subset sum", "https://www.cs.ucdavis.edu/~martel/122a/Subset-sum.pdf", "Lecture", "2026-12-31"),
+  syndrome: publication("syndrome_terms", "Syndromes and error vectors", "The Classic McEliece specification gives an example of a decoding task with a prescribed weight.", "Classic McEliece · 2020 specification", "https://classic.mceliece.org/nist/mceliece-20201010.pdf", "Archive", "2026-12-31"),
+  equivalence: publication("equivalence_terms", "Linear code equivalence", "A seminar on LESS distinguishes forms of equivalence between codes.", "NIST PQC seminar · LESS", "https://csrc.nist.gov/csrc/media/Projects/post-quantum-cryptography/documents/pqc-seminars/presentations/1-less-marco-baldi-03142023.pdf", "Presentation", "2026-12-31"),
+  graphs: publication("isogeny_terms", "Isogeny graphs", "Lecture 22 introduces the vertices and edges of an isogeny graph.", "MIT 18.783 · Lecture 22", "https://ocw.mit.edu/courses/18-783-elliptic-curves-fall-2025/mit18_783_f25_lec_s_22.pdf", "Lecture", "2026-12-31"),
+  polynomials: publication("ip_terms", "Multivariate cryptography", "Introduces multivariate systems and changes of coordinates between polynomial maps.", "PQCrypto School · Multivariate Cryptography", "https://2017.pqcrypto.org/school/slides/1-Basics.pdf", "Lecture", "2026-12-31"),
+  hash: publication("hash_terms", "Hash function terminology", "Discusses why informal hash properties need precise definitions.", "MIT 6.857 · Hashing I", "https://courses.csail.mit.edu/6.857/2009/handouts/lecture/L02-hashing-I.pdf", "Lecture", "2026-12-31"),
+  subgroup: publication("subgroup_terms", "Subgroups and cosets", "Defines the hidden subgroup problem in terms of a function on cosets.", "University of Washington · CSE 490Q", "https://courses.cs.washington.edu/courses/cse490q/20au/notes/26-notes1.pdf", "Lecture", "2026-12-31"),
+  isomorphism: publication("graph_terms", "Isomorphic graphs", "Defines graph isomorphism as an adjacency-preserving correspondence.", "MathWorld · Isomorphic Graphs", "https://mathworld.wolfram.com/IsomorphicGraphs.html", "Reference", "2026-12-31"),
+};
+
 export const StandardsByTopic = {
   id: "standards",
   name: "Standards & References",
   nodes: [
+    {
+      id: "problem_vocabulary", name: "Mathematical problems and assumptions",
+      nodes: Object.values(terminology),
+    },
     {
       id: "threat_models", name: "Threat models and trust boundaries",
       nodes: Object.values(modelDocs),

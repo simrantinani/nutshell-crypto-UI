@@ -253,7 +253,7 @@ import { findTerms, glossary, routes } from "../src/reader.js";
 
 test("glossary definitions have unique names, live map destinations and matching citations", () => {
   const sources = StandardsByTopic.nodes.flatMap(group => group.nodes);
-  assert.ok(glossary.length >= 94);
+  assert.ok(glossary.length >= 105);
   assert.equal(new Set(glossary.map(item => item.name)).size, glossary.length);
   for (const { name, expansion, definition, topic, source } of glossary) {
     assert.ok(expansion.trim() && definition.trim(), name);
@@ -328,17 +328,15 @@ test("shared mode labels retain the same source and warning across chapters", ()
   assert.equal(resolveTopic("#topic/PaddingSchemes/pkcs1_v15_enc").node.status, "legacy");
 });
 
-test("completed maps cite and explain every leaf", () => {
+test("every map leaf has its own explanation and catalogue citation", () => {
   function check(node) {
     if (node.nodes?.length) return node.nodes.forEach(check);
     assert.ok(node.description?.trim() && node.reference && node.source, node.id);
   }
-  [
-    maps.AEAD, maps.PaddingSchemes, maps.KeyManagementEntropy, maps.BlockCiphers,
-    maps.StreamCiphers, maps.modes, maps.SideChannelProtections, maps.signatures, maps.asymmetric, maps.primitives,
-    maps.SecurityGoalsAndProperties, maps.GroupParametersTree, maps.MathematicalStructures,
-    maps.AdversarialCapabilities, maps.KeyExchange,
-  ].forEach(check);
+  Object.values(maps).forEach(check);
+});
+
+test("curve and mode entries retain the intended references", () => {
   assert.equal(resolveTopic("#topic/modes/ocb").node.reference, "RFC 7253");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.reference, "RFC 8247");
   assert.equal(resolveTopic("#topic/GroupParametersTree/modp2048").node.status, undefined);
@@ -472,5 +470,37 @@ test("retired exchange names open the section and published proposals retain war
   }
   for (const [id, status] of [["bsidh", "caution"], ["csurf", "research"], ["aedh", "caution"]]) {
     assert.equal(resolveTopic("#topic/KeyExchange/" + id).node.status, status);
+  }
+});
+
+test("older assumption bookmarks lead to the appropriate concept or parent", () => {
+  for (const [id, target] of [
+    ["sidh", "KeyExchange/sidh"], ["csidh", "KeyExchange/csidh"],
+    ["hfe", "asymmetric/hfe"], ["goppa_code", "MathematicalStructures/goppa_codes"],
+    ["qc_mdpc_decoding", "MathematicalStructures/qc_mdpc"],
+    ["ideal_lwe", "HardnessAssumptions/learning_lattice"],
+    ["sscdh", "HardnessAssumptions/isogeny_based"],
+    ["one_way_hash", "HardnessAssumptions/preimage"],
+    ["aowf", "HardnessAssumptions/hash_based"],
+  ]) {
+    const topic = resolveTopic("#topic/HardnessAssumptions/" + id);
+    assert.equal(topic.href, "#topic/" + target);
+    if (topic.node.nodes.length) assert.ok(topic.node.showDescription && topic.node.description);
+  }
+  assert.equal(resolveTopic("#topic/HardnessAssumptions/sidh").node.status, "broken");
+});
+
+test("the reading examples and glossary distinguish similar questions", () => {
+  for (const id of ["subset_sum", "cdh", "ddh"]) {
+    const href = "#topic/HardnessAssumptions/" + id;
+    assert.ok(app.includes('href="' + href + '"'));
+    assert.ok(resolveTopic(href).node.source);
+  }
+  for (const id of ["cdh", "ddh", "svp", "sivp", "cvp"]) {
+    assert.equal(findTerms(id)[0].topic.href, "#topic/HardnessAssumptions/" + id);
+  }
+  for (const id of ["factorization", "rsa", "preimage", "second_preimage", "collision"]) {
+    const topic = resolveTopic("#topic/HardnessAssumptions/" + id);
+    assert.ok(searchTopics(topic.title).some(result => result.href === topic.href));
   }
 });
