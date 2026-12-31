@@ -3,21 +3,21 @@ import { trustDocs } from "../references.js";
 
 const signers = [
   {
-    label: "Local app",
-    key: "The station app loads the signing key into memory. The app checks the clerk’s permissions.",
-    offline: "The app can sign locally while the key is loaded.",
+    label: "Local process",
+    key: "The application loads the signing key into process memory and controls access to signing operations.",
+    offline: "Signing remains available while the key is loaded.",
     source: trustDocs.storage,
   },
   {
     label: "Remote KMS",
-    key: "The key stays in a remote key management service. A key policy lets the station app request signatures.",
-    offline: "Issuance pauses. The station cannot reach the key service to request a signature.",
+    key: "The private key remains in a remote key management service. The service authorizes signing requests according to its key policy.",
+    offline: "Signing requires a connection to the remote service.",
     source: trustDocs.signing,
   },
   {
     label: "Device keystore",
-    key: "The station tablet holds a device-specific key in Android Keystore. This example requires the clerk to unlock its use.",
-    offline: "The tablet can sign locally after the clerk authenticates.",
+    key: "Android Keystore holds a device-specific key configured to require local user authentication.",
+    offline: "Signing remains available after local authentication.",
     source: trustDocs.device,
   },
 ];
@@ -27,9 +27,9 @@ export default function DeploymentComparison() {
   const [offline, setOffline] = useState(false);
   return (
     <section aria-labelledby="ticket-demo" className="my-6 rounded-xl border border-violet-300 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950/30 sm:p-6">
-      <h3 id="ticket-demo" className="text-xl font-semibold">Who signs the ticket?</h3>
-      <p className="mt-2">The order is approved. The gate already has the right public key. Choose a signer, then disconnect the station from the internet.</p>
-      <div role="group" aria-label="Ticket signer" className="my-4 flex flex-wrap gap-2">
+      <h3 id="ticket-demo" className="text-xl font-semibold">Key custody and network availability</h3>
+      <p className="mt-2">Assume that the verifier already has a trusted copy of the public key. The availability of the signing operation depends on where the private key is held and how access to it is authorized.</p>
+      <div role="group" aria-label="Signing architecture" className="my-4 flex flex-wrap gap-2">
         {signers.map(option => (
           <button key={option.label} type="button" aria-pressed={option === signer}
             onClick={() => select(option)}
@@ -41,20 +41,20 @@ export default function DeploymentComparison() {
       <label className="inline-flex cursor-pointer items-center gap-2 py-2 font-semibold">
         <input type="checkbox" checked={offline} onChange={event => setOffline(event.target.checked)}
           className="h-5 w-5 accent-violet-700" />
-        Station offline
+        Network unavailable
       </label>
       <div aria-live="polite" aria-atomic="true">
         <p className="my-3">{signer.key}</p>
         <dl className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg bg-white p-4 dark:bg-zinc-900">
-            <dt className="mb-1 font-bold">Issue a new ticket</dt>
-            <dd>{offline ? signer.offline : "The clerk can request a signature once the signer’s access checks pass."}</dd>
+            <dt className="mb-1 font-bold">Signing</dt>
+            <dd>{offline ? signer.offline : "An authorized caller can request a signature."}</dd>
           </div>
           <div className="rounded-lg bg-white p-4 dark:bg-zinc-900">
-            <dt className="mb-1 font-bold">Scan an existing ticket</dt>
-            <dd>The gate can check the signature locally. {offline
-              ? "It cannot check whether another station just redeemed the ticket."
-              : "It can also ask the central service whether the ticket has been used."}</dd>
+            <dt className="mb-1 font-bold">Verification</dt>
+            <dd>The verifier can check the signature locally. {offline
+              ? "Only locally available revocation information can be consulted."
+              : "The verifier can also query an online source for current revocation information, where available."}</dd>
           </div>
         </dl>
       </div>

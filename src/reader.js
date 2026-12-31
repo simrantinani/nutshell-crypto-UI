@@ -60,7 +60,7 @@ export const glossary = [
   term("Digital signature", "Signing and verification", "signatures/ed25519",
     "The signer uses a private key to sign a message. Someone with the corresponding public key can check the signature without learning the private key."),
   term("AEAD", "Authenticated encryption with associated data", "FormalSecurityModels/record_correctness",
-    "Protects the message and checks it together with any visible context, such as a route ID. The context stays readable."),
+    "Encrypts a message and authenticates both the ciphertext and any associated data. Associated data, such as a record identifier, remains unencrypted."),
   term("AES", "Advanced Encryption Standard", "primitives/aes",
     "A block cipher that transforms 128-bit blocks using a secret key. Applications use it in a mode such as GCM."),
   term("AES-GCM", "AES in Galois/Counter Mode", "AEAD/gcm",
@@ -169,26 +169,26 @@ function theoryStep(id, question, example, limit) {
 
 export const routes = [
   {
-    id: "beginner", name: "Beginner",
-    goal: "Follow a train ticket from the browser to the station gate.",
+    id: "beginner", name: "Authentication",
+    goal: "Server authentication in TLS, certificate validation and trust anchors.",
     lessons: ["protection", "tls13", "x509", "trust_anchor", "local_verification"].map(lesson),
   },
   {
-    id: "developer", name: "Developer",
-    goal: "Protect a booking, manage its keys and plan for a key change.",
+    id: "developer", name: "Implementation",
+    goal: "Authenticated encryption, associated data, key wrapping and rotation.",
     lessons: ["gcm", "tink_record", "tink_context", "aes_kw", "tink_storage", "tink_rotation"].map(lesson),
   },
   {
-    id: "theory", name: "Theory",
-    goal: "Read a security claim and understand what its proof covers.",
+    id: "theory", name: "Security proofs",
+    goal: "Correctness, confidentiality, integrity and the scope of a proof.",
     lessons: [
       ...["record_correctness", "record_privacy", "ae_ind_cpa_int_ctxt", "record_replay"].map(lesson),
-      theoryStep("sequence_of_games", "How is a long proof organized?",
-        "One experiment uses the real ticket service. Later experiments replace individual components with idealized ones. The author accounts for each change.",
+      theoryStep("sequence_of_games", "What is the role of a sequence of games?",
+        "The initial experiment models the protocol. Successive experiments replace individual components, with a justification for each transition.",
         "Check that the final experiment still measures the event the original claim was about."),
-      theoryStep("concrete_bound", "Which limits matter to the railway?",
-        "A theorem may count records protected under one key. Compare that count with the total issued across all stations sharing the key.",
-        "A bound for a single key needs additional justification before applying it to a whole fleet of independent keys."),
+      theoryStep("concrete_bound", "Which parameters enter the bound?",
+        "A bound expressed in terms of the number of records encrypted under one key applies to the aggregate across all processes sharing that key.",
+        "Applying a single-key bound to a system with several independent keys requires a separate argument."),
     ],
   },
 ];

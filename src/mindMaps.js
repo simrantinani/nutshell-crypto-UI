@@ -1949,7 +1949,7 @@ export const DesignTrustModels = {
     {
       id: "participant_models", name: "Participants and authorities",
       nodes: [
-        related(trustDocs.federation, "semi_trusted_authority", "Limited authority", "A university may vouch for enrollment while a rail operator decides who qualifies for a discount."),
+        related(trustDocs.federation, "semi_trusted_authority", "Limited authority", "An identity provider may attest to a user’s identity while the relying party retains responsibility for access decisions."),
         related(trustDocs.mpc, "multi_party_computation", "Multiparty computation (MPC)", "Several parties compute a result from private inputs. The protocol states what each party may learn and which parties may collude."),
         related(trustDocs.threshold, "threshold_use", "Threshold signing", "A policy might require two of three participants to cooperate on one signature. The system can distribute the signing operation across key shares."),
       ],
@@ -1958,7 +1958,7 @@ export const DesignTrustModels = {
       id: "network_assumptions", name: "Communication and time",
       nodes: [
         related(tls13, "secure_channels", "Secure channels", "TLS protects application data in transit between its endpoints. Each endpoint still handles the plaintext."),
-        related(tls13, "authenticated_channels", "Authenticated channels", "Check which peer identities the channel authenticates. A server certificate alone does not identify a passenger."),
+        related(tls13, "authenticated_channels", "Authenticated channels", "The protocol specifies which peers are authenticated. In a server-authenticated TLS connection the client’s identity may still be unknown to the server."),
         related(trustDocs.clocks, "global_clock", "Clock assumptions", "An expiry check depends on the reader’s time. Specify how clocks stay synchronized and how much drift is acceptable."),
       ],
     },
@@ -1974,8 +1974,8 @@ export const DesignTrustModels = {
     {
       id: "failure_resilience", name: "Failure and resilience",
       nodes: [
-        related(trustDocs.failure, "fail_secure", "Fail-secure", "Preserve the required security property during a fault. A ticket office can suspend issuance when its signing key is unavailable."),
-        related(trustDocs.failure, "fail_open", "Fail-open", "A gate that admits everyone when its reader fails prioritizes passage over ticket enforcement. Consider safety and access policy separately."),
+        related(trustDocs.failure, "fail_secure", "Fail-secure", "A system preserves the required security property in the event of a fault. A release process may suspend publication if its signer is unavailable."),
+        related(trustDocs.failure, "fail_open", "Fail-open", "A system permits an operation when a required check cannot be performed. An example is an access control service that grants access on a policy lookup timeout."),
         related(trustDocs.threshold, "robustness", "Robustness", "Specify how many unavailable or faulty participants the operation can tolerate and still finish correctly."),
         related(trustDocs.threshold, "leakage_resilience", "Leakage resilience", "A model may allow limited information about internal state to escape. Its guarantees depend on what leakage it permits."),
       ],
@@ -1998,23 +1998,23 @@ export const DeploymentArchitectures = {
     {
       id: "key_operations", name: "Who can use a key",
       nodes: [
-        related(trustDocs.policy, "signing_permission", "Signing permission", "A service identity can receive permission to request signatures. The application still has to check the order before requesting one."),
-        related(trustDocs.signing, "local_verification", "Offline verification", "A scanner with a trusted copy of the issuer’s public key can verify signatures locally. A signature cannot tell it whether another gate already accepted the ticket."),
+        related(trustDocs.policy, "signing_permission", "Signing permission", "A service identity can receive permission to request signatures. The application remains responsible for determining which messages it may submit for signing."),
+        related(trustDocs.signing, "local_verification", "Offline verification", "A verifier with a trusted public key can check signatures locally. A valid signature alone establishes neither freshness nor current revocation status."),
         related(trustDocs.envelope, "envelope_encryption", "Envelope encryption", "Encrypt the file with a data key and wrap that key with a separate key in a KMS. Store the wrapped data key alongside the ciphertext."),
       ],
     },
     {
       id: "key_continuity", name: "Keeping service running",
       nodes: [
-        related(lifecycle, "issuer_rotation", "Signing key rotation", "Distribute the next trusted public key before switching signers. During routine rotation, keep the old verification key for tickets that are still valid."),
-        related(trustDocs.failure, "signer_outage", "Signer outage", "If signing fails, hold the order for retry. An unsigned ticket would break the promise that every ticket has an issuer signature."),
-        related(lifecycle, "key_recovery", "Key recovery", "Plan separately for lost decryption keys and unavailable signers. Old encrypted records may require the original decryption key, while a new signer can issue future tickets."),
+        related(lifecycle, "issuer_rotation", "Signing key rotation", "During routine rotation, distribute the new trusted public key before switching signing keys. Retain the previous public key for signatures that still require verification."),
+        related(trustDocs.failure, "signer_outage", "Signer outage", "If publication requires a signature, a signing service outage delays publication. Pending requests can be queued for retry."),
+        related(lifecycle, "key_recovery", "Key recovery", "Recovery requirements differ for encryption and signing. Existing ciphertexts may require an earlier decryption key, while future signatures can be issued under a replacement key."),
       ],
     },
     {
       id: "deployment_evidence", name: "Evidence and oversight",
       nodes: [
-        related(trustDocs.audit, "kms_audit", "Audit logs", "An operator can review which identity requested a signing operation and when. Correlate that activity with the order record to check why."),
+        related(trustDocs.audit, "kms_audit", "Audit logs", "An operator can review which identity requested a signing operation and when. The corresponding application log can supply the context for the request."),
         related(trustDocs.rats, "remote_attestation", "Remote attestation", "A verifier checks evidence about a device against policy. A relying party uses the result to decide whether to grant access."),
         related(trustDocs.ct, "certificate_transparency", "Certificate Transparency", "Monitors can spot unexpected certificate issuance in public logs. Inclusion alone does not establish that the issuer followed its policy."),
         related(trustDocs.rekor, "rekor", "Rekor", "Sigstore records software signing events in a transparency log. A release policy still needs to specify which signers to accept."),
@@ -2189,7 +2189,7 @@ export const AdversarialCapabilities = {
           id: "memory_storage",
           name: "Storage",
           nodes: [
-            related(modelDocs.streaming, "streaming", "Streaming access", "Data arrives in sequence. A streaming model states how many passes are allowed and how much working memory is available. A counter can track the number of tickets seen without storing every ticket."),
+            related(modelDocs.streaming, "streaming", "Streaming access", "A streaming model specifies the number of passes over the input and the working memory available. Counting records, for instance, requires no storage of the individual records."),
             related(modelDocs.space, "poly_memory", "Polynomial space", "The memory budget grows at most polynomially with the input length. A program can reuse the same workspace for many steps, so this alone gives no polynomial time guarantee."),
             related(modelDocs.space, "unbounded_memory", "Unbounded memory", "The model places no separate cap on stored information. Time and access limits can still restrict how much information is available to store.")
           ]
@@ -2199,7 +2199,7 @@ export const AdversarialCapabilities = {
           id: "parallelism",
           name: "Parallelism",
           nodes: [
-            related(modelDocs.work, "sequential", "Sequential computation", "A single sequence of operations runs one step at a time. For example, a scanner can process a queue of tickets one after another."),
+            related(modelDocs.work, "sequential", "Sequential computation", "Operations are executed in sequence, as in the processing of records one at a time by a single thread."),
             related(modelDocs.work, "massively_parallel", "Parallel computation", "Independent steps can overlap. Total work counts all the steps. The longest chain of dependent steps sets a lower bound on completion time, even with many processors.")
           ]
         }
@@ -2244,7 +2244,7 @@ export const AdversarialCapabilities = {
           id: "attacker_position",
           name: "Position and authorization",
           nodes: [
-            related(modelDocs.outsider, "external", "External party (outsider)", "An outsider lacks authorization within the security domain under discussion. State the boundary explicitly. A passenger can hold a valid ticket while having no access to the railway’s internal systems."),
+            related(modelDocs.outsider, "external", "External party (outsider)", "The designation is relative to a security boundary. A client authorised to use a public API may be external to the provider’s administrative domain."),
             related(trustDocs.insider, "insider", "Insider", "An insider has legitimate access to some part of a system. Define exactly which permissions the model grants."),
             related(modelDocs.tenancy, "colocated", "Co-located workloads", "Two services may run on the same physical host even when different accounts own them. A threat model should say which resources are shared and which isolation guarantees it assumes.")
           ]

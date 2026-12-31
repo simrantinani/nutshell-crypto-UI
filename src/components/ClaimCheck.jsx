@@ -3,33 +3,33 @@ import { aead, proofDocs, modelDocs } from "../references.js";
 
 const claims = [
   {
-    question: "Can the gate recover the original passenger details from an unchanged record with the right inputs?",
+    question: "Does decryption of an unmodified ciphertext with the original key, nonce and associated data recover the plaintext?",
     covered: true,
     reason: "Correctness means that decryption recovers what the issuer encrypted when the key, nonce, associated data and ciphertext match.",
     source: aead,
   },
   {
-    question: "Does encryption hide the route ID sent as associated data?",
+    question: "Does the confidentiality guarantee extend to the record identifier?",
     covered: false,
-    reason: "The route ID is authenticated but visible. The issuer would need to put it inside the encrypted message to keep it private.",
+    reason: "The identifier is sent in the clear. AEAD authenticates associated data without encrypting it.",
     source: aead,
   },
   {
-    question: "Can the gate rely on authentication to detect a change to the associated route ID?",
+    question: "Does authentication cover a change to the record identifier supplied at decryption?",
     covered: true,
-    reason: "The gate supplies that ID during decryption. A changed ID should cause authentication to fail except with the small probability allowed by the security bound.",
+    reason: "The identifier enters the authentication check. A different value should cause verification to fail except with the probability allowed by the security bound.",
     source: proofDocs.properties,
   },
   {
-    question: "Does successful authentication show that this is the ticket’s first use?",
+    question: "Does successful verification establish that the record is fresh?",
     covered: false,
-    reason: "An unchanged record can authenticate twice. Gates need a separate redemption check, such as a shared record of used ticket IDs.",
+    reason: "The same record can authenticate more than once. Replay detection requires a separate mechanism, such as a record of previously accepted sequence numbers.",
     source: aead,
   },
   {
-    question: "The scanner logs the passenger’s name after decryption. Does the ticket’s encryption protect that log entry?",
+    question: "Does the confidentiality guarantee extend to plaintext written to an application log after decryption?",
     covered: false,
-    reason: "The log contains a separate plaintext copy. The railway can omit the name from routine logs and limit access to any sensitive records it needs to keep.",
+    reason: "The log is a separate copy of the plaintext outside the scope of the encryption scheme.",
     source: modelDocs.logging,
   },
 ];
@@ -49,10 +49,10 @@ export default function ClaimCheck() {
 
   return (
     <section aria-labelledby="claims-heading" className="my-6 rounded-xl border border-violet-300 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950/30 sm:p-6">
-      <h3 id="claims-heading" className="text-xl font-semibold">What does the guarantee cover?</h3>
+      <h3 id="claims-heading" className="text-xl font-semibold">Scope of AEAD guarantees</h3>
       <p className="mt-2">
-        The railway uses authenticated encryption with associated data (AEAD). Passenger details are encrypted.
-        The route ID travels in the clear as associated data. Assume the key stays secret and the issuer follows the nonce rules.
+        Consider a record encrypted using authenticated encryption with associated data (AEAD).
+        The record identifier is transmitted in the clear as associated data. Assume a secret key and compliance with the nonce requirements of the scheme.
       </p>
       <div className="mt-4 rounded-lg bg-white p-4 dark:bg-zinc-900">
         <div aria-live="polite" aria-atomic="true">
@@ -83,7 +83,7 @@ export default function ClaimCheck() {
               event.currentTarget.closest("section").querySelector("button").focus({ preventScroll: true });
               advance();
             }} className="rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800">
-              {last ? "Try again" : "Next question →"}
+              {last ? "Repeat" : "Next question →"}
             </button>
           </div>
         )}

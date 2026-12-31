@@ -188,7 +188,7 @@ test("chapter 5–7 maps and both security definition and proof maps cite their 
   check(maps.EncodingFormats);
 });
 
-test("ticket lessons follow searchable trust and deployment bookmarks", () => {
+test("signature verification lessons follow searchable trust and deployment bookmarks", () => {
   const path = lookupLesson("trust_anchor").path;
   const ids = ["trust_anchor", "managed_signer", "local_verification", "issuer_rotation"];
   assert.deepEqual(path.lessons.map(step => step.id), ids);
@@ -216,7 +216,7 @@ test("retired libraries remain discoverable and separate from other tools", () =
   assert.equal(resolveTopic("#topic/TestingTools/boring_fuzz").node.id, "fuzzing_tools");
 });
 
-test("each booking lesson links to its own Tink source", () => {
+test("each record encryption lesson links to its own Tink source", () => {
   const steps = lookupLesson("tink_record").path.lessons;
   assert.equal(steps.length, 4);
   for (const { id, source } of steps) {
@@ -435,7 +435,7 @@ test("the field and group examples point to the matching specifications", () => 
   }
 });
 
-test("the ticket example separates network observations and endpoint state", () => {
+test("the discussion of channel security separates network observations and endpoint state", () => {
   for (const [id, parent] of [
     ["eavesdropper", "network_control"], ["mitm", "network_control"],
     ["state_recovery", "endpoint_state"],

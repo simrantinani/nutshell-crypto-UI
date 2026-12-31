@@ -285,7 +285,7 @@ function App() {
 
 const maps = [
   { id: "overview", name: "Overview", children: [] },
-  { id: "reading-routes", name: "Reading Routes", children: [] },
+  { id: "reading-routes", name: "Reading paths", children: [] },
   { id: "introduction", name: "Introduction", children: [] },
   {
     id: "goals-threats",
@@ -340,7 +340,7 @@ const maps = [
     children: [
       { id: "DesignTrustModels", name: "Design & Trust Models" },
       { id: "deployment", name: "Deployment Architectures" },
-      { id: "compare-deployments", name: "Compare Ticket Signers" },
+      { id: "compare-deployments", name: "Signing architectures" },
     ],
   },
   {
@@ -359,7 +359,7 @@ const maps = [
     children: [
       { id: "trust-assumptions", name: "Trust Assumptions" },
       { id: "FormalSecurityModels", name: "Formal Security Models" },
-      { id: "claim-check", name: "Check Your Understanding" },
+      { id: "claim-check", name: "Scope of AEAD guarantees" },
       { id: "ProofModelsAndTechniques", name: "Proof Techniques" },
       { id: "MathematicalStructures", name: "Mathematical Structures" },
       { id: "HardnessAssumptions", name: "Hardness Assumptions" },
@@ -385,10 +385,10 @@ const maps = [
     <header id="overview" className="cover">
       <Knot/>
       <div className="relative z-10">
-        <div className="eyebrow"><BookOpen size={17}/> Interactive guide</div>
+        <div className="eyebrow"><BookOpen size={17}/> Technical notes</div>
         <h1>Cryptography <br/><span>in a Nutshell</span></h1>
-        <p>Digestible Cryptography <span className="block sm:inline">+ Go-To Cheat Sheets</span></p>
-        <a href="#introduction">Start reading <ArrowRight size={17}/></a>
+        <p>Primitives, protocols <span className="block sm:inline">and implementations</span></p>
+        <a href="#introduction">Introduction <ArrowRight size={17}/></a>
       </div>
     </header>
     <div id="reading-routes" className="scroll-mt-4">
@@ -397,18 +397,18 @@ const maps = [
   <section id="introduction" className="mb-10 scroll-mt-6">
     <h2 className="text-3xl font-bold mb-2">Introduction</h2>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      Cryptography is a structured discipline built from layered abstractions, each serving distinct roles in securing information. It draws on mathematics, computer science, and engineering to define, implement, and verify mechanisms that uphold specific security guarantees under defined threat models.
+      The term “encryption” occurs in descriptions of AES, AES-GCM and TLS, although the three refer to quite different objects. AES is a block cipher. GCM is a mode of operation which, together with AES, gives an authenticated encryption scheme. TLS is a protocol which can use this scheme to protect the data exchanged over a connection.
     </p>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      This guide presents a systematic framework for navigating the field. It organizes cryptographic concepts by functional category and abstraction level, from foundational goals and adversarial models to deployed protocols and implementation tools. The aim is to clarify the relationships between components, expose the assumptions underpinning each layer, and highlight the critical decisions required to apply cryptography securely and correctly in practice.
+      Much of the terminology in cryptography is easier to place once these distinctions are clear. The notes here are organized around the security properties of interest, the constructions used to obtain them, and the assumptions under which the properties hold. Separate sections cover protocols, implementation and the mathematical background.
     </p>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      What happens when you open a train ticket in your browser? Follow the ticket from a security goal to a protected connection, or explore the maps below. Select an underlined topic to open its cheat sheet.
+      The maps give an overview of each topic. Underlined entries open the corresponding notes and references.
     </p>
     <div className="flex flex-wrap gap-3">
       <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
         onClick={() => setCheatSheetNode({ id: "protection" })}>
-        From a train ticket to TLS · 5 steps
+        Record protection in TLS · 5 steps
       </button>
       <button type="button" className="rounded-lg border border-violet-500 px-4 py-3 font-semibold hover:underline"
         onClick={() => setCheatSheetNode({ id: "sha256" })}>
@@ -423,7 +423,7 @@ const maps = [
   <h2 className="text-2xl font-bold mb-4">Security Goals and Threats</h2>
 
   <p className="mb-4 text-base text-gray-700 dark:text-gray-300">
-Start with the data, the people who should have access and the events the system must detect. A railway wants passengers to read their own tickets, spot changes to a booking and know that they are talking to the real ticket service.
+A security requirement has to specify what is to be protected and against whom. For a communication channel, the contents of a message, the identity of its sender and even the fact that a communication took place may each be of interest.
   </p>
   {/* Security Goals */}
 <div id="SecurityGoalsAndProperties">
@@ -434,13 +434,13 @@ Start with the data, the people who should have access and the events the system
 </div>
 
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
-    <strong>Confidentiality</strong> keeps the ticket details private in transit. Someone watching the network may still see when data moves and roughly how much is sent.
+    <strong>Confidentiality</strong> concerns the information an observer can infer about the message. Encryption may leave its length, the timing of transmissions and the identities of the communicating parties visible.
   </p>
   <p className="mb-4">
-    <strong>Integrity</strong> lets the receiver detect an unauthorized change to the departure time. If the railway issued the wrong time in the first place, the message can pass every cryptographic check and still be wrong.
+    <strong>Integrity</strong> concerns the detection of unauthorized modifications. A message may be factually incorrect at the time of transmission and arrive with its integrity intact.
   </p>
   <p className="mb-4">
-    <strong>Authentication</strong> addresses who is on the other end. When a browser authenticates the server for the requested domain, the railway still needs to check whether the signed-in passenger may view that booking. That decision is <strong>authorization</strong>.
+    <strong>Authentication</strong> of a peer establishes its identity in the context of a protocol. In HTTPS, for instance, the client ordinarily authenticates the server. The decision to allow a particular client access to a resource is a matter of <strong>authorization</strong>.
   </p>
   <p className="mb-6">
     Formal definitions make these goals precise. IND-CPA concerns the confidentiality of encrypted messages, while EUF-CMA concerns the authenticity of new signed or tagged messages. A scheme can meet one goal without meeting the other.
@@ -452,10 +452,10 @@ Start with the data, the people who should have access and the events the system
 
 
   <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
-    A <a className="underline" href="#topic/AdversarialCapabilities/eavesdropper">passive observer</a> can watch traffic. An <a className="underline" href="#topic/AdversarialCapabilities/mitm">active on-path participant</a> can also change, delay or replay messages. A ticket scanner may receive an authentic ticket twice. Detecting a second use requires a freshness or redemption check in addition to verifying authenticity.
+    A <a className="underline" href="#topic/AdversarialCapabilities/eavesdropper">passive observer</a> can monitor traffic. An <a className="underline" href="#topic/AdversarialCapabilities/mitm">active on-path participant</a> can also modify, delay or replay messages. An authentic message can be replayed unchanged, which is why freshness requires a separate argument.
   </p>
   <p className="mt-3">
-    Now follow the ticket to the gate. Once the scanner decrypts the record, what happens to the passenger’s name? An <a className="underline" href="#topic/AdversarialCapabilities/state_recovery">endpoint snapshot</a> might include it in memory. If the scanner also writes the name to a log, a copy can remain long after the passenger leaves.
+    The distinction between network and endpoint access is equally important. An <a className="underline" href="#topic/AdversarialCapabilities/state_recovery">endpoint snapshot</a> may contain the plaintext after decryption. Application logs may retain a copy long after the session has ended.
   </p>
 </section>
 
@@ -474,11 +474,11 @@ Start with the data, the people who should have access and the events the system
 </div>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
 
-      Compare AES with AES-GCM. AES transforms one 128-bit block at a time. GCM specifies how to use a block cipher to protect a message and authenticate associated data. AES-GCM accepts a message whose length is not a multiple of 16 bytes, so the application does not have to add block padding.
+      AES transforms one 128-bit block at a time. GCM specifies how to use a block cipher to protect a message and authenticate associated data. AES-GCM accepts a message whose length is not a multiple of 16 bytes, so the application does not have to add block padding.
     </p>
     <p className="mb-6">
-      <strong>How can an auction check a sealed bid?</strong> Suppose bids must be whole numbers from 0 to 255. A bidder chooses 42 and sends a <a className="underline" href="#topic/primitives/pedersen">Pedersen commitment</a> to that amount.
-      A <a className="underline" href="#topic/primitives/bulletproofs">range proof</a> lets the auction check the limit while the amount stays hidden. When bidding closes, the bidder reveals 42 and the original randomness so everyone can check the opening.
+      A <a className="underline" href="#topic/primitives/pedersen">Pedersen commitment</a> allows a party to commit to a value without disclosing it. The opening consists of the value and the randomness used in the commitment.
+      A <a className="underline" href="#topic/primitives/bulletproofs">range proof</a> establishes that the committed value lies in a specified interval without requiring the commitment to be opened.
     </p>
 <div id="GroupParametersTree">
   <AutoTreeDOM destination={destination} raw={GroupParametersTree} openCheatSheet={setCheatSheetNode} />
@@ -495,7 +495,7 @@ Start with the data, the people who should have access and the events the system
   <h2 className="text-2xl font-bold mb-2">Modes and Support Mechanisms</h2>
   <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
   
-    A ticket service needs to protect messages today and recover archived bookings years later. A mode of operation defines how to protect a message. Key management determines who can still open the archive and what happens when a key changes.
+    A mode of operation specifies how a block cipher is used to process a message. For data retained over long periods, the choice of mode is only one consideration. Access to an encrypted archive also depends on the generation, storage and eventual retirement of the keys.
   </p>
 
   {/* Modes of Operation */}
@@ -515,7 +515,7 @@ Start with the data, the people who should have access and the events the system
 </div>
   <p className="mt-2 mb-6 text-base text-gray-700 dark:text-gray-300">
 
-    <strong>Does the message need padding?</strong> In a format using AES-CBC with PKCS#7 padding, a 14-byte message needs two bytes to fill the 16-byte block. Both bytes have the value 2. A 16-byte message gets a full block of padding so the receiver can always tell what to remove.
+    In a format using AES-CBC with PKCS#7 padding, a 14-byte message needs two bytes to fill the 16-byte block. Both bytes have the value 2. A 16-byte message gets a full block of padding so the receiver can always tell what to remove.
     AES-GCM accepts the original 14 bytes directly. RSA encryption and signature encodings serve different purposes and follow their own specifications.
   </p>
 
@@ -556,7 +556,7 @@ Start with the data, the people who should have access and the events the system
 <section id="algorithms" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Cryptographic Algorithms</h2>
   <p className="mb-4">
-    A browser opening the ticket service needs to establish shared keys, authenticate the server and protect each message. Each job uses a different part of the protocol. Start with the job, then look up the algorithm.
+    Key establishment, peer authentication and record protection serve distinct purposes in TLS. The distinction is useful when comparing algorithms that occur in the same handshake.
   </p>
   <p className="mb-5 text-sm text-slate-600 dark:text-slate-300">
     The maps include historical designs and research proposals. An entry without a warning has no implied approval for deployment.
@@ -596,7 +596,7 @@ Start with the data, the people who should have access and the events the system
     The TLS 1.3 group <code>X25519MLKEM768</code> combines X25519 and ML-KEM-768. The handshake must also authenticate the peer.
   </p>
   <p className="mb-6">
-    <strong>Who knows the password?</strong> In <a className="underline" href="#topic/KeyExchange/spake2">SPAKE2</a>, both parties share it.
+    In <a className="underline" href="#topic/KeyExchange/spake2">SPAKE2</a>, both parties share it.
     In <a className="underline" href="#topic/KeyExchange/spake2_plus">SPAKE2+</a>, the verifier holds a registration record instead.
     <a className="underline ml-1" href="#topic/KeyExchange/opaque">OPAQUE</a> also keeps the password hidden from the server during registration.
   </p>
@@ -609,7 +609,7 @@ Start with the data, the people who should have access and the events the system
     A <strong>digital signature</strong> lets a verifier check a message against a public key. In a certificate-based TLS handshake, the server signs a summary of the handshake with its signing key. The browser checks the signature and verifies that the certificate is valid for the requested domain.
   </p>
   <p className="mb-6">
-    Ed25519 and X25519 have similar names but different jobs. Ed25519 signs messages. X25519 establishes shared secrets. Other signature families include RSA-PSS, ECDSA, ML-DSA and SLH-DSA.
+    Ed25519 is a signature scheme. X25519 is a function used in Diffie–Hellman key agreement. Other signature schemes include RSA-PSS, ECDSA, ML-DSA and SLH-DSA.
   </p>
   <p className="mb-6">
     Suppose two of three maintainers must approve a release. With <a className="underline" href="#topic/primitives/shamir">Shamir’s secret sharing</a>, two maintainers could reconstruct a signing key.
@@ -623,7 +623,7 @@ Start with the data, the people who should have access and the events the system
     A <strong>block cipher</strong> transforms a fixed-size block under a secret key. AES always uses 16-byte blocks, whether its key is 128, 192 or 256 bits. A mode specifies how the cipher is used across a message.
   </p>
   <p className="mb-6">
-    Read the second part of an algorithm name carefully. AES-CTR encrypts a byte stream, AES-GCM also authenticates the message and associated data, and XTS-AES is designed for storage confidentiality. The choice of mode changes the guarantees. The lightweight branch lists ciphers by name. Check the protocol before pairing a cipher with a mode.
+    The mode determines which properties a construction provides. AES-CTR provides confidentiality, AES-GCM additionally authenticates the ciphertext and associated data, and XTS-AES is intended for storage confidentiality.
   </p>
     {/* Stream Ciphers */}
 <div id="StreamCiphers">
@@ -657,7 +657,7 @@ Start with the data, the people who should have access and the events the system
 <section id="protocols" className="mb-12">
   <h2 className="text-2xl font-bold mb-4">Protocols and Encoding</h2>
   <p className="mb-5">
-    Your browser receives a certificate when it connects to the ticket service. A <strong>protocol</strong> tells the browser when to expect that certificate and what to check. An <strong>encoding</strong> tells it how to read the bytes.
+    A <strong>protocol</strong> specifies the messages exchanged by the participants and the checks each performs. An <strong>encoding</strong> specifies how the constituent data are represented. The use of X.509 certificates in TLS illustrates the distinction.
   </p>
   <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
     onClick={() => setCheatSheetNode({ id: "x509" })}>
@@ -667,23 +667,23 @@ Start with the data, the people who should have access and the events the system
   <div id="Protocols">
     <AutoTreeDOM destination={destination} raw={Protocols} openCheatSheet={setCheatSheetNode} />
   </div>
-  <h3 className="mt-3 text-xl font-bold">Who authenticates whom?</h3>
+  <h3 className="mt-3 text-xl font-bold">Authentication in different protocols</h3>
   <dl className="mt-4 space-y-4">
     <div>
-      <dt className="font-semibold">Browsing the ticket site</dt>
+      <dt className="font-semibold">HTTPS</dt>
       <dd>In a typical HTTPS connection, the browser checks the server’s certificate chain and matches the requested hostname against the identities in the certificate. HTTP/3 uses QUIC, which uses the TLS handshake but applies its own packet protection.</dd>
     </div>
     <div>
-      <dt className="font-semibold">Opening a remote terminal</dt>
+      <dt className="font-semibold">SSH</dt>
       <dd>SSH separates the server’s host key from the user’s login credentials. The client checks the host identity, then the server can authenticate the user with a separate public key.</dd>
     </div>
     <div>
-      <dt className="font-semibold">Sharing a booking with a group</dt>
+      <dt className="font-semibold">End-to-end messaging</dt>
       <dd>Transport security protects the connection to a service. End-to-end messaging protects content between participants across that service. Signal describes how message keys evolve. Messaging Layer Security (MLS) also covers changes to group membership.</dd>
     </div>
     <div>
-      <dt className="font-semibold">Signing in and granting access</dt>
-      <dd>OpenID Connect lets the booking app check who signed in through an identity provider. OAuth 2.0 can let the app add a journey to a calendar. The app uses an ID token for the sign-in result and an access token for the calendar API.</dd>
+      <dt className="font-semibold">Authentication and delegated access</dt>
+      <dd>OpenID Connect conveys the result of authentication to the client in an ID token. In OAuth 2.0, an access token authorizes access to a protected resource. The two tokens have different recipients and purposes.</dd>
     </div>
   </dl>
 
@@ -695,9 +695,9 @@ Start with the data, the people who should have access and the events the system
     ASN.1 describes the fields in an X.509 certificate. DER gives those fields a binary representation. TLS 1.3 carries the DER bytes when it sends an X.509 certificate. A PEM file can hold the same bytes as Base64 text between labeled lines.
   </p>
   <PemLabels />
-  <h3 className="mt-6 text-xl font-bold">Can someone read a signed token?</h3>
+  <h3 className="mt-6 text-xl font-bold">Signed and encrypted tokens</h3>
   <p className="mt-3">
-    Yes. A JSON Web Token (JWT) carries claims. In a typical signed JWT, the header and payload use Base64url, so anyone holding the token can read them. A JWS signature protects integrity and authenticity. JWE adds encryption. Decoding the claims does not verify the issuer, intended audience or expiry.
+    A JSON Web Token (JWT) carries claims. In a typical signed JWT, the header and payload use Base64url, so anyone holding the token can read them. A JWS signature protects integrity and authenticity. JWE adds encryption. Decoding the claims does not verify the issuer, intended audience or expiry.
   </p>
   <p className="mt-3">
     The distinction also applies to binary data. CBOR represents structured values as bytes. COSE defines ways to sign, authenticate or encrypt data using CBOR structures.
@@ -712,14 +712,14 @@ Start with the data, the people who should have access and the events the system
   <h2 className="text-2xl font-bold mb-4">Trust Models and Deployment Architectures</h2>
 
   <p className="mb-5">
-    A gate scanner can check a ticket’s signature with a public key. But why should it trust that key? And who can ask the railway to sign a new ticket?
+    A signature can be verified relative to a given public key. Establishing whose key it is, and which statements its holder is authorized to sign, requires additional information.
   </p>
   <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
     onClick={() => setCheatSheetNode({ id: "trust_anchor" })}>
-    How a ticket gets signed · 4 steps
+    Signature verification and key rotation · 4 steps
   </button>
   <p className="mb-4">
-    A <strong>trust model</strong> explains whose claims you accept and under which conditions. For example, a university can confirm that a passenger is a student. The railway decides whether that student qualifies for a discount.
+    A <strong>trust model</strong> specifies which assertions a party accepts from a given authority. In a federated system, for instance, a service may rely on an identity provider to authenticate a user and apply its own access policy to the resulting identity.
   </p>
   <div id="DesignTrustModels">
     <AutoTreeDOM destination={destination} raw={DesignTrustModels} openCheatSheet={setCheatSheetNode} />
@@ -743,11 +743,11 @@ Start with the data, the people who should have access and the events the system
   <h2 className="text-2xl font-bold mb-4">Libraries and Tools</h2>
 
   <p className="mb-5">
-    A ticket service needs TLS to contact the payment provider, encryption to store private bookings and tests to check that software updates can still read yesterday’s records. Each job calls for a different interface.
+    The interface a library exposes determines which decisions remain with the application. A TLS implementation manages the record layer internally. An application using a general-purpose encryption interface may have to specify the record format, the associated data and a policy for key rotation.
   </p>
   <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
     onClick={() => setCheatSheetNode({ id: "tink_record" })}>
-    Protect a booking with Tink · 4 steps
+    Record encryption with Tink · 4 steps
   </button>
   <div id="library-picker">
     <LibraryPicker />
@@ -755,14 +755,14 @@ Start with the data, the people who should have access and the events the system
 
   <h3 className="text-xl font-semibold">Choosing a library</h3>
   <p className="my-4">
-    Check your platform, release support window and required file or message format. A library can be maintained while an older branch is already out of support.
+    Library selection depends on the platform, required formats and support period of the particular release. Maintenance of the project may continue after support for a given branch has ended.
     The map keeps <strong>Legacy</strong> entries for migration, labels prototypes as <strong>Research</strong> and flags specific limitations with <strong>Caution</strong>. Unmarked entries are examples. Check the project’s current advisories before deployment.
   </p>
   <div id="Libraries">
     <AutoTreeDOM destination={destination} raw={Libraries} openCheatSheet={setCheatSheetNode} />
   </div>
 
-  <h3 className="mt-8 text-xl font-semibold">What does a proof cover?</h3>
+  <h3 className="mt-8 text-xl font-semibold">Formal verification</h3>
   <p className="my-4">
     A proof can show that a routine satisfies a specification for every input covered by the model. Ask which version was verified, which assumptions the proof makes and whether the deployed application uses that routine in the same way.
   </p>
@@ -770,9 +770,9 @@ Start with the data, the people who should have access and the events the system
     <AutoTreeDOM destination={destination} raw={VerificationTools} openCheatSheet={setCheatSheetNode} />
   </div>
 
-  <h3 className="mt-8 text-xl font-semibold">What do tests cover?</h3>
+  <h3 className="mt-8 text-xl font-semibold">Test vectors and compatibility</h3>
   <p className="my-4">
-    A test vector pairs an input with an expected result. Keep examples of both valid and rejected records. Before a library upgrade, also check that the new reader can open a sample booking written by the previous release.
+    A test vector specifies an input and the expected result. Tests for a decryption routine should include inputs that must be rejected. Compatibility tests also establish whether a new release can read records produced by earlier versions.
   </p>
   <div id="TestingTools">
     <AutoTreeDOM destination={destination} raw={TestingTools} openCheatSheet={setCheatSheetNode} />
@@ -784,22 +784,22 @@ Start with the data, the people who should have access and the events the system
 <section id="under-the-hood" className="mb-12 scroll-mt-24">
   <h2 className="text-2xl font-bold mb-4">Under the Hood: Assumptions and Proofs</h2>
   <p className="mb-5">
-    A gate accepts an encrypted ticket record. Did the railway issue it? Is the passenger’s name private? Has anyone used the ticket before?
-    A security proof answers a specific question. Start by identifying the claim, the assumptions and what the system still needs to check.
+    Correctness, confidentiality and ciphertext integrity are separate properties of an authenticated encryption scheme.
+    For example, a ciphertext may be valid on each of two successive presentations. A protocol that requires freshness must also specify how the receiver recognizes a repeated message.
   </p>
   <button type="button" className="mb-5 rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
     onClick={() => setCheatSheetNode({ id: "record_correctness" })}>
-    Read a security claim · 4 steps
+    Properties of authenticated encryption · 4 steps
   </button>
 
   <h3 id="trust-assumptions" className="mb-2 text-xl font-semibold">Trust assumptions</h3>
   <p className="mb-3">
-    Suppose the railway and all its gates share an authentication key. A valid tag gives evidence that someone with the key created the record.
-    Every gate also holds that key, so the tag alone cannot identify the particular machine that issued it.
+    Suppose several processes share a message authentication key. A valid tag provides evidence that a holder of the key authenticated the message.
+    Since each of the processes can generate such a tag, the verifier cannot attribute it to any one of them on this evidence alone.
   </p>
   <a className="inline-block mb-5 underline" href="#DesignTrustModels">Review the trust models in Chapter 6</a>
 
-  <h3 className="mb-2 text-xl font-semibold">What does the model promise?</h3>
+  <h3 className="mb-2 text-xl font-semibold">Security models</h3>
   <p className="mb-4">
     A <strong>security definition</strong> states what information an observer receives, which actions are allowed and what counts as success.
     A game describes an experiment with a measurable outcome. A simulation compares what someone sees in the real protocol with what an ideal service would reveal.
@@ -809,13 +809,13 @@ Start with the data, the people who should have access and the events the system
   </div>
   <div id="claim-check"><ClaimCheck /></div>
 
-  <h3 className="mt-8 mb-2 text-xl font-semibold">How to read a proof</h3>
+  <h3 className="mt-8 mb-2 text-xl font-semibold">Scope of a security proof</h3>
   <p className="mb-3">
-    Look for the precise conclusion first. Then list the conditions it depends on. A proof about a correctly used encryption scheme leaves questions about key storage, software bugs and access policy to the implementation review.
+    The conclusion of a proof depends on the model and the hypotheses of the theorem. Key storage, software defects and access policies may lie outside the model even when they are central to the security of a particular implementation.
   </p>
   <p className="mb-4">
     A <strong>concrete bound</strong> tracks quantities such as time and the number of messages. An <strong>asymptotic statement</strong> describes behavior as a parameter grows.
-    <strong> Tightness</strong> asks a different question. How much does the proof lose when it relates one guarantee to another?
+    <strong>Tightness</strong> describes the loss incurred in relating one guarantee to another.
   </p>
   <div id="ProofModelsAndTechniques">
     <AutoTreeDOM destination={destination} raw={ProofModelsAndTechniques} openCheatSheet={setCheatSheetNode} />
@@ -832,16 +832,16 @@ Start with the data, the people who should have access and the events the system
 
   <h3 className="mt-8 mb-2 text-xl font-semibold">Where assumptions enter</h3>
   <p className="mb-4">
-    A <strong>problem</strong> says what you are given and what counts as an answer.
+    A computational <strong>problem</strong> specifies the inputs and the conditions a solution must satisfy.
     A <strong>hardness assumption</strong> adds a claim about how often someone with specified resources can answer correctly when inputs are sampled in a particular way.
     A proof that relies on the assumption leaves that claim conditional.
   </p>
   <p className="mb-4">
-    <strong>Try reading the question first.</strong> Given a list of ticket prices and a budget, can some selection add up to the budget exactly?
-    That version of <a className="underline" href="#topic/HardnessAssumptions/subset_sum">subset sum</a> asks for yes or no. A search version asks which tickets to choose.
+    The decision version of <a className="underline" href="#topic/HardnessAssumptions/subset_sum">subset sum</a> asks whether a given collection of integers contains a subset whose sum is a specified integer.
+    The search version asks for such a subset when one exists.
   </p>
   <p className="mb-4">
-    The same distinction helps when reading a protocol paper. <a className="underline" href="#topic/HardnessAssumptions/cdh">CDH</a> asks for a value.
+    <a className="underline" href="#topic/HardnessAssumptions/cdh">CDH</a> asks for a value.
     <a className="underline ml-1" href="#topic/HardnessAssumptions/ddh">DDH</a> asks which distribution produced the input.
     For deployment guidance, check the applicable <a className="underline" href="#standards">standards and references</a>.
   </p>

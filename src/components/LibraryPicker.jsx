@@ -4,22 +4,22 @@ import { toolDocs, trustDocs } from "../references.js";
 const tasks = [
   {
     label: "Connect over TLS",
-    guidance: "Start with the HTTPS client in your runtime. If you need direct control of a TLS connection, check how the library verifies the server name and loads trusted roots.",
+    guidance: "HTTPS clients generally handle TLS negotiation internally. When using a lower-level interface, server name verification and the source of trusted roots require particular attention.",
     options: [toolDocs.pytls, toolDocs.gotls, toolDocs.rustls],
   },
   {
     label: "Encrypt a record",
-    guidance: "For a booking that fits in memory, compare the supported message formats, how the app stores keys and how it will read old records after rotation.",
+    guidance: "For records that fit in memory, relevant considerations include the ciphertext format, key storage and compatibility after key rotation.",
     options: [toolDocs.tink, toolDocs.libsodium, toolDocs.fernet],
   },
   {
     label: "Use a device key",
-    guidance: "Choose the platform first. Check whether the device can keep this type of private key in hardware and whether the user must approve each use.",
+    guidance: "Hardware support for a particular key type and requirements for user authentication vary by platform and device.",
     options: [toolDocs.cryptoKit, trustDocs.device, toolDocs.cng],
   },
   {
     label: "Read a file or token",
-    guidance: "Identify the object and its encoding first. Reading the fields of a token or key file alone tells you nothing about who created it.",
+    guidance: "Parsing a token or key file establishes its structure. Establishing its origin requires a separate verification procedure.",
     options: [toolDocs.jose, toolDocs.pem, toolDocs.asn],
   },
   {
@@ -33,7 +33,7 @@ export default function LibraryPicker() {
   const [task, setTask] = useState(tasks[0]);
   return (
     <section className="my-6 rounded-xl border border-violet-300 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950/30 sm:p-6" aria-labelledby="picker-title">
-      <h3 id="picker-title" className="text-xl font-semibold">What do you need to do?</h3>
+      <h3 id="picker-title" className="text-xl font-semibold">Library interfaces by task</h3>
       <div role="group" aria-label="Choose a task" className="my-4 flex flex-wrap gap-2">
         {tasks.map(item => (
           <button key={item.label} type="button" aria-pressed={task === item}

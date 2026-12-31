@@ -1,4 +1,4 @@
-import { Sprout, CodeXml, Orbit, ArrowUpRight, BookMarked } from "lucide-react";
+import { Fingerprint, CodeXml, Orbit, ArrowUpRight, BookMarked } from "lucide-react";
 import { useState } from "react";
 import { routes } from "../reader.js";
 
@@ -49,14 +49,14 @@ export default function ReadingRoutes({ openLesson }) {
   return (
     <section aria-labelledby="route-title" className="routes">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="route-title">Choose a reading route</h2>
+        <h2 id="route-title">Reading paths</h2>
         <a className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="#glossary">
-          <BookMarked size={16}/> Browse the glossary
+          <BookMarked size={16}/> Glossary
         </a>
       </div>
-      <div role="group" aria-label="Reading route" className="mt-4 grid gap-3 sm:grid-cols-3 lg:gap-4">
+      <div role="group" aria-label="Reading path" className="mt-4 grid gap-3 sm:grid-cols-3 lg:gap-4">
         {routes.map(item => {
-          const Icon = {beginner: Sprout, developer: CodeXml, theory: Orbit}[item.id];
+          const Icon = {beginner: Fingerprint, developer: CodeXml, theory: Orbit}[item.id];
           const selected = expanded && item === route;
           const step = steps[item.id];
           return (
@@ -73,7 +73,7 @@ export default function ReadingRoutes({ openLesson }) {
         })}
       </div>
       <div id="route-steps" hidden={!expanded}>
-      <h3 className="mt-5 font-bold">{route.name} route</h3>
+      <h3 className="mt-5 font-bold">{route.name}</h3>
       <ol className="my-4 grid gap-2 sm:grid-cols-2">
         {route.lessons.map((lesson, i) => (
           <li key={lesson.id}>
@@ -88,9 +88,9 @@ export default function ReadingRoutes({ openLesson }) {
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white hover:bg-teal-800"
           onClick={() => start(finished ? 0 : position)}>
-          {finished ? "Read again" : position ? "Resume at step " + (position + 1) : "Start route"} →
+          {finished ? "Read again" : position ? "Resume at step " + (position + 1) : "Open first section"} →
         </button>
-        <span className="text-sm" role="status">{finished ? "Route finished" : route.lessons.length + " steps"} · {temporary ? "Progress lasts until reload" : "Progress saved in this browser"}</span>
+        <span className="text-sm" role="status">{finished ? "Complete" : route.lessons.length + " steps"} · {temporary ? "Progress lasts until reload" : "Progress saved in this browser"}</span>
       </div>
       </div>
     </section>
