@@ -1,8 +1,7 @@
 import TopicBadge from "./TopicBadge";
 import React, { useRef, useState, useEffect } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
-import UiButton from "./UiButton";
-import { Minimize2 } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ListTree, Network, Minus, Plus } from "lucide-react";
 import RippleButton from "./RippleButton";
 import * as maps from "../mindMaps.js";
 import { lookupLesson } from "../cheatsheets/lessons.js";
@@ -69,6 +68,7 @@ function TreeNode({
   openCheatSheet,
   isRoot = false,
   parentId = null,
+  outline = false,
   level = 0,
   selectedNodes,
   setSelectedNodes,
@@ -83,7 +83,7 @@ function TreeNode({
     (isRoot && expandedSet.has(node.id)));
   const nodeRef = useRef(null);
 useEffect(() => {
-  if (!isActive || !nodeRef.current || !containerRef.current) return;
+  if (outline || !isActive || !nodeRef.current || !containerRef.current) return;
 
   const node = nodeRef.current;
   const container = containerRef.current;
@@ -103,7 +103,7 @@ useEffect(() => {
     });
   }, 20);
   return () => clearTimeout(timer);
-}, [isActive, containerRef]);
+}, [isActive, containerRef, outline]);
 
 
 
@@ -144,9 +144,37 @@ useEffect(() => {
   // The selected child ID for THIS node's children
   const selectedChildId = selectedNodes[node.id] || null;
 
+  if (outline) {
+    const Icon = isLeaf ? BookOpen : ChevronRight;
+    return (
+      <div className={isRoot ? "outline-root" : "outline-entry"}>
+        {!isRoot && <div data-topic={node.id} tabIndex={-1}>
+          {isLeaf && !lookupLesson(node.id) ? <TopicLabel node={node}/> : (
+            <button className="outline-trigger" aria-expanded={hasChildren ? expanded : undefined}
+              onClick={handleNodeClick}>
+              <Icon size={16} aria-hidden="true"/>
+              <span>{node.name}<TopicBadge node={node}/></span>
+              {hasChildren && <small>{node.nodes.length}</small>}
+            </button>
+          )}
+          {expanded && node.showDescription && node.description && <p>{node.description}</p>}
+        </div>}
+        {expanded && hasChildren &&
+          <div className="outline-children">
+            {node.nodes.map(child =>
+              <TreeNode key={child.id} node={child} parentId={node.id} level={level + 1}
+                outline expandedSet={expandedSet} setExpandedSet={setExpandedSet}
+                selectedNodes={selectedNodes} setSelectedNodes={setSelectedNodes}
+                openCheatSheet={openCheatSheet} containerRef={containerRef}/>
+            )}
+          </div>}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center relative transition-all duration-100 ease-in-out min-w-0">
-      <div ref={nodeRef} data-topic={node.id} tabIndex={-1} className="w-max max-w-[min(16rem,75vw)] rounded-xl focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2">
+      <div ref={nodeRef} data-topic={isRoot ? undefined : node.id} tabIndex={-1} className="w-max max-w-[min(16rem,75vw)] rounded-xl focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2">
         {isRoot ? (
           <div className="rounded-2xl bg-teal-500/15 p-1.5">
             <RippleButton
@@ -284,12 +312,47 @@ function getNodeStyle(level = 0) {
 // ────────────────────────────────────────────────────────────
 // Main Component
 // ────────────────────────────────────────────────────────────
+function DiagramScroll({ container, tree }) {
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const board = container.current;
+    function measure() {
+      setEdges({
+        left: board.scrollLeft > 1,
+        right: board.scrollWidth - board.clientWidth - board.scrollLeft > 1,
+      });
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(board);
+    observer.observe(tree.current);
+    board.addEventListener("scroll", measure);
+    return () => {
+      observer.disconnect();
+      board.removeEventListener("scroll", measure);
+    };
+  }, [container, tree]);
+
+  function pan(direction) {
+    const board = container.current;
+    board.scrollBy({ left: direction * board.clientWidth * 0.75 });
+  }
+
+  if (!edges.left && !edges.right) return null;
+  return (
+    <div className="pan-controls">
+      <button aria-label="Scroll diagram left" disabled={!edges.left} onClick={() => pan(-1)}><ChevronLeft size={18}/></button>
+      <button aria-label="Scroll diagram right" disabled={!edges.right} onClick={() => pan(1)}><ChevronRight size={18}/></button>
+    </div>
+  );
+}
+
 export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
+  const bar = useRef(null);
   const target = destination && maps[destination.tree] === raw ? destination : null;
   const containerRef = useRef(null);
   const treeRef = useRef(null);
   const [expandedSet, setExpandedSet] = useState(new Set());
-  const [recentlyCollapsed, setRecentlyCollapsed] = useState(false);
+  const [diagram, setDiagram] = useState(false);
   // Per-level selected nodes
   const [selectedNodes, setSelectedNodes] = useState({});
 
@@ -312,7 +375,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
 
   useEffect(() => {
     if (!pending || pending !== target) return;
-    const label = treeRef.current.querySelector('[data-topic="' + CSS.escape(pending.node.id) + '"]');
+    const label = pending.node === raw ? bar.current : treeRef.current?.querySelector('[data-topic="' + CSS.escape(pending.node.id) + '"]');
     if (!label) return;
     const detail = label.querySelector("details");
     if (detail) detail.open = true;
@@ -320,60 +383,42 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
     focus.focus({ preventScroll: true });
     label.scrollIntoView({ block: "center", inline: "center" });
     setPending(null);
-  }, [pending, target]);
+  }, [pending, target, raw]);
 
-  // Center the root once. Later selections and deep links control their own scroll.
+  const expanded = expandedSet.has(raw.id);
+  const graph = expanded && diagram;
   useEffect(() => {
-    const container = containerRef.current;
-    const tree = treeRef.current;
-    if (!container || !tree) return;
-    const center = tree.offsetLeft + (tree.offsetWidth - container.offsetWidth) / 2;
-    container.scrollTo({ left: Math.max(0, center), behavior: "smooth" });
-  }, []);
+    if (!graph || containerRef.current.contains(document.activeElement)) return;
+    const board = containerRef.current;
+    board.scrollLeft = (board.scrollWidth - board.clientWidth) / 2;
+  }, [graph]);
 
-  const triggerCollapse = () => {
-    setExpandedSet(new Set());
-    setRecentlyCollapsed(true);
-    setTimeout(() => setRecentlyCollapsed(false), 150);
-  };
-
-  const isAnyExpanded = expandedSet.size > 0;
+  function toggleMap() {
+    setExpandedSet(expanded ? new Set() : new Set([raw.id]));
+    setSelectedNodes({});
+  }
 
   return (
-    <div
-      ref={containerRef}
-      className="map-board w-full overflow-x-auto min-w-0 relative flex flex-col py-6 px-0.5"
-    >
-      <style>{`
-        .ripple {
-          position: absolute;
-          border-radius: 50%;
-          transform: scale(0);
-          animation: ripple 600ms linear;
-          opacity: 0.75;
-          pointer-events: none;
-        }
-        @keyframes ripple { to { transform: scale(4); opacity: 0; } }
-      `}</style>
-
-      {/* Collapse All Button */}
-      {isAnyExpanded && !recentlyCollapsed && (
-        <div className="absolute bottom-2 right-2 z-10">
-          <UiButton
-            onClick={triggerCollapse}
-            className="w-10 h-10 flex items-center justify-center !p-0"
-            aria-label="Collapse all" title="Collapse All"
-          >
-            <Minimize2 className="w-5 h-5" aria-hidden="true" />
-          </UiButton>
-        </div>
-      )}
-
-      <div 
-        ref={treeRef}
-        className="w-max mx-auto"
-      >
+    <section className="topic-map" aria-label={raw.name}>
+      <div className="map-bar">
+        <button ref={bar} className="map-title" aria-expanded={expanded} onClick={toggleMap}
+          data-topic={raw.id}>
+          <Network size={19} aria-hidden="true"/>
+          <span>{raw.name}</span>
+          <small>{raw.nodes.length} entries</small>
+          {expanded ? <Minus size={18}/> : <Plus size={18}/>}
+        </button>
+        {expanded &&
+          <div role="group" className="view-choice" aria-label="Topic view">
+            <button aria-pressed={!diagram} onClick={() => setDiagram(false)}><ListTree size={16}/>Outline</button>
+            <button aria-pressed={diagram} onClick={() => setDiagram(true)}><Network size={16}/>Diagram</button>
+          </div>}
+      </div>
+      {graph && <DiagramScroll container={containerRef} tree={treeRef}/>}
+      {expanded && <div ref={containerRef} className={graph ? "map-board overflow-x-auto py-6" : "outline-board"}>
+      <div ref={treeRef} className={graph ? "w-max mx-auto" : undefined}>
         <TreeNode
+          outline={!graph}
           key={pathKey}
           node={raw}
           expandedSet={expandedSet}
@@ -386,6 +431,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
           containerRef={containerRef}
         />
       </div>
-    </div>
+      </div>}
+    </section>
   );
 }

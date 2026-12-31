@@ -1,3 +1,4 @@
+import { X, ArrowUpRight, ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import AsymmetricAlgorithmsCheatSheet from "../cheatsheets/AsymmetricAlgorithmsCheatSheet";
 import AESCheatSheet from "../cheatsheets/AESCheatSheet";
@@ -40,38 +41,38 @@ export default function CheatSheet({ node, onBack }) {
 
   return (
     <dialog ref={dialog} aria-label={lesson?.title ?? node.name} onCancel={onBack}
-      className="m-auto w-11/12 max-w-xl max-h-[88dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-4 text-sm sm:text-base sm:p-7 text-gray-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-gray-900 dark:text-white">
-      <button type="button" onClick={close} className="mb-5 text-sm font-medium underline">
-        ← Back to {node.route ? "reading routes" : node.fromGlossary ? "glossary" : "mind map"}
-      </button>
-      {!lesson ? <AsymmetricAlgorithmsCheatSheet /> : (
+      className="note-dialog">
+      <div className="note-bar">
+        <span>{path?.name ?? node.name}</span>
+        <button type="button" onClick={close} aria-label="Close notes"><X size={20}/></button>
+      </div>
+      {!lesson ? <div className="note-content"><AsymmetricAlgorithmsCheatSheet /></div> : (
         <>
-          <div className="flex justify-between gap-2 text-sm font-semibold text-violet-800 dark:text-violet-300">
-            <span>{path.name}</span>
-            <span className="shrink-0">{index + 1} / {path.lessons.length}</span>
-          </div>
-          <div aria-hidden="true" className="mt-2 mb-5 flex gap-1">
-            {path.lessons.map((item, i) => (
-              <span key={item.id} className={"h-1 flex-1 rounded " + (i <= index ? "bg-violet-500" : "bg-slate-200 dark:bg-slate-700")} />
-            ))}
-          </div>
-          <h2 ref={heading} tabIndex={-1} className="text-2xl font-bold font-heading outline-none">{lesson.title}</h2>
+          <div className="note-content">
+            <div className="note-position">
+              <span>{String(index + 1).padStart(2, "0")} / {String(path.lessons.length).padStart(2, "0")}</span>
+              <select aria-label="Jump to section" value={index} onChange={event => move(Number(event.target.value))}>
+                {path.lessons.map((item, i) =>
+                  <option key={item.id} value={i}>{item.title}</option>)}
+              </select>
+            </div>
+            <h2 ref={heading} tabIndex={-1} className="outline-none">{lesson.title}</h2>
           <p className="mt-3 font-semibold">{lesson.question}</p>
           <p className="mt-1">{lesson.answer}</p>
           {lesson.id === "aes" && <AESCheatSheet />}
-          <p className="my-4 rounded-lg bg-sky-50 p-4 text-slate-900 dark:bg-slate-800 dark:text-sky-100">{lesson.example}</p>
+          <p className="note-example">{lesson.example}</p>
           <p>{lesson.limit}</p>
-          <p className="mt-4 text-sm">
+          <p className="note-cite">
             <a className="font-semibold underline" href={lesson.source.source} target="_blank" rel="noopener noreferrer">
-              {lesson.source.reference} <span aria-hidden="true">↗</span>
+              {lesson.source.reference} <ArrowUpRight className="inline" size={15}/>
             </a>
-            <span className="ml-3">Source checked {lesson.source.reviewed}</span>
+            <span className="text-xs">Source checked {lesson.source.reviewed}</span>
           </p>
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-300 pt-4">
-            {index > 0 && <button type="button" onClick={() => move(index - 1)} className="underline">Previous</button>}
-            <button type="button" className="ml-auto rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white hover:bg-violet-800"
-              onClick={() => move(index + 1)}>
-              {index + 1 === path.lessons.length ? "Finish" : "Next →"}
+          </div>
+          <div className="note-actions">
+            {index > 0 && <button type="button" onClick={() => move(index - 1)}><ArrowLeft size={16}/> Previous</button>}
+            <button type="button" className="ml-auto" onClick={() => move(index + 1)}>
+              {index + 1 === path.lessons.length ? "Finish" : "Next"} <ArrowRight size={16}/>
             </button>
           </div>
         </>

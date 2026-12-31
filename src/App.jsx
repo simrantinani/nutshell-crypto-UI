@@ -89,6 +89,17 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
     document.getElementById("standards")?.scrollIntoView({ behavior: "smooth" });
   };
 
+  function navigateResults(event) {
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    const links = Array.from(event.currentTarget.querySelectorAll('a[href^="#topic/"]'));
+    const index = links.indexOf(event.target);
+    if (!links.length || (index < 0 && event.target !== search.current)) return;
+    event.preventDefault();
+    if (event.key === "ArrowUp" && index === 0) search.current.focus();
+    else if (event.key === "ArrowUp") links[index < 0 ? links.length - 1 : index - 1].focus();
+    else links[Math.min(index + 1, links.length - 1)].focus();
+  }
+
   const handleSearchKeyDown = (e) => {
     if (e.key === "Enter") {
       const query = searchQuery.trim().toLowerCase();
@@ -164,14 +175,17 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
     <aside onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false); }} className="guide-nav sticky top-0 z-40 w-full shrink-0 flex flex-col lg:h-screen lg:w-72"
       onKeyDown={event => {
         if (event.key !== "Escape") return;
+        event.preventDefault();
+        if (!toggle.current.offsetWidth) search.current.focus();
         setSearchQuery("");
         setMenuOpen(false);
         if (toggle.current.offsetWidth) toggle.current.focus();
       }}>
       <div className="flex items-center gap-1 px-4 h-14 lg:h-20 lg:px-6">
-        <button className="brand mr-auto" onClick={() => jump("overview")}>
+        <button className="brand mr-auto" title="Back to top" onClick={() => jump("overview")}>
           <Layers size={30} strokeWidth={2.5}/> Nutshell
         </button>
+        <TextSize/>
         <button aria-label="Open search" className="lg:hidden p-2" onClick={focusSearch}><Search size={21}/></button>
         <button aria-label="Toggle dark mode" aria-pressed={darkMode} onClick={toggleTheme} className="theme-switch">
           {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
@@ -183,7 +197,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
         </button>
       </div>
       {menuOpen && <div aria-hidden="true" className="fixed inset-0 top-14 bg-slate-950/30 lg:hidden" onClick={() => setMenuOpen(false)}/>}
-      <div id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[80dvh] flex-col lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:pb-16`}>
+      <div onKeyDown={navigateResults} id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[80dvh] flex-col lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:pb-16`}>
         <label className="topic-search">
           <Search size={18}/>
           <input aria-label="Search topics" type="search" ref={search} placeholder="Search topics"
@@ -207,7 +221,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
             )}
             {results.slice(0, limit).map(topic => (
               <a key={topic.href} href={topic.href}
-                className="block rounded-lg px-2 py-2 text-sm hover:bg-violet-100 focus-visible:ring-2 dark:hover:bg-slate-800"
+                className="result-link"
                 onClick={event => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   event.preventDefault();
@@ -257,6 +271,22 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
 
 
 
+
+function TextSize() {
+  const [large, setLarge] = useState(() => {
+    try { return localStorage.getItem("nutshell.large") === "true"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle("large-type", large);
+    try { localStorage.setItem("nutshell.large", String(large)); }
+    catch { /* Preferences remain available for this visit. */ }
+  }, [large]);
+  return (
+    <button className="text-size" aria-label="Larger text" aria-pressed={large}
+      title="Larger text" onClick={() => setLarge(!large)}>Aa</button>
+  );
+}
 
 function App() {
   const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
@@ -388,7 +418,10 @@ const maps = [
         <div className="eyebrow"><BookOpen size={17}/> Technical notes</div>
         <h1>Cryptography <br/><span>in a Nutshell</span></h1>
         <p>Primitives, protocols <span className="block sm:inline">and implementations</span></p>
-        <a href="#introduction">Introduction <ArrowRight size={17}/></a>
+        <div className="cover-links">
+          <a href="#introduction">Introduction <ArrowRight size={17}/></a>
+          <a href="#standards">References <ArrowRight size={16}/></a>
+        </div>
       </div>
     </header>
     <div id="reading-routes" className="scroll-mt-4">
@@ -403,9 +436,9 @@ const maps = [
       Much of the terminology in cryptography is easier to place once these distinctions are clear. The notes here are organized around the security properties of interest, the constructions used to obtain them, and the assumptions under which the properties hold. Separate sections cover protocols, implementation and the mathematical background.
     </p>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      The maps give an overview of each topic. Underlined entries open the corresponding notes and references.
+      The maps give an overview of each topic. Expand a section to browse its outline or switch to the diagram. Select an entry for its definition, notes or references.
     </p>
-    <div className="flex flex-wrap gap-3">
+    <div className="intro-links flex flex-wrap gap-3">
       <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
         onClick={() => setCheatSheetNode({ id: "protection" })}>
         Record protection in TLS · 5 steps
@@ -416,7 +449,7 @@ const maps = [
       </button>
     </div>
   </section>
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 <section id="goals-threats" className="mb-12 scroll-mt-24 mb-12">
 
@@ -459,7 +492,7 @@ A security requirement has to specify what is to be protected and against whom. 
   </p>
 </section>
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
   {/* Core building blocks */}
   <section id="building-blocks" className="mb-12">
@@ -488,7 +521,7 @@ A security requirement has to specify what is to be protected and against whom. 
   </p>
   </section>
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 
 <section id="modes-schemes" className="mb-12">
@@ -548,7 +581,7 @@ A security requirement has to specify what is to be protected and against whom. 
 </section>
 
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 
 
@@ -651,7 +684,7 @@ A security requirement has to specify what is to be protected and against whom. 
   </p>
 </section>
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 {/* Protocols and Encodings*/}
 <section id="protocols" className="mb-12">
@@ -704,7 +737,7 @@ A security requirement has to specify what is to be protected and against whom. 
   </p>
 </section>
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 
 {/* Trust Models and Deployment Architectures*/}
@@ -736,7 +769,7 @@ A security requirement has to specify what is to be protected and against whom. 
     <DeploymentComparison />
   </div>
 </section>
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 {/* Libraries & Tools */}
 <section id="libraries" className="mb-12">
@@ -779,7 +812,7 @@ A security requirement has to specify what is to be protected and against whom. 
   </div>
 </section>
 
-<div className="h-px bg-border my-12" />
+<div className="chapter-rule" />
 
 <section id="under-the-hood" className="mb-12 scroll-mt-24">
   <h2 className="text-2xl font-bold mb-4">Under the Hood: Assumptions and Proofs</h2>

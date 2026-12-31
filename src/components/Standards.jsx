@@ -1,9 +1,25 @@
-import { ArrowUpRight } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { filterReferences } from "../references.js";
 
 export default function Standards({ query, onQuery }) {
   const groups = filterReferences(query);
   const count = groups.reduce((total, group) => total + group.nodes.length, 0);
+  useEffect(() => {
+    function reveal() {
+      if (!location.hash.startsWith("#ref-")) return;
+      const item = document.getElementById(location.hash.slice(1));
+      const group = item?.closest("details");
+      if (group) {
+        group.open = true;
+        item.scrollIntoView({block: "center"});
+      }
+    }
+    reveal();
+    window.addEventListener("hashchange", reveal);
+    return () => window.removeEventListener("hashchange", reveal);
+  }, [query]);
+
   return (
     <section id="standards" aria-labelledby="standards-title" className="mt-12 border-t border-slate-300 pt-8">
       <h2 id="standards-title" className="font-heading text-2xl font-bold">Standards &amp; References</h2>
@@ -24,8 +40,8 @@ export default function Standards({ query, onQuery }) {
       </div>
       {!count && <p>Try a document number such as 203 or a topic such as TLS.</p>}
       {groups.map(group => (
-        <div key={group.id} className="mb-8">
-          <h3 className="mb-3 text-lg font-semibold">{group.name}</h3>
+        <details key={group.id + query} className="ref-group" open={Boolean(query.trim())}>
+          <summary><ChevronRight size={17}/>{group.name}<small>{group.nodes.length}</small></summary>
           <ul className="grid gap-3 lg:grid-cols-2">
             {group.nodes.map(item => (
               <li key={item.id} id={"ref-" + item.id}
@@ -47,7 +63,7 @@ export default function Standards({ query, onQuery }) {
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       ))}
     </section>
   );

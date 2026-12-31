@@ -17,14 +17,14 @@ export default function Glossary({ query, onQuery, openLesson, onTopic }) {
       <h2 className="text-2xl font-bold" id="glossary-title">Glossary</h2>
       <p className="mt-2">Search by abbreviation, full name or meaning. Open a term in its map to see related topics.</p>
       <div className="my-4 flex flex-wrap items-center gap-3">
-        <input type="search" aria-label="Search glossary" placeholder="Try HKDF or key derivation"
+        <input type="search" aria-label="Search glossary" placeholder="Filter glossary"
           value={query} onChange={event => filter(event.target.value)}
           className="w-full min-w-0 rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900 dark:bg-slate-900 dark:text-white sm:flex-1" />
         <span role="status">{entries.length} {entries.length === 1 ? "term" : "terms"}</span>
         {query && <button type="button" className="underline" onClick={() => filter("")}>Clear</button>}
       </div>
       {!entries.length && <p>No glossary match. Try a shorter phrase or search all topics in the sidebar.</p>}
-      <dl className="grid gap-3 lg:grid-cols-2">
+      <dl className="term-list grid gap-3 lg:grid-cols-2">
         {entries.slice(0, limit).map(({ name, expansion, definition, source, topic }) => (
           <div className="flex flex-col rounded-xl border border-slate-300 bg-white p-4 dark:border-slate-700 dark:bg-slate-900" key={name}>
             <dt>
@@ -43,7 +43,7 @@ export default function Glossary({ query, onQuery, openLesson, onTopic }) {
                   }}>View in map</a>
                 {lookupLesson(topic.node.id) && (
                   <button type="button" className="font-semibold underline"
-                    onClick={() => openLesson({ id: topic.node.id, fromGlossary: true })}>Open lesson</button>
+                    onClick={() => openLesson({ id: topic.node.id, fromGlossary: true })}>Open notes</button>
                 )}
                 <a className="underline" target="_blank" rel="noopener noreferrer" href={source.source}>{source.reference} ↗</a>
               </div>
