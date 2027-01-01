@@ -1,3 +1,4 @@
+import { metadata as pqc } from "./pqc/metadata.js";
 import useGuideRoute from "./useGuideRoute";
 import { notePath } from "./sitePages.js";
 import ReadingList from "./components/ReadingList";
@@ -271,6 +272,9 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
               !results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
           </div>
         )}
+        {(!query || /pqc|post[- ]?quantum/i.test(query)) && <a href={pqc.path} className="compare-nav">
+          <Library size={18}/> Post-quantum cryptography
+        </a>}
         {!query && <a href="#reading-list" className="compare-nav" onClick={() => setMenuOpen(false)}>
           <Bookmark size={18}/> Reading list
         </a>}
@@ -508,6 +512,9 @@ const maps = [
         ))}
       </div>
     </dialog>
+    <a className="pq-entry" href={pqc.path}>
+      <Library size={20}/><span>Post-quantum cryptography</span><small>Technical reference</small><ArrowRight size={18}/>
+    </a>
     <div id="reading-routes" className="scroll-mt-4">
       <ReadingRoutes openLesson={setCheatSheetNode} />
     </div>

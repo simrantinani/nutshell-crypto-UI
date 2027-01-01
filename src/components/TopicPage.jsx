@@ -1,3 +1,4 @@
+import { referenceLinks } from "../pqc/metadata.js";
 import { notePath } from "../sitePages.js";
 import { BookmarkButton } from "./ReadingList";
 import { comparisonFor } from "../comparisons.js";
@@ -41,6 +42,7 @@ export default function TopicPage({ topic, list }) {
   }, [title, topic]);
 
   const comparison = topic && comparisonFor(topic);
+  const reference = topic && referenceLinks.get(topic.node.id);
   const data = topic && pageDetails(topic);
   const { parents, children, lesson, source, related, siblings } = data ?? {};
   return (
@@ -69,6 +71,9 @@ export default function TopicPage({ topic, list }) {
                   <TopicBadge node={topic.node}/>
                 </div>
                 {list?.temporary && <small role="status">Storage is unavailable. Bookmarks last until reload.</small>}
+                {reference && <a className="pq-entry" href={reference}>
+                  <span>Post-quantum cryptography</span><small>Technical reference</small><ArrowUpRight size={17}/>
+                </a>}
                 <Notation lesson={lesson} topic={topic}/>
                 {lesson && (
                   <>
