@@ -63,7 +63,16 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
   const tree = useRef(null);
   const target = destination && maps[destination.tree] === raw ? destination : null;
   const [expandedSet, setExpandedSet] = useState(new Set());
-  const [diagram, setDiagram] = useState(false);
+  const viewKey = "nutshell.diagram." + names.get(raw);
+  const [diagram, setDiagram] = useState(() => {
+    try { return localStorage.getItem(viewKey) === "true"; }
+    catch { return false; }
+  });
+  function chooseView(next) {
+    setDiagram(next);
+    try { localStorage.setItem(viewKey, String(next)); }
+    catch { /* Keep the selected view for this visit. */ }
+  }
   const [pending, setPending] = useState(null);
   const expanded = expandedSet.has(raw.id);
 
@@ -121,8 +130,8 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
         <PageLink tree={names.get(raw)} node={raw}/>
         {expanded &&
           <div role="group" className="view-choice" aria-label="Topic view">
-            <button aria-pressed={!diagram} onClick={() => setDiagram(false)}><ListTree size={16}/>Outline</button>
-            <button aria-pressed={diagram} onClick={() => setDiagram(true)}><Network size={16}/>Diagram</button>
+            <button aria-pressed={!diagram} onClick={() => chooseView(false)}><ListTree size={16}/>Outline</button>
+            <button aria-pressed={diagram} onClick={() => chooseView(true)}><Network size={16}/>Diagram</button>
           </div>}
       </div>
       {expanded && (diagram

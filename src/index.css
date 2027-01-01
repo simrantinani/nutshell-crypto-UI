@@ -604,3 +604,46 @@ html:has(.quick-search[open]) { overflow: hidden; }
   .quick-field input { font-size: 16px; }
   .topic-page header .page-inner { gap: 2px; }
 }
+
+/* Reading list */
+.list-shortcut, .list-switch, .list-switch button, .reading-list li,
+.history-settings, .history-settings label, .list-filter, .bookmark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.list-shortcut, .bookmark { min-height: 40px; padding: 9px; font-size: 14px; border-radius: 9px; }
+.list-shortcut:hover, .bookmark:hover, .page-actions .bookmark[aria-pressed=true] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.reading-list { max-width: 860px; padding-bottom: 64px; }
+.reading-list > p { color: var(--copy); margin: 14px 0 28px; }
+.list-switch { border-bottom: 1px solid var(--rule); gap: 20px; }
+.list-switch button { padding: 14px 2px; border-bottom: 2px solid transparent; font-weight: 550; color: var(--copy); }
+.list-switch span { font-size: 12px; background: var(--wash); color: var(--accent); border-radius: 20px; padding: 2px 8px; }
+.list-switch [aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+.history-settings { flex-wrap: wrap; font-size: 14px; margin-top: 22px; justify-content: space-between; }
+.history-settings button, .list-empty button { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.history-settings input { accent-color: var(--accent); width: 16px; height: 16px; }
+.list-filter, .list-empty {
+  margin: 24px 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 12px 16px;
+}
+.list-filter:focus-within { border-color: var(--accent); }
+.list-filter input { background: transparent; min-width: 0; flex: 1; outline: none; }
+.list-empty { text-align: center; padding: 44px 20px; line-height: 1.8; }
+.reading-list li { border-bottom: 1px solid var(--rule); }
+.reading-list li > a { flex: 1; padding: 18px 0; font-size: var(--reading-size); }
+.reading-list li > a:hover, .reading-list .bookmark { color: var(--accent); }
+.reading-list small { display: block; margin-top: 5px; line-height: 1.5; color: var(--copy); }
+@media (max-width: 480px) {
+  .list-switch { gap: 12px; }
+  .list-switch button { font-size: 14px; gap: 6px; }
+  .list-switch svg, .reading-list li .bookmark span { display: none; }
+  .reading-list li .bookmark { padding: 13px; }
+  .topic-page header :is(.list-shortcut,button:not(.text-size)) { padding: 7px; }
+}

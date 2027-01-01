@@ -1,3 +1,5 @@
+import ReadingList from "./components/ReadingList";
+import { useReadingList } from "./readingList.js";
 import QuickSearch from "./components/QuickSearch";
 import Comparison from "./components/Comparison";
 import { PageHeader } from "./components/PageTools";
@@ -6,7 +8,7 @@ import TopicPage from "./components/TopicPage";
 import Knot from "./components/Knot";
 import TopicBadge from "./components/TopicBadge";
 import React, { useState, useEffect } from "react";
-import { ArrowLeftRight, FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
+import { Bookmark, ArrowLeftRight, FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
   House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
   Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
@@ -24,7 +26,7 @@ import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
 
 function isPage(hash) {
-  return hash.startsWith("#notes/") || hash.startsWith("#compare/");
+  return hash === "#reading-list" || hash.startsWith("#notes/") || hash.startsWith("#compare/");
 }
 
 const quickKey = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -256,6 +258,9 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
             {!results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
           </div>
         )}
+        {!query && <a href="#reading-list" className="compare-nav" onClick={() => setMenuOpen(false)}>
+          <Bookmark size={18}/> Reading list
+        </a>}
         {filteredMaps.map(m => {
           const Icon = icons[m.id];
           const expanded = Boolean(query || opened[m.id]);
@@ -314,6 +319,7 @@ function App() {
   const openQuickSearch = () => quickSearch.current?.open();
   const textSize = useTextSize();
   const [pageHash, setPageHash] = useState(() => isPage(window.location.hash) ? window.location.hash : "");
+  const list = useReadingList(pageHash);
   const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
   useEffect(() => {
     const restore = () => {
@@ -446,9 +452,10 @@ const maps = [
   }}/>
   {pageHash && <div className="topic-page">
     <PageHeader openQuickSearch={openQuickSearch} darkMode={darkMode} toggleTheme={toggleTheme} textSize={textSize}/>
-    {pageHash.startsWith("#compare/")
+    {pageHash === "#reading-list" ? <ReadingList list={list} openSearch={openQuickSearch}/> :
+      pageHash.startsWith("#compare/")
       ? <Comparison hash={pageHash}/>
-      : <TopicPage key={pageHash} topic={resolveNote(pageHash)}/>}
+      : <TopicPage list={list} key={pageHash} topic={resolveNote(pageHash)}/>}
   </div>}
 <div hidden={Boolean(pageHash)}>
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">

@@ -1,3 +1,4 @@
+import { BookmarkButton } from "./ReadingList";
 import { comparisonFor } from "../comparisons.js";
 import { ShareLink } from "./PageTools";
 import { useLayoutEffect, useRef } from "react";
@@ -25,7 +26,7 @@ function PageLinks({ title, items }) {
   );
 }
 
-export default function TopicPage({ topic }) {
+export default function TopicPage({ topic, list }) {
   const heading = useRef(null);
   const title = topic?.title ?? "Topic unavailable";
   useLayoutEffect(() => {
@@ -59,9 +60,11 @@ export default function TopicPage({ topic }) {
                 <div className="page-actions">
                   <a href={topic.href}><Network size={16}/> View in map</a>
                   {comparison && <a href={comparison}><ArrowLeftRight size={16}/> Compare</a>}
+                  <BookmarkButton list={list} href={noteHref(topic.tree, topic.node.id)} title={title}/>
                   <ShareLink/>
                   <TopicBadge node={topic.node}/>
                 </div>
+                {list.temporary && <small role="status">Storage is unavailable. Bookmarks last until reload.</small>}
                 {topic.node.description && <p className="page-definition">{topic.node.description}</p>}
                 <Notation lesson={lesson} topic={topic}/>
                 {lesson && (
