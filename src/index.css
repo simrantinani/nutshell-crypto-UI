@@ -242,10 +242,6 @@ nav > div:first-child .nav-group { margin-top: 8px; }
 .outline-trigger[aria-expanded=true] svg, .ref-group[open] summary svg { transform: rotate(90deg); }
 .outline-entry [data-topic]:focus-within { border-radius: 8px; box-shadow: 0 0 0 2px var(--accent); }
 .outline-entry [data-topic]:focus-within > * { outline: none; }
-.topic-map .map-board [data-topic] > :is(details,span,button[aria-expanded=false],button:not([aria-expanded])) {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 2px 5px #132a3510; font-size: .9rem;
-}
-.topic-map .map-board button[aria-expanded=true] { background: var(--accent); color: var(--surface); }
 .ref-group { margin: 8px 0; }
 .ref-group summary { cursor: pointer; list-style: none; padding-block: 15px; }
 .ref-group summary::-webkit-details-marker { display: none; }
@@ -303,18 +299,6 @@ html:has(.note-dialog[open]) { overflow: hidden; }
   .note-dialog { max-height: 94dvh; }
   .route-card strong { font-size: 17px; }
 }
-.pan-controls { display: flex; justify-content: flex-end; gap: 6px; padding: 0 16px 8px; }
-.pan-controls button { padding: 9px; border: 1px solid var(--rule); border-radius: 8px; }
-.pan-controls button:disabled { opacity: .35; }
-.pan-controls button:hover:enabled { background: var(--wash); }
-.map-board .ripple {
-  position: absolute;
-  border-radius: 50%;
-  transform: scale(0);
-  animation: ripple 600ms linear;
-  pointer-events: none;
-}
-@keyframes ripple { to { transform: scale(4); opacity: 0; } }
 .guide .bg-violet-50 { background: var(--surface); border-color: var(--rule); }
 .guide .border-violet-400 { border-color: var(--rule); }
 .guide .bg-violet-50 button[aria-pressed=true], .guide section.bg-violet-50 .bg-violet-700 {
@@ -324,3 +308,108 @@ html:has(.note-dialog[open]) { overflow: hidden; }
 .guide .bg-violet-50 .text-violet-700 { color: var(--accent); }
 .guide input[type=checkbox] { accent-color: var(--accent); }
 .large-type .outline-entry, .large-type .outline-entry details[open] p, .large-type .ref-group li p { font-size: 1.1rem; }
+
+/* Diagram viewport and drawing */
+.diagram-tools, .diagram-arrows, .diagram-tools button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.diagram-tools {
+  padding: 6px 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 500;
+}
+.diagram-tools button {
+  justify-content: center;
+  border-radius: 7px;
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 6px;
+}
+.diagram-tools button:hover:enabled { background: var(--wash); }
+.diagram-tools button:disabled { opacity: .35; }
+.zoom-value { width: 52px; font-variant-numeric: tabular-nums; }
+.diagram-arrows { margin-left: auto; }
+.topic-map .map-board {
+  cursor: grab;
+  overflow: auto;
+  max-height: min(64dvh, 640px);
+  background-color: var(--paper);
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--accent) transparent;
+}
+.map-board:active { cursor: grabbing; }
+.diagram-size { position: relative; overflow: clip; margin-inline: auto; }
+.diagram-surface {
+  position: absolute;
+  transform-origin: 0 0;
+  width: max-content;
+  padding: 32px;
+  user-select: none;
+}
+.diagram-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: color-mix(in srgb, var(--accent) 46%, var(--rule));
+  fill: none;
+  stroke-width: 1.5;
+}
+.diagram-lines [data-active=true] { stroke: var(--accent); stroke-width: 2; }
+.branch-root, .branch-entry, .branch-trigger {
+  display: flex;
+  align-items: center;
+}
+.branch-root, .branch-entry { gap: 60px; }
+.branch-children { display: grid; gap: 14px; }
+.branch-label {
+  position: relative;
+  width: 202px;
+  font-size: 14px;
+  line-height: 1.45;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 2px 4px #12332808;
+}
+.branch-trigger, .branch-label summary, .branch-label > span { width: 100%; padding: 12px 14px; }
+.branch-trigger { gap: 8px; font-weight: 550; text-align: left; }
+.branch-trigger small { border-radius: 12px; background: var(--paper); padding: 2px 7px; }
+.branch-label summary { font-weight: 500; }
+.branch-label summary::marker { color: var(--accent); }
+.branch-label:has([aria-expanded=true]), .branch-label:has(details[open]) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.branch-trigger[aria-expanded=true] svg { transform: rotate(90deg); }
+.branch-label:hover { border-color: var(--accent); }
+.branch-root > .branch-label { background: var(--ink); color: var(--paper); border-color: transparent; }
+.branch-root > .branch-label svg { color: inherit; }
+.branch-root > .branch-label button { font: 500 21px/1.2 var(--display); padding: 18px 14px; }
+.branch-label:has(details[open]) { width: 258px; }
+.branch-label :is(a,p) {
+  display: block;
+  margin: 0;
+  padding: 0 14px 12px;
+  line-height: 1.55;
+  user-select: text;
+  cursor: auto;
+}
+.branch-label a { cursor: pointer; color: var(--accent); }
+.branch-label:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.branch-label :is(summary,button):focus { outline: none; }
+.large-type .branch-label, .large-type .branch-label p { font-size: 17px; }
+@media (max-width: 639px) {
+  .diagram-tools { gap: 0; padding: 5px; }
+  .diagram-arrows { gap: 0; }
+  .diagram-surface { padding: 16px; }
+  .branch-root, .branch-entry { gap: 36px; }
+  .branch-label { width: 190px; }
+  .branch-trigger { padding-inline: 10px; gap: 6px; }
+  .branch-label:has(details[open]) { width: 230px; }
+}
