@@ -1,3 +1,4 @@
+import { noteHref } from "../topicPages.js";
 import { useState } from "react";
 import { findTerms } from "../reader.js";
 import { lookupLesson } from "../cheatsheets/lessons.js";
@@ -34,6 +35,7 @@ export default function Glossary({ query, onQuery, openLesson, onTopic }) {
             <dd className="mt-2 flex flex-1 flex-col gap-3">
               <p>{definition}</p>
               <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <a className="font-semibold underline" href={noteHref(topic.tree, topic.node.id)}>Read page</a>
                 <a className="font-semibold underline" href={topic.href}
                   onClick={event => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

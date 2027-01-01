@@ -1,9 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BookOpen, ChevronRight, ListTree, Network, Minus, Plus } from "lucide-react";
+import { FileText, BookOpen, ChevronRight, ListTree, Network, Minus, Plus } from "lucide-react";
+import { noteHref } from "../topicPages.js";
 import TopicBadge from "./TopicBadge";
 import Diagram from "./Diagram";
 import * as maps from "../mindMaps.js";
 import { lookupLesson } from "../cheatsheets/lessons.js";
+
+const names = new Map(Object.entries(maps).map(([name, root]) => [root, name]));
+
+function PageLink({ tree, node }) {
+  return (
+    <a className="read-topic" title="Read topic page" href={noteHref(tree, node.id)}
+      aria-label={"Read page for " + node.name}><FileText size={16}/></a>
+  );
+}
 
 function TopicLabel({ node }) {
   const label = <>{node.name}<TopicBadge node={node} /></>;
@@ -36,6 +46,7 @@ function TreeNode({ node, root = false, view }) {
               {branch && !root && <small>{node.nodes.length}</small>}
             </button>
           )}
+          {!root && <PageLink tree={view.tree} node={node}/>}
           {expanded && node.showDescription && node.description && <p>{node.description}</p>}
         </div>
       )}
@@ -94,7 +105,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
   }
 
   const content = <div ref={tree} key={target?.href}>
-    <TreeNode root node={raw} view={{ diagram, expandedSet, toggle, openCheatSheet }}/>
+    <TreeNode root node={raw} view={{ tree: names.get(raw), diagram, expandedSet, toggle, openCheatSheet }}/>
   </div>;
 
   return (
@@ -107,6 +118,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
           <small>{raw.nodes.length} entries</small>
           {expanded ? <Minus size={18}/> : <Plus size={18}/>}
         </button>
+        <PageLink tree={names.get(raw)} node={raw}/>
         {expanded &&
           <div role="group" className="view-choice" aria-label="Topic view">
             <button aria-pressed={!diagram} onClick={() => setDiagram(false)}><ListTree size={16}/>Outline</button>

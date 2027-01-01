@@ -38,6 +38,9 @@ export default function Diagram({ children, name }) {
   useLayoutEffect(() => {
     const drawing = surface.current;
     function measure() {
+      // A standalone topic temporarily hides the guide. Keep the last valid
+      // measurements until ResizeObserver sees the diagram again.
+      if (!drawing.offsetWidth || !board.current) return;
       setLayout({ available: board.current.clientWidth, width: drawing.offsetWidth, height: drawing.offsetHeight, lines: connections(drawing) });
     }
     measure();

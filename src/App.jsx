@@ -1,7 +1,9 @@
+import { resolveNote, noteHref } from "./topicPages.js";
+import TopicPage from "./components/TopicPage";
 import Knot from "./components/Knot";
 import TopicBadge from "./components/TopicBadge";
 import React, { useState, useEffect } from "react";
-import { Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
+import { FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
   House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
   Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
@@ -24,7 +26,7 @@ const icons = {
   algorithms: Binary, protocols: Network, trust: Handshake, libraries: Wrench, "under-the-hood": Cpu,
 };
 
-function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleTheme }) {
+function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, toggleTheme }) {
   const [opened, setOpened] = useState({});
   const [active, setActive] = useState("overview");
   const search = React.useRef(null);
@@ -37,7 +39,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
 
   useEffect(() => {
     const shortcut = event => {
-      if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+      if (window.location.hash.startsWith("#notes/") || event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
           event.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       focusSearch();
@@ -185,7 +187,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
         <button className="brand mr-auto" title="Back to top" onClick={() => jump("overview")}>
           <Layers size={30} strokeWidth={2.5}/> Nutshell
         </button>
-        <TextSize/>
+        {textSize}
         <button aria-label="Open search" className="lg:hidden p-2" onClick={focusSearch}><Search size={21}/></button>
         <button aria-label="Toggle dark mode" aria-pressed={darkMode} onClick={toggleTheme} className="theme-switch">
           {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
@@ -220,7 +222,8 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
               </button>
             )}
             {results.slice(0, limit).map(topic => (
-              <a key={topic.href} href={topic.href}
+              <div key={topic.href} className="topic-result">
+              <a href={topic.href}
                 className="result-link"
                 onClick={event => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -230,6 +233,10 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
                 <span className="block font-semibold"><span>{topic.title}</span><TopicBadge node={topic.node} /></span>
                 <span className="block text-xs text-slate-600 dark:text-slate-300">{topic.trail || "Map overview"}</span>
               </a>
+              <a className="read-topic" href={noteHref(topic.tree, topic.node.id)}
+                aria-label={"Read page for " + topic.title} title="Read topic page"
+                onClick={() => setMenuOpen(false)}><FileText size={17}/></a>
+              </div>
             ))}
             {results.length > limit && (
               <button type="button" className="p-2 text-sm underline" onClick={() => setLimit(limit + 12)}>
@@ -272,7 +279,7 @@ function Sidebar({ maps, onReferences, onTopic, onGlossary, darkMode, toggleThem
 
 
 
-function TextSize() {
+function useTextSize() {
   const [large, setLarge] = useState(() => {
     try { return localStorage.getItem("nutshell.large") === "true"; }
     catch { return false; }
@@ -289,9 +296,21 @@ function TextSize() {
 }
 
 function App() {
+  const textSize = useTextSize();
+  const [note, setNote] = useState(() => window.location.hash.startsWith("#notes/") ? window.location.hash : "");
   const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
   useEffect(() => {
-    const restore = () => setDestination(resolveTopic(window.location.hash));
+    const restore = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#notes/")) {
+        setNote(hash);
+        return;
+      }
+      setNote("");
+      const topic = resolveTopic(hash);
+      setDestination(topic && { ...topic });
+      if (hash === "#overview") requestAnimationFrame(() => window.scrollTo(0, 0));
+    };
     window.addEventListener("hashchange", restore);
     return () => window.removeEventListener("hashchange", restore);
   }, []);
@@ -401,10 +420,15 @@ const maps = [
 
 
   return (
+<>
+  {note && <TopicPage key={note} topic={resolveNote(note)} darkMode={darkMode} toggleTheme={toggleTheme}>
+    {textSize}
+  </TopicPage>}
+<div hidden={Boolean(note)}>
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
-      <Sidebar darkMode={darkMode} toggleTheme={toggleTheme} onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
+      <Sidebar textSize={textSize} darkMode={darkMode} toggleTheme={toggleTheme} onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="min-w-0 flex-1 flex flex-col">
@@ -436,7 +460,7 @@ const maps = [
       Much of the terminology in cryptography is easier to place once these distinctions are clear. The notes here are organized around the security properties of interest, the constructions used to obtain them, and the assumptions under which the properties hold. Separate sections cover protocols, implementation and the mathematical background.
     </p>
     <p className="mb-6 text-base text-gray-700 dark:text-gray-300">
-      The maps give an overview of each topic. Expand a section to browse its outline or switch to the diagram. Select an entry for its definition, notes or references.
+      The maps give an overview of each topic. Expand a section to browse its outline or diagram. The page icon opens a separate, shareable entry for each topic.
     </p>
     <div className="intro-links flex flex-wrap gap-3">
       <button type="button" className="rounded-lg bg-violet-700 px-4 py-3 font-semibold text-white hover:bg-violet-800"
@@ -904,7 +928,8 @@ A security requirement has to specify what is to be protected and against whom. 
 </footer>
 
     </div>
-    
+</div>
+</>
   );
 
 }
