@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Layers, Link2, Moon, Sun } from "lucide-react";
+import { Check, Layers, Link2, Moon, Search, Sun } from "lucide-react";
 
 export function ShareLink() {
   const [status, setStatus] = useState("");
@@ -22,11 +22,12 @@ export function ShareLink() {
   );
 }
 
-export function PageHeader({ darkMode, toggleTheme, textSize }) {
+export function PageHeader({ openQuickSearch, darkMode, toggleTheme, textSize }) {
   return (
       <header>
         <div className="page-inner">
           <a href="#overview" className="brand"><Layers size={27}/>Nutshell</a>
+          <button aria-label="Quick search" title="Search topics (/)" onClick={openQuickSearch}><Search size={20}/></button>
           {textSize}
           <button onClick={toggleTheme} aria-label="Toggle dark mode" aria-pressed={darkMode}>
             {darkMode ? <Sun size={20}/> : <Moon size={20}/>}

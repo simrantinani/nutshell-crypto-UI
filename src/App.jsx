@@ -1,3 +1,4 @@
+import QuickSearch from "./components/QuickSearch";
 import Comparison from "./components/Comparison";
 import { PageHeader } from "./components/PageTools";
 import { resolveNote, noteHref } from "./topicPages.js";
@@ -26,13 +27,15 @@ function isPage(hash) {
   return hash.startsWith("#notes/") || hash.startsWith("#compare/");
 }
 
+const quickKey = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+
 const icons = {
   overview: House, introduction: BookOpen, "reading-routes": Route, glossary: BookMarked, standards: Library,
   "goals-threats": ShieldCheck, "building-blocks": Blocks, "modes-schemes": SlidersHorizontal,
   algorithms: Binary, protocols: Network, trust: Handshake, libraries: Wrench, "under-the-hood": Cpu,
 };
 
-function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, toggleTheme }) {
+function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlossary, darkMode, toggleTheme }) {
   const [opened, setOpened] = useState({});
   const [active, setActive] = useState("overview");
   const search = React.useRef(null);
@@ -194,7 +197,7 @@ function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, 
           <Layers size={30} strokeWidth={2.5}/> Nutshell
         </button>
         {textSize}
-        <button aria-label="Open search" className="lg:hidden p-2" onClick={focusSearch}><Search size={21}/></button>
+        <button aria-label="Open search" className="lg:hidden p-2" onClick={openQuickSearch}><Search size={21}/></button>
         <button aria-label="Toggle dark mode" aria-pressed={darkMode} onClick={toggleTheme} className="theme-switch">
           {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
           <span className="hidden lg:block">{darkMode ? "Light mode" : "Dark mode"}</span>
@@ -206,7 +209,7 @@ function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, 
       </div>
       {menuOpen && <div aria-hidden="true" className="fixed inset-0 top-14 bg-slate-950/30 lg:hidden" onClick={() => setMenuOpen(false)}/>}
       <div onKeyDown={navigateResults} id="topics-menu" className={`${menuOpen ? "flex" : "hidden"} absolute top-full w-full max-h-[80dvh] flex-col lg:static lg:flex lg:min-h-0 lg:max-h-none lg:flex-1 lg:pb-16`}>
-        <label className="topic-search">
+        <div className="topic-search">
           <Search size={18}/>
           <input aria-label="Search topics" type="search" ref={search} placeholder="Search topics"
             value={searchQuery} onChange={event => {
@@ -214,8 +217,9 @@ function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, 
               setSearchQuery(event.target.value);
               event.target.closest("aside").querySelector("nav").scrollTop = 0;
             }} onKeyDown={handleSearchKeyDown}/>
-          {!searchQuery && <kbd className="hidden lg:block">/</kbd>}
-        </label>
+          {!searchQuery && <button className="hidden lg:block" type="button" title={"Quick search (" + quickKey + ")"} aria-keyshortcuts="Control+k Meta+k"
+            aria-label="Quick search" onClick={openQuickSearch}><kbd>{quickKey}</kbd></button>}
+        </div>
       <nav aria-label="Guide topics" className="min-h-0 overflow-y-auto overscroll-contain lg:flex-1 px-4 pb-4">
         {query && (
           <div className="px-2 pb-2">
@@ -306,6 +310,8 @@ function useTextSize() {
 }
 
 function App() {
+  const quickSearch = React.useRef(null);
+  const openQuickSearch = () => quickSearch.current?.open();
   const textSize = useTextSize();
   const [pageHash, setPageHash] = useState(() => isPage(window.location.hash) ? window.location.hash : "");
   const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
@@ -431,8 +437,15 @@ const maps = [
 
   return (
 <>
+  <QuickSearch ref={quickSearch} onRepeat={(topic, map) => {
+    if (map) setDestination({ ...topic });
+    else {
+      document.querySelector(".topic-page h1")?.focus();
+      window.scrollTo(0, 0);
+    }
+  }}/>
   {pageHash && <div className="topic-page">
-    <PageHeader darkMode={darkMode} toggleTheme={toggleTheme} textSize={textSize}/>
+    <PageHeader openQuickSearch={openQuickSearch} darkMode={darkMode} toggleTheme={toggleTheme} textSize={textSize}/>
     {pageHash.startsWith("#compare/")
       ? <Comparison hash={pageHash}/>
       : <TopicPage key={pageHash} topic={resolveNote(pageHash)}/>}
@@ -441,7 +454,7 @@ const maps = [
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
-      <Sidebar textSize={textSize} darkMode={darkMode} toggleTheme={toggleTheme} onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
+      <Sidebar openQuickSearch={openQuickSearch} textSize={textSize} darkMode={darkMode} toggleTheme={toggleTheme} onGlossary={setGlossaryQuery} onTopic={setDestination} maps={maps} onReferences={setReferenceQuery} />
 
       {/* Main */}
       <div className="min-w-0 flex-1 flex flex-col">

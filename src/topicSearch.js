@@ -6,6 +6,28 @@ function normalize(text) {
   return text.toLowerCase().normalize("NFKC").replace(/([a-z0-9])\+/g, "$1 plus ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
+// Keep alternate names scoped to a specific map. A glossary entry may link to
+// an example or a security definition rather than the corresponding overview.
+const aliases = {
+  "AEAD/aead_algorithms": ["authenticated encryption", "authenticated encryption with associated data"],
+  "AEAD/gcm": ["Galois Counter Mode", "Galois Counter Mode AES"],
+  "asymmetric/asymmetric_full": ["KEM", "key encapsulation", "key encapsulation mechanism", "public key encryption"],
+  "asymmetric/oaep": ["RSAES OAEP"],
+  "primitives/aes": ["advanced encryption standard"],
+  "primitives/hash": ["hash function", "message digest"],
+  "primitives/sha256": ["secure hash algorithm 256"],
+  "primitives/hmac": ["keyed hash message authentication code", "hash based message authentication code"],
+  "primitives/hkdf": ["HMAC based extract and expand key derivation function"],
+  "primitives/kdf": ["key derivation function", "key derivation"],
+  "primitives/mac": ["message authentication code"],
+  "Protocols/tls": ["transport layer security"],
+  "Protocols/x509": ["PKI", "public key infrastructure"],
+  "Protocols/oauth2": ["OAuth 2"],
+  "signatures/signatures": ["digital signature", "digital signatures"],
+  "KeyExchange/key_exchanges": ["key agreement", "key establishment"],
+};
+
+const compact = text => normalize(text).replaceAll(" ", "");
 const topics = [];
 function visit(tree, node, parents) {
   const title = node.name.trim();
@@ -15,6 +37,9 @@ function visit(tree, node, parents) {
     ancestors: parents.map(parent => parent.id),
     href: "#topic/" + encodeURIComponent(tree) + "/" + encodeURIComponent(node.id),
     label: normalize(title),
+    compactTitle: compact(title),
+    citation: compact(node.reference ?? ""),
+    alternate: (aliases[tree + "/" + node.id] ?? []).map(compact),
     identifier: normalize(node.id),
     words: normalize([node.id, node.reference, node.spec, node.description].join(" ")),
     branch: normalize(trail),
@@ -79,19 +104,33 @@ export function resolveTopic(hash) {
   return links.get(redirects.get(hash) ?? hash);
 }
 
+function rank(topic, query, key, terms) {
+  const { label, words, branch, compactTitle, citation, alternate } = topic;
+  if (label === query) return 0;
+  if (compactTitle === key) return 1;
+  if (topic.identifier === query || alternate.includes(key)) return 2;
+  // Full catalogue records carry a publication stage. Rank them ahead of
+  // incidental mentions that cite the same document.
+  if (citation === key) return topic.node.stage ? 3 : 3.5;
+  if (label.startsWith(query) || (key.length > 1 && compactTitle.startsWith(key))) return 4;
+  if (key.length >= 3 && alternate.some(name => name.startsWith(key))) return 5;
+  if (key.length >= 4 && /[0-9]/.test(key) && citation.startsWith(key)) return 6;
+  if (label.includes(query)) return 7;
+  const local = label + " " + words;
+  if (!terms.some(term => local.includes(term))) return Infinity;
+  if (!terms.every(term => local.includes(term) || branch.includes(term))) return Infinity;
+  return terms.every(term => label.includes(term)) ? 8 : 9;
+}
+
 export function searchTopics(input) {
   const query = normalize(input);
   if (!query) return [];
+  const key = query.replaceAll(" ", "");
   const terms = query.split(" ");
   const matches = [];
   for (const topic of topics) {
-    const { label, words, branch } = topic;
-    const local = label + " " + words;
-    if (!terms.some(term => local.includes(term))) continue;
-    if (!terms.every(term => local.includes(term) || branch.includes(term))) continue;
-    const score = label === query ? 0 : topic.identifier === query ? 0.5 : label.startsWith(query) ? 1 :
-      label.includes(query) ? 2 : terms.every(term => label.includes(term)) ? 3 : 4;
-    matches.push({ topic, score });
+    const score = rank(topic, query, key, terms);
+    if (Number.isFinite(score)) matches.push({ topic, score });
   }
   return matches.sort((a, b) => a.score - b.score || a.topic.title.localeCompare(b.topic.title))
     .map(match => match.topic);
