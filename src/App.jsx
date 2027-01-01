@@ -1,9 +1,11 @@
+import Comparison from "./components/Comparison";
+import { PageHeader } from "./components/PageTools";
 import { resolveNote, noteHref } from "./topicPages.js";
 import TopicPage from "./components/TopicPage";
 import Knot from "./components/Knot";
 import TopicBadge from "./components/TopicBadge";
 import React, { useState, useEffect } from "react";
-import { FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
+import { ArrowLeftRight, FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
   House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
   Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
 import { searchTopics, resolveTopic } from "./topicSearch.js";
@@ -19,6 +21,10 @@ import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
+
+function isPage(hash) {
+  return hash.startsWith("#notes/") || hash.startsWith("#compare/");
+}
 
 const icons = {
   overview: House, introduction: BookOpen, "reading-routes": Route, glossary: BookMarked, standards: Library,
@@ -39,7 +45,7 @@ function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, 
 
   useEffect(() => {
     const shortcut = event => {
-      if (window.location.hash.startsWith("#notes/") || event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+      if (isPage(window.location.hash) || event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
           event.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       focusSearch();
@@ -253,6 +259,10 @@ function Sidebar({ textSize, maps, onReferences, onTopic, onGlossary, darkMode, 
           return (
             <div key={m.id}>
               {!query && group && <h2 className="nav-group">{group}</h2>}
+              {m.id === "glossary" && !query &&
+                <a className="compare-nav" href="#compare/hmac/ed25519" onClick={() => setMenuOpen(false)}>
+                  <ArrowLeftRight size={18}/> Compare operations
+                </a>}
               <div className="nav-row" data-active={active === m.id}>
                 <button aria-current={active === m.id ? "location" : undefined}
                   onClick={m.id === "standards" ? showReferences : m.id === "glossary" ? showGlossary : () => jump(m.id)}>
@@ -297,16 +307,16 @@ function useTextSize() {
 
 function App() {
   const textSize = useTextSize();
-  const [note, setNote] = useState(() => window.location.hash.startsWith("#notes/") ? window.location.hash : "");
+  const [pageHash, setPageHash] = useState(() => isPage(window.location.hash) ? window.location.hash : "");
   const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
   useEffect(() => {
     const restore = () => {
       const hash = window.location.hash;
-      if (hash.startsWith("#notes/")) {
-        setNote(hash);
+      if (isPage(hash)) {
+        setPageHash(hash);
         return;
       }
-      setNote("");
+      setPageHash("");
       const topic = resolveTopic(hash);
       setDestination(topic && { ...topic });
       if (hash === "#overview") requestAnimationFrame(() => window.scrollTo(0, 0));
@@ -421,10 +431,13 @@ const maps = [
 
   return (
 <>
-  {note && <TopicPage key={note} topic={resolveNote(note)} darkMode={darkMode} toggleTheme={toggleTheme}>
-    {textSize}
-  </TopicPage>}
-<div hidden={Boolean(note)}>
+  {pageHash && <div className="topic-page">
+    <PageHeader darkMode={darkMode} toggleTheme={toggleTheme} textSize={textSize}/>
+    {pageHash.startsWith("#compare/")
+      ? <Comparison hash={pageHash}/>
+      : <TopicPage key={pageHash} topic={resolveNote(pageHash)}/>}
+  </div>}
+<div hidden={Boolean(pageHash)}>
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
@@ -622,6 +635,10 @@ A security requirement has to specify what is to be protected and against whom. 
     onClick={() => setCheatSheetNode({ id: "x25519" })}>
     Public keys in a TLS handshake · 4 steps
   </button>
+
+  <a href="#compare/oaep/mlkem" className="compare-entry">
+    <ArrowLeftRight size={17}/> Compare operations
+  </a>
 
     {/* Asymmetric Encryption / KEM */}
 <div id="asymmetric">

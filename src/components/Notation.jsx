@@ -12,8 +12,44 @@ function Formula({ children, caption }) {
   );
 }
 
-export default function Notation({ lesson }) {
-  switch (lesson?.id) {
+export default function Notation({ lesson, topic }) {
+  const id = topic.href === "#topic/asymmetric/oaep" ? "oaep" : lesson?.id;
+  switch (id) {
+    case "oaep":
+      return (
+        <Formula caption="Encryption of M under the recipient’s public key pk produces ciphertext C. The randomness and the agreed label are implicit.">
+          <mi>C</mi><mo>←</mo><msub><FunctionName name="Enc"/><mi>pk</mi></msub>
+          <mo>(</mo><mi>M</mi><mo>)</mo>
+        </Formula>
+      );
+    case "ed25519":
+      return (
+        <Formula caption="The signing operation takes the private key sk and a message M and returns the signature σ. Verification uses the public key.">
+          <mi>σ</mi><mo>=</mo><msub><FunctionName name="Sign"/><mi>sk</mi></msub>
+          <mo>(</mo><mi>M</mi><mo>)</mo>
+        </Formula>
+      );
+    case "x25519":
+      return (
+        <Formula caption="One party computes the shared value Z from its private scalar a and the peer’s public value B.">
+          <mi>Z</mi><mo>=</mo><FunctionName name="X25519"/>
+          <mo>(</mo><mi>a</mi><mo>,</mo><mi>B</mi><mo>)</mo>
+        </Formula>
+      );
+    case "mlkem":
+      return (
+        <Formula caption="Encapsulation under the public encapsulation key ek returns a shared secret K and a ciphertext C. The sender transmits C.">
+          <mo>(</mo><mi>K</mi><mo>,</mo><mi>C</mi><mo>)</mo><mo>←</mo>
+          <FunctionName name="Encaps"/><mo>(</mo><mi>ek</mi><mo>)</mo>
+        </Formula>
+      );
+    case "hkdf":
+      return (
+        <Formula caption="The extract stage applies HMAC to input key material I with salt s as the HMAC key. The resulting pseudorandom key P is the input key for expansion.">
+          <mi>P</mi><mo>=</mo><msub><FunctionName name="HMAC"/><mi>s</mi></msub>
+          <mo>(</mo><mi>I</mi><mo>)</mo>
+        </Formula>
+      );
     case "aes":
       return (
         <Formula caption="For a fixed key K, AES permutes the set of 128-bit blocks. The subscript denotes the key.">

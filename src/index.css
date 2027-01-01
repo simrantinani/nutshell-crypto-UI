@@ -493,3 +493,70 @@ html:has(.note-dialog[open]) { overflow: hidden; }
   .page-actions :is(a,button) { padding-inline: 10px; }
   .topic-page header .page-inner { min-height: 55px; }
 }
+
+/* Pairwise comparison */
+.compare-nav, .compare-entry, .operation a, .compare-rows a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 550;
+}
+.compare-entry { padding: 10px 14px; margin-bottom: 16px; }
+.compare-nav { width: 100%; padding: 11px 10px; border-radius: 9px; gap: 11px; color: var(--copy); }
+.compare-nav:hover { color: var(--accent); background: var(--wash); }
+.compare-entry:hover, .operation a:hover, .compare-rows a:hover { text-decoration: underline; }
+.comparison { max-width: 980px; padding-bottom: 64px; }
+.compare-title, .compare-pairs, .compare-controls { display: flex; align-items: center; gap: 10px; }
+.compare-title { justify-content: space-between; flex-wrap: wrap; }
+.compare-title h1 { font-size: clamp(2.2rem,4.5vw,3.6rem); }
+.compare-title .page-actions { margin: 0; padding: 0; border: 0; }
+.compare-pairs { margin: 22px 0; flex-wrap: wrap; gap: 7px; }
+.compare-pairs a { padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--copy); border: 1px solid var(--rule); border-radius: 100px; background: var(--surface); }
+.compare-pairs a:hover, .compare-pairs a[aria-current] { color: var(--accent); background: var(--wash); border-color: var(--accent); }
+.compare-controls { position: sticky; top: 0; padding: 12px 0; background: var(--paper); gap: 12px; }
+.operation { min-width: 0; flex: 1; }
+.operation select {
+  width: 100%;
+  padding: 12px;
+  font: 600 20px "Space Grotesk",sans-serif;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.operation a { margin-top: 8px; }
+.compare-controls button {
+  align-self: flex-start;
+  margin-top: 5px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 50%;
+}
+.compare-controls button:hover { background: var(--wash); }
+.distinction {
+  font: 400 calc(var(--reading-size) * 1.22)/1.45 var(--display);
+  border-left: 3px solid var(--accent);
+  background: var(--wash);
+  padding: 18px 22px;
+  margin: 10px 0 26px;
+}
+.compare-rows > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 68px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.compare-rows dt { grid-column: 1/-1; font-size: 11px; font-weight: 650; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+.compare-rows dd { line-height: 1.65; color: var(--copy); font-size: var(--reading-size); }
+.compare-rows a { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .compare-pairs { margin: 14px 0 6px; }
+  .compare-pairs a { font-size: 12px; padding: 7px 9px; }
+  .compare-controls { gap: 4px; }
+  .compare-controls button { padding: 9px; margin-top: 2px; }
+  .operation select { font-size: 16px; padding: 10px 2px; }
+  .operation a { font-size: 13px; }
+  .compare-rows > div { column-gap: 20px; }
+  .compare-rows dd { font-size: calc(var(--reading-size) * .88); }
+  .distinction { font-size: calc(var(--reading-size) * 1.09); padding: 14px; }
+}

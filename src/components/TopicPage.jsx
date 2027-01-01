@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight, Check, ChevronRight, Layers, Link2, Moon, Network, Sun } from "lucide-react";
+import { comparisonFor } from "../comparisons.js";
+import { ShareLink } from "./PageTools";
+import { useLayoutEffect, useRef } from "react";
+import { ArrowUpRight, ArrowLeftRight, ChevronRight, Network } from "lucide-react";
 import { noteHref, pageDetails } from "../topicPages.js";
 import TopicBadge from "./TopicBadge";
 import Notation from "./Notation";
@@ -23,28 +25,7 @@ function PageLinks({ title, items }) {
   );
 }
 
-function ShareLink() {
-  const [status, setStatus] = useState("");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setStatus("copied");
-    } catch {
-      setStatus("select");
-    }
-  }
-  return (
-    <div className="share-note">
-      <button onClick={copy} aria-live="polite">
-        {status === "copied" ? <><Check size={16}/> Copied</> : <><Link2 size={16}/> Copy link</>}
-      </button>
-      {status === "select" && <input aria-label="Page link" readOnly value={window.location.href}
-        autoFocus onFocus={event => event.target.select()}/>}
-    </div>
-  );
-}
-
-export default function TopicPage({ topic, darkMode, toggleTheme, children: textSize }) {
+export default function TopicPage({ topic }) {
   const heading = useRef(null);
   const title = topic?.title ?? "Topic unavailable";
   useLayoutEffect(() => {
@@ -55,19 +36,10 @@ export default function TopicPage({ topic, darkMode, toggleTheme, children: text
     return () => { document.title = previous; };
   }, [title]);
 
+  const comparison = topic && comparisonFor(topic);
   const data = topic && pageDetails(topic);
   const { parents, children, lesson, source, related, siblings } = data ?? {};
   return (
-    <div className="topic-page">
-      <header>
-        <div className="page-inner">
-          <a href="#overview" className="brand"><Layers size={27}/>Nutshell</a>
-          {textSize}
-          <button onClick={toggleTheme} aria-label="Toggle dark mode" aria-pressed={darkMode}>
-            {darkMode ? <Sun size={20}/> : <Moon size={20}/>}
-          </button>
-        </div>
-      </header>
       <main className="page-inner">
         {topic && (
           <nav aria-label="Topic hierarchy">
@@ -86,11 +58,12 @@ export default function TopicPage({ topic, darkMode, toggleTheme, children: text
               <>
                 <div className="page-actions">
                   <a href={topic.href}><Network size={16}/> View in map</a>
+                  {comparison && <a href={comparison}><ArrowLeftRight size={16}/> Compare</a>}
                   <ShareLink/>
                   <TopicBadge node={topic.node}/>
                 </div>
                 {topic.node.description && <p className="page-definition">{topic.node.description}</p>}
-                <Notation lesson={lesson}/>
+                <Notation lesson={lesson} topic={topic}/>
                 {lesson && (
                   <>
                     <h2>{lesson.question}</h2>
@@ -120,6 +93,5 @@ export default function TopicPage({ topic, darkMode, toggleTheme, children: text
           </aside>}
         </div>
       </main>
-    </div>
   );
 }
