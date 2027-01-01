@@ -79,14 +79,14 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [noTextMatch, setNoTextMatch] = useState(false);
 
   const query = searchQuery.trim();
   const results = searchTopics(query);
   const definitions = query ? findTerms(query) : [];
   function showGlossary() {
-    setMenuOpen(false);
     onGlossary(definitions.length ? query : "");
-    document.getElementById("glossary")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    jump("glossary", true);
   }
   const [limit, setLimit] = useState(12);
   const selectTopic = topic => {
@@ -96,9 +96,8 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
   };
   const referencesMatch = searchQuery.trim() && filterReferences(searchQuery).length > 0;
   const showReferences = () => {
-    setMenuOpen(false);
     onReferences(referencesMatch ? searchQuery.trim() : "");
-    document.getElementById("standards")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    jump("standards", true);
   };
 
   function navigateResults(event) {
@@ -140,13 +139,16 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
         NodeFilter.SHOW_TEXT,
         {
           acceptNode: (node) =>
-            !node.parentElement.closest("#standards, style, script") && node.nodeValue.toLowerCase().includes(query)
+            node.nodeValue.toLowerCase().includes(query) &&
+            !node.parentElement.closest("#standards, style, script, dialog:not([open]), [hidden]") &&
+            node.parentElement.getClientRects().length
               ? NodeFilter.FILTER_ACCEPT
               : NodeFilter.FILTER_SKIP,
         }
       );
 
       const match = walker.nextNode();
+      setNoTextMatch(!match);
       if (match) {
         setMenuOpen(false);
         const index = match.nodeValue.toLowerCase().indexOf(query);
@@ -178,9 +180,19 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
     })
     .filter(Boolean);
 
-  function jump(id) {
+  function jump(id, animate = false) {
+    const section = document.getElementById(id);
+    if (!section) return;
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView();
+    const heading = "h1,h2,h3,.map-title";
+    const target = section.matches(heading) ? section : section.querySelector(heading) ?? section;
+    if (!target.matches("button,[tabindex]")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
+    const smooth = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    section.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
   }
 
   return (
@@ -215,6 +227,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
           <input aria-label="Search topics" type="search" ref={search} placeholder="Search topics"
             value={searchQuery} onChange={event => {
               setLimit(12);
+              setNoTextMatch(false);
               setSearchQuery(event.target.value);
               event.target.closest("aside").querySelector("nav").scrollTop = 0;
             }} onKeyDown={handleSearchKeyDown}/>
@@ -254,7 +267,8 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
                 Show more matches
               </button>
             )}
-            {!results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
+            {noTextMatch ? <p role="status" className="text-sm">No match in the visible guide text.</p> :
+              !results.length && !definitions.length && !filteredMaps.length && <p className="text-sm">Press Enter to search the guide text.</p>}
           </div>
         )}
         {!query && <a href="#reading-list" className="compare-nav" onClick={() => setMenuOpen(false)}>

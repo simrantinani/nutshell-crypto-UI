@@ -22,6 +22,7 @@
   --reading-size: 1.03rem;
 }
 :root.dark {
+  color-scheme: dark;
   --surface: #172338;
   --paper: #0f172a;
   --copy: #c2cfdd;
@@ -772,6 +773,14 @@ html:has(.quick-search[open]) { overflow: hidden; }
   .quick-field { padding: 8px 12px; gap: 6px; }
   .quick-field input { font-size: 16px; }
   .topic-page header .page-inner { gap: 2px; }
+}
+
+@media (max-height: 420px) {
+  .quick-search { margin-top: 2dvh; max-height: 96dvh; }
+  .quick-search > div { max-height: 96dvh; }
+  .quick-search > div:has(.quick-pages) { height: 96dvh; }
+  .quick-field, .quick-tools, .quick-footer { padding-block: 4px; }
+  .quick-footer span { display: none; }
 }
 
 /* Reading list */
