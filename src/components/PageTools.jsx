@@ -26,8 +26,8 @@ export function PageHeader({ openQuickSearch, darkMode, toggleTheme, textSize })
   return (
       <header>
         <div className="page-inner">
-          <a href="#overview" className="brand"><Layers size={27}/>Nutshell</a>
-          <a className="list-shortcut" href="#reading-list" title="Reading list" aria-label="Reading list">
+          <a href="/#overview" className="brand"><Layers size={27}/>Nutshell</a>
+          <a className="list-shortcut" href="/#reading-list" title="Reading list" aria-label="Reading list">
             <Bookmark size={19}/><span className="hidden sm:inline">Reading list</span>
           </a>
           <button aria-label="Quick search" title="Search topics (/)" onClick={openQuickSearch}><Search size={20}/></button>

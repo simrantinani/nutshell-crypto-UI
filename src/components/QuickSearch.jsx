@@ -1,3 +1,4 @@
+import { routeKey } from "../sitePages.js";
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Network, Search, X } from "lucide-react";
 import { resolveTopic, searchTopics } from "../topicSearch.js";
@@ -51,7 +52,7 @@ export default function QuickSearch({ ref, onRepeat }) {
   function follow(topic, map) {
     const href = map ? topic.href : noteHref(topic.tree, topic.node.id);
     dialog.current.close();
-    if (location.hash === href) onRepeat(topic, map);
+    if (routeKey(location) === href) onRepeat(topic, map);
     else location.hash = href;
   }
 

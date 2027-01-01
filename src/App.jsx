@@ -1,3 +1,5 @@
+import useGuideRoute from "./useGuideRoute";
+import { notePath } from "./sitePages.js";
 import ReadingList from "./components/ReadingList";
 import { useReadingList } from "./readingList.js";
 import QuickSearch from "./components/QuickSearch";
@@ -11,7 +13,7 @@ import React, { useState, useEffect } from "react";
 import { Bookmark, ArrowLeftRight, FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
   House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
   Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
-import { searchTopics, resolveTopic } from "./topicSearch.js";
+import { searchTopics } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import ClaimCheck from "./components/ClaimCheck";
 import LibraryPicker from "./components/LibraryPicker";
@@ -24,10 +26,6 @@ import Standards from "./components/Standards";
 import { filterReferences } from "./references.js";
 import CheatSheet from "./components/CheatSheet";
 import { KeyManagementEntropy, SideChannelProtections, AdversarialCapabilities,TestingTools, VerificationTools, primitives,GroupParametersTree, SecurityGoalsAndProperties, HardnessAssumptions, FormalSecurityModels, asymmetric, KeyExchange, signatures, MathematicalStructures, BlockCiphers, modes,StreamCiphers, AEAD, PaddingSchemes, Protocols, Libraries, EncodingFormats, DesignTrustModels, DeploymentArchitectures, ProofModelsAndTechniques} from "./mindMaps";
-
-function isPage(hash) {
-  return hash === "#reading-list" || hash.startsWith("#notes/") || hash.startsWith("#compare/");
-}
 
 const quickKey = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 
@@ -50,7 +48,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
 
   useEffect(() => {
     const shortcut = event => {
-      if (isPage(window.location.hash) || event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+      if (document.querySelector(".topic-page") || event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
           event.target.closest("input, textarea, select, [contenteditable]") || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       focusSearch();
@@ -87,7 +85,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
   function showGlossary() {
     setMenuOpen(false);
     onGlossary(definitions.length ? query : "");
-    document.getElementById("glossary")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("glossary")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
   const [limit, setLimit] = useState(12);
   const selectTopic = topic => {
@@ -99,7 +97,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
   const showReferences = () => {
     setMenuOpen(false);
     onReferences(referencesMatch ? searchQuery.trim() : "");
-    document.getElementById("standards")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("standards")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   function navigateResults(event) {
@@ -158,7 +156,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        match.parentElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        match.parentElement.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
       }
     }
   };
@@ -245,7 +243,7 @@ function Sidebar({ openQuickSearch, textSize, maps, onReferences, onTopic, onGlo
                 <span className="block font-semibold"><span>{topic.title}</span><TopicBadge node={topic.node} /></span>
                 <span className="block text-xs text-slate-600 dark:text-slate-300">{topic.trail || "Map overview"}</span>
               </a>
-              <a className="read-topic" href={noteHref(topic.tree, topic.node.id)}
+              <a className="read-topic" href={notePath(noteHref(topic.tree, topic.node.id))}
                 aria-label={"Read page for " + topic.title} title="Read topic page"
                 onClick={() => setMenuOpen(false)}><FileText size={17}/></a>
               </div>
@@ -318,24 +316,8 @@ function App() {
   const quickSearch = React.useRef(null);
   const openQuickSearch = () => quickSearch.current?.open();
   const textSize = useTextSize();
-  const [pageHash, setPageHash] = useState(() => isPage(window.location.hash) ? window.location.hash : "");
+  const { pageHash, guideLoaded, destination, setDestination } = useGuideRoute();
   const list = useReadingList(pageHash);
-  const [destination, setDestination] = useState(() => resolveTopic(window.location.hash));
-  useEffect(() => {
-    const restore = () => {
-      const hash = window.location.hash;
-      if (isPage(hash)) {
-        setPageHash(hash);
-        return;
-      }
-      setPageHash("");
-      const topic = resolveTopic(hash);
-      setDestination(topic && { ...topic });
-      if (hash === "#overview") requestAnimationFrame(() => window.scrollTo(0, 0));
-    };
-    window.addEventListener("hashchange", restore);
-    return () => window.removeEventListener("hashchange", restore);
-  }, []);
 
   const [glossaryQuery, setGlossaryQuery] = useState("");
   const [referenceQuery, setReferenceQuery] = useState("");
@@ -457,7 +439,8 @@ const maps = [
       ? <Comparison hash={pageHash}/>
       : <TopicPage list={list} key={pageHash} topic={resolveNote(pageHash)}/>}
   </div>}
-<div hidden={Boolean(pageHash)}>
+{guideLoaded && <div hidden={Boolean(pageHash)}>
+<button className="skip-guide" onClick={() => document.querySelector("main.guide").focus()}>Skip to content</button>
 <div className="flex flex-col min-h-screen font-sans text-node-text dark:text-white bg-transparent dark:bg-[#0f172a]">
     <div className="relative z-10 flex flex-1 flex-col lg:flex-row">
       {/* Sidebar */}
@@ -467,7 +450,7 @@ const maps = [
       <div className="min-w-0 flex-1 flex flex-col">
         {cheatSheetNode && <CheatSheet node={cheatSheetNode} onBack={() => setCheatSheetNode(null)} />}
         <div className="flex-1 flex justify-center">
-<main className="guide min-w-0 [overflow-wrap:anywhere] w-full max-w-6xl py-4 lg:py-8 px-4 sm:px-8 lg:px-10">
+<main tabIndex={-1} className="guide min-w-0 [overflow-wrap:anywhere] w-full max-w-6xl py-4 lg:py-8 px-4 sm:px-8 lg:px-10">
   <div className="relative z-10">
     <header id="overview" className="cover">
       <Knot/>
@@ -965,7 +948,7 @@ A security requirement has to specify what is to be protected and against whom. 
 </footer>
 
     </div>
-</div>
+</div>}
 </>
   );
 

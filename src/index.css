@@ -647,3 +647,21 @@ html:has(.quick-search[open]) { overflow: hidden; }
   .reading-list li .bookmark { padding: 13px; }
   .topic-page header :is(.list-shortcut,button:not(.text-size)) { padding: 7px; }
 }
+
+.skip-guide {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  padding: 12px 16px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  transform: translateY(-150%);
+}
+.skip-guide:focus { transform: none; }
+.guide:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

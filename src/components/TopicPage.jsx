@@ -1,3 +1,4 @@
+import { notePath } from "../sitePages.js";
 import { BookmarkButton } from "./ReadingList";
 import { comparisonFor } from "../comparisons.js";
 import { ShareLink } from "./PageTools";
@@ -15,7 +16,7 @@ function PageLinks({ title, items }) {
       <ul>
         {items.map(item => (
           <li key={item.href}>
-            <a href={noteHref(item.tree, item.node.id)}>
+            <a href={notePath(noteHref(item.tree, item.node.id))}>
               <span>{item.title}<TopicBadge node={item.node}/></span>
               <ChevronRight size={16} aria-hidden="true"/>
             </a>
@@ -35,7 +36,7 @@ export default function TopicPage({ topic, list }) {
     window.scrollTo(0, 0);
     heading.current.focus({ preventScroll: true });
     return () => { document.title = previous; };
-  }, [title]);
+  }, [title, topic]);
 
   const comparison = topic && comparisonFor(topic);
   const data = topic && pageDetails(topic);
@@ -44,9 +45,9 @@ export default function TopicPage({ topic, list }) {
       <main className="page-inner">
         {topic && (
           <nav aria-label="Topic hierarchy">
-            <a href="#overview">Guide</a>
+            <a href="/#overview">Guide</a>
             {parents.map(parent => (
-              <a key={parent.href} href={noteHref(parent.tree, parent.node.id)}>
+              <a key={parent.href} href={notePath(noteHref(parent.tree, parent.node.id))}>
                 <ChevronRight size={14}/>{parent.title}
               </a>
             ))}
@@ -55,16 +56,16 @@ export default function TopicPage({ topic, list }) {
         <div className="page-columns">
           <article>
             <h1 ref={heading} tabIndex={-1}>{title}</h1>
-            {!topic ? <p>This link has no matching entry. <a href="#overview">Return to the guide</a></p> : (
+            {!topic ? <p>This link has no matching entry. <a href="/#overview">Return to the guide</a></p> : (
               <>
                 <div className="page-actions">
-                  <a href={topic.href}><Network size={16}/> View in map</a>
-                  {comparison && <a href={comparison}><ArrowLeftRight size={16}/> Compare</a>}
-                  <BookmarkButton list={list} href={noteHref(topic.tree, topic.node.id)} title={title}/>
-                  <ShareLink/>
+                  <a href={"/" + topic.href}><Network size={16}/> View in map</a>
+                  {comparison && <a href={"/" + comparison}><ArrowLeftRight size={16}/> Compare</a>}
+                  {list && <BookmarkButton list={list} href={noteHref(topic.tree, topic.node.id)} title={title}/>}
+                  {list && <ShareLink/>}
                   <TopicBadge node={topic.node}/>
                 </div>
-                {list.temporary && <small role="status">Storage is unavailable. Bookmarks last until reload.</small>}
+                {list?.temporary && <small role="status">Storage is unavailable. Bookmarks last until reload.</small>}
                 {topic.node.description && <p className="page-definition">{topic.node.description}</p>}
                 <Notation lesson={lesson} topic={topic}/>
                 {lesson && (
@@ -92,7 +93,7 @@ export default function TopicPage({ topic, list }) {
           {topic && <aside>
             <PageLinks title="Related topics" items={related}/>
             <PageLinks title="In the same section" items={siblings}/>
-            {!parents.length && <a href="#overview">Guide overview</a>}
+            {!parents.length && <a href="/#overview">Guide overview</a>}
           </aside>}
         </div>
       </main>

@@ -1,3 +1,4 @@
+import { notePath } from "../sitePages.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FileText, BookOpen, ChevronRight, ListTree, Network, Minus, Plus } from "lucide-react";
 import { noteHref } from "../topicPages.js";
@@ -10,7 +11,7 @@ const names = new Map(Object.entries(maps).map(([name, root]) => [root, name]));
 
 function PageLink({ tree, node }) {
   return (
-    <a className="read-topic" title="Read topic page" href={noteHref(tree, node.id)}
+    <a className="read-topic" title="Read topic page" href={notePath(noteHref(tree, node.id))}
       aria-label={"Read page for " + node.name}><FileText size={16}/></a>
   );
 }

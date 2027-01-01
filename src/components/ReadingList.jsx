@@ -1,3 +1,4 @@
+import { notePath } from "../sitePages.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Bookmark, History, Search } from "lucide-react";
 import { resolveNote } from "../topicPages.js";
@@ -64,7 +65,7 @@ export default function ReadingList({ list, openSearch }) {
             const { title, trail, node } = resolveNote(href);
             return (
               <li key={href}>
-                <a href={href}><strong>{title}</strong><TopicBadge node={node}/>
+                <a href={notePath(href)}><strong>{title}</strong><TopicBadge node={node}/>
                   <small>{[trail || "Map overview", node.reference].filter(Boolean).join(" · ")}</small>
                 </a>
                 <BookmarkButton list={list} href={href} title={title}/>

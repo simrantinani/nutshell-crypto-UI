@@ -1,3 +1,4 @@
+import { notePath } from "../sitePages.js";
 import { useLayoutEffect, useRef } from "react";
 import { ArrowLeftRight, ArrowUpRight } from "lucide-react";
 import { operations, pairs, pairHref, resolveComparison } from "../comparisons.js";
@@ -18,7 +19,7 @@ function Selector({ side, item, other }) {
         {operations.map(option =>
           <option value={option.id} key={option.id} disabled={option === other}>{option.title}</option>)}
       </select>
-      <a href={item.href} aria-label={"Read about " + item.title}>Topic page <ArrowUpRight size={14}/></a>
+      <a href={notePath(item.href)} aria-label={"Read about " + item.title}>Topic page <ArrowUpRight size={14}/></a>
     </div>
   );
 }
