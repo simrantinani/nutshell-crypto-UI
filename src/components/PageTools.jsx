@@ -13,8 +13,8 @@ export function ShareLink() {
   }
   return (
     <div className="share-note">
-      <button onClick={copy} aria-live="polite">
-        {status === "copied" ? <><Check size={16}/> Copied</> : <><Link2 size={16}/> Copy link</>}
+      <button onClick={copy} aria-live="polite" title={status === "copied" ? "Copied" : "Copy link"}>
+        {status === "copied" ? <><Check size={16}/><span>Copied</span></> : <><Link2 size={16}/><span>Copy link</span></>}
       </button>
       {status === "select" && <input aria-label="Page link" readOnly value={window.location.href}
         autoFocus onFocus={event => event.target.select()}/>}

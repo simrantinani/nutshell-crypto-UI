@@ -8,16 +8,18 @@ import { noteHref, pageDetails } from "../topicPages.js";
 import TopicBadge from "./TopicBadge";
 import Notation from "./Notation";
 
-function PageLinks({ title, items }) {
+function PageLinks({ title, items, showContext = false }) {
   if (!items.length) return null;
   return (
-    <section className="page-links">
+    <section className={showContext ? "page-links related-links" : "page-links"}>
       <h2>{title}</h2>
       <ul>
         {items.map(item => (
           <li key={item.href}>
             <a href={notePath(noteHref(item.tree, item.node.id))}>
-              <span>{item.title}<TopicBadge node={item.node}/></span>
+              <span>{item.title}<TopicBadge node={item.node}/>
+                {showContext && item.trail && <small>{item.trail.split(" › ").at(-1)}</small>}
+              </span>
               <ChevronRight size={16} aria-hidden="true"/>
             </a>
           </li>
@@ -58,6 +60,7 @@ export default function TopicPage({ topic, list }) {
             <h1 ref={heading} tabIndex={-1}>{title}</h1>
             {!topic ? <p>This link has no matching entry. <a href="/#overview">Return to the guide</a></p> : (
               <>
+                {topic.node.description && <p className="page-definition">{topic.node.description}</p>}
                 <div className="page-actions">
                   <a href={"/" + topic.href}><Network size={16}/> View in map</a>
                   {comparison && <a href={"/" + comparison}><ArrowLeftRight size={16}/> Compare</a>}
@@ -66,7 +69,6 @@ export default function TopicPage({ topic, list }) {
                   <TopicBadge node={topic.node}/>
                 </div>
                 {list?.temporary && <small role="status">Storage is unavailable. Bookmarks last until reload.</small>}
-                {topic.node.description && <p className="page-definition">{topic.node.description}</p>}
                 <Notation lesson={lesson} topic={topic}/>
                 {lesson && (
                   <>
@@ -91,7 +93,7 @@ export default function TopicPage({ topic, list }) {
             )}
           </article>
           {topic && <aside>
-            <PageLinks title="Related topics" items={related}/>
+            <PageLinks title="Related topics" items={related} showContext/>
             <PageLinks title="In the same section" items={siblings}/>
             {!parents.length && <a href="/#overview">Guide overview</a>}
           </aside>}
