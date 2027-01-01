@@ -12,7 +12,7 @@ const names = new Map(Object.entries(maps).map(([name, root]) => [root, name]));
 function PageLink({ tree, node }) {
   return (
     <a className="read-topic" title="Read topic page" href={notePath(noteHref(tree, node.id))}
-      aria-label={"Read page for " + node.name}><FileText size={16}/></a>
+      aria-label={"Read page for " + node.name}><FileText size={16}/><span>Read</span></a>
   );
 }
 
@@ -37,7 +37,8 @@ function TreeNode({ node, root = false, view }) {
   return (
     <div className={kind + (root ? "-root" : "-entry")}>
       {(!root || diagram) && (
-        <div className={kind + "-label"} data-topic={root ? undefined : node.id} tabIndex={-1}>
+        <div className={kind + "-label"} data-topic={root ? undefined : node.id}
+          aria-current={view.current === node ? "location" : undefined} tabIndex={-1}>
           {!branch && !lookupLesson(node.id) ? <TopicLabel node={node}/> : (
             <button className={kind + "-trigger"} aria-expanded={branch ? expanded : undefined}
               title={node.description || undefined}
@@ -115,7 +116,7 @@ export default function AutoTreeDOM({ raw, openCheatSheet, destination }) {
   }
 
   const content = <div ref={tree} key={target?.href}>
-    <TreeNode root node={raw} view={{ tree: names.get(raw), diagram, expandedSet, toggle, openCheatSheet }}/>
+    <TreeNode root node={raw} view={{ tree: names.get(raw), diagram, expandedSet, toggle, openCheatSheet, current: target?.node }}/>
   </div>;
 
   return (

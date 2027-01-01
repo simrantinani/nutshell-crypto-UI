@@ -13,7 +13,8 @@ import React, { useState, useEffect } from "react";
 import { Bookmark, ArrowLeftRight, FileText, Sun, Moon, ChevronRight, Layers, Menu, X, Search, BookOpen, ArrowRight,
   House, Route, ShieldCheck, Blocks, SlidersHorizontal, Binary, Network,
   Handshake, Wrench, Cpu, BookMarked, Library } from "lucide-react";
-import { searchTopics } from "./topicSearch.js";
+import * as topicTrees from "./mindMaps.js";
+import { resolveTopic, searchTopics } from "./topicSearch.js";
 import AutoTreeDOM from "./components/AutoTreeDOM";
 import ClaimCheck from "./components/ClaimCheck";
 import LibraryPicker from "./components/LibraryPicker";
@@ -314,6 +315,7 @@ function useTextSize() {
 
 function App() {
   const quickSearch = React.useRef(null);
+  const mapIndex = React.useRef(null);
   const openQuickSearch = () => quickSearch.current?.open();
   const textSize = useTextSize();
   const { pageHash, guideLoaded, destination, setDestination } = useGuideRoute();
@@ -460,10 +462,38 @@ const maps = [
         <p>Primitives, protocols <span className="block sm:inline">and implementations</span></p>
         <div className="cover-links">
           <a href="#introduction">Introduction <ArrowRight size={17}/></a>
+          <button type="button" aria-haspopup="dialog" onClick={() => mapIndex.current.showModal()}>
+            Topic maps <Network size={17} aria-hidden="true"/>
+          </button>
           <a href="#standards">References <ArrowRight size={16}/></a>
         </div>
       </div>
     </header>
+    <dialog className="map-index" ref={mapIndex} aria-labelledby="map-index-title"
+      onClick={event => { if (event.target === event.currentTarget) mapIndex.current.close(); }}>
+      <div className="map-index-heading">
+        <h2 id="map-index-title">Topic maps</h2>
+        <button type="button" aria-label="Close topic maps" onClick={() => mapIndex.current.close()}><X size={21}/></button>
+      </div>
+      <div className="map-index-grid">
+        {maps.filter(chapter => chapter.children.length).map((chapter, index) => (
+          <section key={chapter.id}>
+            <h3><span>{String(index + 1).padStart(2, "0")}</span>{chapter.name}</h3>
+            {chapter.children.map(item => {
+              const tree = item.id === "deployment" ? "DeploymentArchitectures" : item.id;
+              const root = topicTrees[tree];
+              if (!root) return null;
+              const href = "#topic/" + tree + "/" + root.id;
+              return <a key={tree} href={href} onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                mapIndex.current.close();
+                if (location.hash === href) setDestination({ ...resolveTopic(href) });
+              }}>{item.name}<ArrowRight size={15} aria-hidden="true"/></a>;
+            })}
+          </section>
+        ))}
+      </div>
+    </dialog>
     <div id="reading-routes" className="scroll-mt-4">
       <ReadingRoutes openLesson={setCheatSheetNode} />
     </div>
